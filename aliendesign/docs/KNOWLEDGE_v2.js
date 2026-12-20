@@ -97,6 +97,89 @@ const KNOWLEDGE = {
   }
 };
 
+let knowledgeBackup = null;
+
+function cloneKnowledge(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+const STEM = {
+  grow(knowledge, question) {
+    if (!knowledge || typeof knowledge !== 'object' || Array.isArray(knowledge)) {
+      throw new TypeError('Knowledge must be an object.');
+    }
+    if (typeof question !== 'string' || !question.trim()) {
+      throw new TypeError('Question must be a non-empty string.');
+    }
+
+    const terms = question.toLowerCase().match(/[a-z0-9]+/g) || [];
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const [key, entry] of Object.entries(knowledge)) {
+      if (!entry || typeof entry.answer !== 'string') continue;
+      const keyText = key.toLowerCase();
+      const answerText = entry.answer.toLowerCase();
+      const score = terms.reduce((total, term) =>
+        total + (keyText.includes(term) ? 4 : 0) + (answerText.includes(term) ? 1 : 0), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = { key, ...entry };
+      }
+    }
+
+    return bestMatch;
+  }
+};
+
+function backup(knowledge) {
+  if (!knowledge || typeof knowledge !== 'object' || Array.isArray(knowledge)) {
+    throw new TypeError('Knowledge to back up must be an object.');
+  }
+  knowledgeBackup = cloneKnowledge(knowledge);
+  return cloneKnowledge(knowledgeBackup);
+}
+
+function selfHeal(knowledge) {
+  if (!knowledge || typeof knowledge !== 'object' || Array.isArray(knowledge)) {
+    throw new TypeError('Knowledge to repair must be an object.');
+  }
+  if (!knowledgeBackup) {
+    throw new Error('No knowledge backup exists. Call backup(KNOWLEDGE) first.');
+  }
+
+  const restored = [];
+  const allKeys = new Set([...Object.keys(knowledge), ...Object.keys(knowledgeBackup)]);
+
+  for (const key of allKeys) {
+    let unchanged = false;
+    try {
+      unchanged = JSON.stringify(knowledge[key]) === JSON.stringify(knowledgeBackup[key]);
+    } catch {
+      unchanged = false;
+    }
+    if (!unchanged) restored.push(key);
+  }
+
+  Object.keys(knowledge).forEach(key => delete knowledge[key]);
+  Object.entries(cloneKnowledge(knowledgeBackup)).forEach(([key, value]) => {
+    Object.defineProperty(knowledge, key, {
+      configurable: true,
+      enumerable: true,
+      writable: true,
+      value
+    });
+  });
+
+  return { repaired: restored.length > 0, restored };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
+  Object.defineProperties(KNOWLEDGE, {
+    KNOWLEDGE: { value: KNOWLEDGE },
+    STEM: { value: STEM },
+    backup: { value: backup },
+    selfHeal: { value: selfHeal }
+  });
   module.exports = KNOWLEDGE;
 }
