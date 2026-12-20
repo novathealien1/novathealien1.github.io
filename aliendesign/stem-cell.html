@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIEN 2.0 — STEM CELL RESEARCH</title>
+<style>
+  :root{
+    --deep:#07110E; --deep2:#0B1A15; --teal:#2BE7C8; --green:#3DFF88;
+    --white:#EAFBF5; --muted:#7FA99B; --card:#0F221B; --lilac:#B79CFF;
+    --border:rgba(43,231,200,.2); --glow:0 0 24px rgba(43,231,200,.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--deep);color:var(--white);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    line-height:1.6;overflow-x:hidden;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:24px 20px 64px;}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:4px 0 30px;}
+  .logo{font-weight:800;font-size:18px;color:var(--teal);letter-spacing:1px;}
+  .logo span{color:var(--muted);}
+  .nav-links{display:flex;gap:20px;font-size:13px;color:var(--muted);}
+  .nav-links a{color:var(--muted);text-decoration:none;transition:color .15s ease;}
+  .nav-links a:hover,.nav-links a:focus-visible{color:var(--teal)}
+  .nav-links a:focus-visible,.btn:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+  .hero{text-align:center;padding:50px 0 26px;}
+  .hero .dna{font-size:58px;filter:drop-shadow(0 0 22px rgba(183,156,255,.5));}
+  .hero h1{
+    font-size:clamp(32px,8vw,54px);font-weight:900;margin-top:14px;line-height:1.05;
+    background:linear-gradient(90deg,var(--teal),var(--lilac));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero .sub{color:var(--muted);font-size:18px;max-width:540px;margin:14px auto 0;}
+  .hero .sub strong{color:var(--green);}
+  section{padding:40px 0 8px;}
+  .kicker{font-size:12px;color:var(--teal);text-transform:uppercase;letter-spacing:3px;font-weight:700;text-align:center;margin-bottom:10px;}
+  .h2{font-size:clamp(22px,4.5vw,32px);font-weight:800;text-align:center;margin-bottom:20px;}
+  .big{
+    text-align:center;font-size:clamp(19px,3.8vw,26px);font-weight:800;line-height:1.35;
+    border:1px solid var(--border);border-radius:16px;padding:30px 24px;background:var(--card);
+  }
+  .big span{color:var(--teal);}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px;transition:all .15s ease;}
+  .card:hover{border-color:var(--teal);box-shadow:var(--glow);}
+  .card .ico{font-size:26px;margin-bottom:6px;}
+  .card h3{font-size:16px;color:var(--teal);margin-bottom:5px;}
+  .card p{font-size:14.5px;color:var(--muted);}
+  .grid3{display:grid;grid-template-columns:1fr;gap:14px;}
+  @media(min-width:600px){.grid3{grid-template-columns:repeat(3,1fr);}}
+  .timeline{position:relative;padding-left:28px;}
+  .timeline::before{content:"";position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:linear-gradient(180deg,var(--teal),var(--lilac));}
+  .tl-item{position:relative;margin-bottom:22px;}
+  .tl-item::before{content:"";position:absolute;left:-26px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);}
+  .tl-item h3{font-size:16px;color:var(--white);}
+  .tl-item p{font-size:14.5px;color:var(--muted);margin-top:3px;}
+  .term{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--border);}
+  .term:last-child{border-bottom:none;}
+  .term .lab{font-size:13px;font-weight:800;color:var(--lilac);min-width:120px;text-transform:uppercase;letter-spacing:.5px;}
+  .term p{font-size:14.5px;color:var(--muted);}
+  .final{text-align:center;border:1px solid var(--teal);border-radius:20px;padding:40px 24px;background:var(--card);box-shadow:var(--glow);margin-top:40px;}
+  .final .dna{font-size:42px;}
+  .final h2{font-size:clamp(22px,4.5vw,30px);font-weight:900;margin:12px 0 8px;}
+  .final p{color:var(--muted);max-width:460px;margin:0 auto 22px;font-size:15px;}
+  .btn{display:inline-block;padding:14px 28px;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:.5px;cursor:pointer;text-decoration:none;transition:all .15s ease;background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);box-shadow:var(--glow);}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(43,231,200,.4);}
+  .disclaimer{margin-top:26px;font-size:12px;color:var(--muted);text-align:center;border:1px dashed var(--border);border-radius:12px;padding:12px;}
+  .foot{text-align:center;margin-top:30px;color:var(--muted);font-size:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <div class="logo">ALIEN<span>2.0</span> · STEM</div>
+    <nav class="nav-links" aria-label="Stem research sections">
+      <a href="#what">What</a>
+      <a href="#types">Types</a>
+      <a href="#process">Process</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div class="dna" aria-hidden="true">🧬</div>
+    <h1>STEM CELL RESEARCH</h1>
+    <p class="sub">The science of <strong>blank-slate cells</strong> that can become any tissue — and what that means for the future of medicine.</p>
+  </header>
+
+  <section id="what">
+    <div class="kicker">The Basics</div>
+    <h2 class="h2">What Is a Stem Cell?</h2>
+    <div class="big">
+      A stem cell is an <span>unspecialized cell</span> with two superpowers: it can <span>divide and renew itself</span>, and it can <span>turn into specialized cells</span> — muscle, nerve, blood, bone.
+    </div>
+  </section>
+
+  <section id="types">
+    <div class="kicker">The Types</div>
+    <h2 class="h2">Four Main Kinds</h2>
+    <div class="grid3">
+      <article class="card"><div class="ico">🧫</div><h3>Totipotent</h3><p>Can become any cell type AND form a whole organism. The zygote stage.</p></article>
+      <article class="card"><div class="ico">🔬</div><h3>Pluripotent</h3><p>Can become any of the ~200 cell types, but not a whole organism. Embryonic &amp; iPSCs.</p></article>
+      <article class="card"><div class="ico">🫀</div><h3>Multipotent</h3><p>Restricted to a family — like blood stem cells making red cells, white cells, platelets.</p></article>
+      <article class="card"><div class="ico">🦴</div><h3>Unipotent</h3><p>Makes one mature cell type. Skin and muscle stem cells are examples.</p></article>
+      <article class="card"><div class="ico">🧪</div><h3>iPSCs</h3><p>Adult cells "reprogrammed" back to a pluripotent state — a huge breakthrough.</p></article>
+      <article class="card"><div class="ico">🩸</div><h3>Adult / Tissue</h3><p>Found in bone marrow, fat, brain. Help repair the tissue they live in.</p></article>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="kicker">How It Works</div>
+    <h2 class="h2">From Cell to Cure</h2>
+    <div class="timeline">
+      <article class="tl-item"><h3>1 · Isolate</h3><p>Harvest stem cells from a source — cord blood, bone marrow, or reprogrammed adult cells (iPSCs).</p></article>
+      <article class="tl-item"><h3>2 · Culture</h3><p>Grow them in a controlled lab environment with the right nutrients and growth signals.</p></article>
+      <article class="tl-item"><h3>3 · Direct</h3><p>Apply chemical cues to steer them into the cell type you need — neurons, heart muscle, insulin makers.</p></article>
+      <article class="tl-item"><h3>4 · Transplant</h3><p>Deliver the healthy cells to replace damaged tissue in the patient.</p></article>
+      <article class="tl-item"><h3>5 · Monitor</h3><p>Track integration, function, and safety over time.</p></article>
+    </div>
+  </section>
+
+  <section id="glossary">
+    <div class="kicker">Quick Glossary</div>
+    <h2 class="h2">Talk the Talk</h2>
+    <div class="card">
+      <div class="term"><span class="lab">Regenerative</span><p>Repairing or replacing damaged cells, tissues, and organs.</p></div>
+      <div class="term"><span class="lab">Differentiation</span><p>The process of a stem cell becoming a specialized cell.</p></div>
+      <div class="term"><span class="lab">iPSC</span><p>Induced Pluripotent Stem Cell — an adult cell rewound to a stem-like state.</p></div>
+      <div class="term"><span class="lab">Cord Blood</span><p>Blood from the umbilical cord, rich in blood-forming stem cells.</p></div>
+      <div class="term"><span class="lab">Transplant</span><p>Introducing healthy cells/stem cells into a patient's body.</p></div>
+    </div>
+  </section>
+
+  <div class="final">
+    <div class="dna" aria-hidden="true">🧬</div>
+    <h2>EXPLORE WITH THE BRAIN</h2>
+    <p>Want the deep dive? Ask the Alien 2.0 Brain about stem cells and keep exploring.</p>
+    <a class="btn" href="#what">EXPLORE THE BASICS →</a>
+  </div>
+
+  <div class="disclaimer">⚠️ Educational overview only — not medical advice. Always consult licensed medical professionals for health decisions.</div>
+  <div class="foot">Alien 2.0 · Stem Cell Research Lane 🧬</div>
+</div>
+</body>
+</html>
