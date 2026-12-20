@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B1210">
+<title>Alien 2.0 — Nova Theme</title>
+<style>
+  :root{
+    --bg:#0B1210;
+    --surface:#121E18;
+    --folder:#1B2E24;
+    --glyph:#39FF6B;
+    --fg:#D8FFE8;
+    --alt:#A9FFC8;
+    --badge-bg:#39FF6B;
+    --badge-fg:#06200F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{
+    background:#050806;
+    color:var(--fg);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px 20px;
+    gap:30px;
+  }
+  h1{font-size:1.6rem;letter-spacing:2px;color:var(--glyph)}
+  h1 span{color:var(--alt);font-weight:300}
+  .phone{
+    width:min(380px,100%);min-height:800px;
+    background:var(--bg);
+    border-radius:38px;
+    border:2px solid #1b2e24;
+    box-shadow:0 0 60px rgba(57,255,107,.15);
+    padding:20px;
+    display:flex;flex-direction:column;gap:18px;
+    position:relative;overflow:hidden;
+  }
+  .notch{
+    width:110px;height:26px;background:#050806;
+    border-radius:20px;margin:0 auto;
+  }
+  .status{display:flex;justify-content:space-between;font-size:12px;color:var(--fg);opacity:.8}
+  .search{
+    background:var(--surface);border:1px solid #1b2e24;
+    border-radius:14px;padding:10px 14px;color:var(--glyph);
+    font-size:13px;display:flex;align-items:center;gap:8px;
+  }
+  .search::before{content:"⌕";font-size:16px}
+  .grid{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:22px 12px;justify-items:center;
+  }
+  .icon{
+    width:56px;height:56px;border-radius:14px;
+    background:var(--tile,#0E1712);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--glyph);font-size:24px;
+    clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+    position:relative;
+  }
+  .icon .b{
+    position:absolute;top:-6px;right:-6px;
+    background:var(--badge-bg);color:var(--badge-fg);
+    font-size:9px;font-weight:700;border-radius:10px;
+    padding:2px 5px;clip-path:none;
+  }
+  .label{font-size:10px;color:var(--fg);opacity:.85;margin-top:6px;text-align:center}
+  .app{display:flex;flex-direction:column;align-items:center;min-width:0}
+  .folder{
+    width:56px;height:56px;border-radius:14px;
+    background:var(--folder);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--glyph);font-size:20px;
+    box-shadow:inset 0 0 0 1px rgba(57,255,107,.25);
+    clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  }
+  .dock{
+    margin-top:auto;
+    background:var(--surface);
+    border-radius:22px;border:1px solid #1b2e24;
+    padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+    justify-items:center;
+  }
+  .dock .icon{width:48px;height:48px;font-size:20px}
+  .palette{
+    width:min(380px,100%);background:var(--surface);border:1px solid #1b2e24;
+    border-radius:16px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  }
+  .sw{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--fg)}
+  .dot{width:20px;height:20px;border-radius:6px;flex-shrink:0}
+  @media(max-width:360px){
+    body{padding:24px 12px}
+    .phone{padding:16px}
+    .grid{gap:18px 6px}
+  }
+</style>
+</head>
+<body>
+  <h1>ALIEN <span>2.0</span></h1>
+
+  <div class="phone" aria-label="Nova theme phone home screen preview">
+    <div class="notch" aria-hidden="true"></div>
+    <div class="status"><span>18:30</span><span>🔋 ▮▮▮▮</span></div>
+    <div class="search">⌕ Search</div>
+
+    <div class="grid">
+      <div class="app"><div class="icon">📱</div><div class="label">Messages</div></div>
+      <div class="app"><div class="icon">📞</div><div class="label">Phone</div></div>
+      <div class="app"><div class="icon">🌐</div><div class="label">Chrome</div></div>
+      <div class="app"><div class="icon">▶️</div><div class="label">Maps</div></div>
+      <div class="app"><div class="icon">📷</div><div class="label">Photos</div></div>
+      <div class="app"><div class="icon">🎵</div><div class="label">Music</div></div>
+      <div class="app"><div class="icon">📷</div><div class="label">Camera</div></div>
+      <div class="app"><div class="folder">📁</div><div class="label">Games</div></div>
+      <div class="app"><div class="icon">🛒</div><div class="label">Play</div></div>
+      <div class="app"><div class="icon">⚙️</div><div class="label">Settings</div></div>
+      <div class="app"><div class="icon">👤</div><div class="label">Contacts</div></div>
+      <div class="app"><div class="icon">✉️</div><div class="label">Mail</div></div>
+    </div>
+
+    <div class="dock" aria-label="Home screen dock">
+      <div class="icon">☎️</div>
+      <div class="icon">💬</div>
+      <div class="icon">🔎</div>
+      <div class="icon">🎮</div>
+    </div>
+  </div>
+
+  <div class="palette" aria-label="Nova theme color palette">
+    <div class="sw"><span class="dot" style="background:#0B1210"></span>#0B1210 bg</div>
+    <div class="sw"><span class="dot" style="background:#121E18"></span>#121E18 surface</div>
+    <div class="sw"><span class="dot" style="background:#1B2E24"></span>#1B2E24 folder</div>
+    <div class="sw"><span class="dot" style="background:#39FF6B"></span>#39FF6B glyph</div>
+    <div class="sw"><span class="dot" style="background:#D8FFE8"></span>#D8FFE8 fg</div>
+    <div class="sw"><span class="dot" style="background:#A9FFC8"></span>#A9FFC8 alt</div>
+    <div class="sw"><span class="dot" style="background:#06200F"></span>#06200F badge-fg</div>
+  </div>
+</body>
+</html>
