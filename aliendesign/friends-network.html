@@ -16,6 +16,9 @@
   .wrap{max-width:560px;margin:0 auto;padding:20px 20px 64px}
   .back{display:inline-block;margin-bottom:12px;color:var(--teal);text-decoration:none;font-size:13px}
   .back:hover{text-decoration:underline}
+  .hq-pill{text-align:center;margin-bottom:22px}
+  .hq-pill a{display:inline-block;padding:9px 20px;border:1px solid var(--teal);border-radius:999px;color:var(--teal);font-size:13px;font-weight:700;text-decoration:none;background:rgba(43,231,200,.08);box-shadow:var(--glow)}
+  .hq-pill a:hover{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep)}
   .demo-notice{margin-bottom:20px;padding:12px 14px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:13px}
   .progress{display:flex;gap:8px;margin-bottom:24px;align-items:center}
   .progress .step{flex:1;height:6px;border-radius:99px;background:var(--deep2);overflow:hidden}
@@ -48,6 +51,12 @@
   .btn.primary{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);box-shadow:0 6px 20px rgba(43,231,200,.25)}
   .btn.primary:hover{box-shadow:var(--glow)}
   .error{min-height:1.4em;margin:-8px 0 12px;color:#ff9b9b;font-size:13px}
+  #mint{display:none;position:fixed;inset:0;z-index:50;background:rgba(7,17,14,.96);align-items:center;justify-content:center;text-align:center;flex-direction:column}
+  #mint.show{display:flex}
+  #mint .badge{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:rgba(43,231,200,.1);border:2px solid var(--teal);animation:pulse 1s ease infinite;box-shadow:var(--glow)}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}
+  #mint h2{margin-top:20px;font-size:20px;color:var(--teal)}
+  #mint p{color:var(--muted);font-size:14px;margin-top:6px}
   .success{text-align:center;padding:20px 0}
   .success .alien{font-size:60px;filter:drop-shadow(0 0 24px rgba(61,255,136,.6))}
   .success h2{font-size:24px;margin:14px 0 6px;background:linear-gradient(90deg,var(--teal),var(--green));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -55,11 +64,20 @@
   .success .badge{display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;border:1px solid var(--border);color:var(--teal);font-size:14px;font-weight:700;background:rgba(43,231,200,.08)}
   .summary{margin-top:16px;padding:14px;text-align:left;background:var(--deep);border-radius:12px;color:var(--muted);font-size:14px}
   .summary strong{color:var(--white)}
+  .foot{text-align:center;margin-top:22px;font-size:13px;color:var(--muted)}
+  .foot a{color:var(--teal);text-decoration:none;font-weight:700}
+  .foot a:hover{text-decoration:underline}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<div id="mint" role="status" aria-live="polite">
+  <div class="badge" aria-hidden="true">🏅</div>
+  <h2>PREPARING YOUR PREVIEW...</h2>
+  <p>No account or badge is being created.</p>
+</div>
 <main class="wrap">
+  <div class="hq-pill"><a href="https://novathealien1.com" target="_blank" rel="noopener">🛸 NOVA THE ALIEN HQ →</a></div>
   <a class="back" href="./">← Alien Design</a>
   <p class="demo-notice"><strong>Interactive demo only.</strong> Nothing is submitted, saved, or sent to a server. Membership names and prices are sample UI and are not an offer or enrollment.</p>
 
@@ -88,7 +106,7 @@
     <div class="head"><div class="alien" aria-hidden="true">🛸</div><h1 id="title2">PICK YOUR LANES</h1><p>Step 2 of 4 — tell the network what pulls you in.</p></div>
     <div class="card">
       <h2>Interests</h2><div class="sub">Choose any that interest you. Your choices are not saved.</div>
-      <div class="chips" aria-label="Interests">
+      <div class="chips" id="chips" aria-label="Interests">
         <button class="chip" type="button" aria-pressed="false">🎬 Alien Tube</button>
         <button class="chip" type="button" aria-pressed="false">🎮 Gaming</button>
         <button class="chip" type="button" aria-pressed="false">🚀 Tech &amp; Builds</button>
@@ -96,6 +114,7 @@
         <button class="chip" type="button" aria-pressed="false">💡 Ideas &amp; Lores</button>
         <button class="chip" type="button" aria-pressed="false">🛒 Trading / ZIPS</button>
       </div>
+      <p class="error" id="interests-error" role="alert"></p>
       <div class="btns"><button class="btn ghost" type="button" data-prev="1">← BACK</button><button class="btn primary" type="button" data-next="3">CONTINUE →</button></div>
     </div>
   </section>
@@ -103,7 +122,7 @@
   <section class="panel" id="panel3" aria-labelledby="title3">
     <div class="head"><div class="alien" aria-hidden="true">🚀</div><h1 id="title3">CHOOSE YOUR RANK</h1><p>Step 3 of 4 — explore the sample membership choices.</p></div>
     <div class="card">
-      <h2>Membership</h2><div class="sub">These sample tiers are for preview only; no purchase or enrollment is available here.</div>
+      <h2>Membership</h2><div class="sub">Sample tiers only—no purchase, enrollment, or billing is available here.</div>
       <label for="rank">Sample rank</label>
       <select id="rank">
         <option>👾 Stowaway — Free</option>
@@ -120,6 +139,7 @@
       <h2>Confirm demo details</h2><div class="sub">This summary stays on this page and is not submitted.</div>
       <label for="cname">Alien Name</label><input type="text" id="cname" readonly>
       <label for="chandle">Call Sign</label><input type="text" id="chandle" readonly>
+      <div class="summary" id="choice-summary"></div>
       <p class="summary" id="choice-summary"></p>
       <div class="btns"><button class="btn ghost" type="button" data-prev="3">← BACK</button><button class="btn primary" type="button" id="finish">🚀 FINISH PREVIEW</button></div>
     </div>
@@ -130,13 +150,13 @@
       <div class="alien" aria-hidden="true">👽✨</div>
       <h2 id="success-title">DEMO COMPLETE</h2>
       <p>You’ve previewed the onboarding flow. No account was created, no badge was issued, and no data was saved or sent.</p>
-      <div class="badge">Preview only · Not enrolled</div>
+      <div class="badge">Demo complete · Not enrolled</div>
+      <a class="hq-pill" href="https://novathealien1.com" target="_blank" rel="noopener">ENTER THE HQ →</a>
       <div class="btns"><button class="btn ghost" type="button" id="restart">START OVER</button></div>
     </div>
   </section>
 </main>
 <script>
-  let current = 1;
   const total = 4;
   const panels = Array.from(document.querySelectorAll('.panel'));
   const nameInput = document.getElementById('aname');
@@ -160,9 +180,11 @@
         `<strong>Sample rank:</strong> ${escapeHtml(rank)}<br><strong>Interests:</strong> ${interests.length ? interests.map(escapeHtml).join(', ') : 'None selected'}`;
     }
     document.querySelector('.progress').hidden = step === 5;
-    current = step;
     const heading = document.querySelector(`#panel${step} h1, #panel${step} h2`);
-    if (heading) heading.setAttribute('tabindex', '-1'), heading.focus();
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus();
+    }
   }
 
   function escapeHtml(value) {
@@ -179,14 +201,36 @@
     error.textContent = '';
     show(2);
   });
-  document.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.next))));
-  document.querySelectorAll('[data-prev]').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.prev))));
+  document.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => {
+    const step = Number(button.dataset.next);
+    if (step === 3 && !document.querySelector('.chip[aria-pressed="true"]')) {
+      document.getElementById('interests-error').textContent = 'Pick at least one lane to continue the demo.';
+      return;
+    }
+    document.getElementById('interests-error').textContent = '';
+    show(step);
+  }));
+  document.querySelectorAll('[data-prev]').forEach(button => button.addEventListener('click', () => {
+    document.getElementById('identity-error').textContent = '';
+    document.getElementById('interests-error').textContent = '';
+    show(Number(button.dataset.prev));
+  }));
   document.querySelectorAll('.chip').forEach(button => button.addEventListener('click', () => {
     const selected = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(selected));
     button.classList.toggle('selected', selected);
+    if (document.querySelector('.chip[aria-pressed="true"]')) {
+      document.getElementById('interests-error').textContent = '';
+    }
   }));
-  document.getElementById('finish').addEventListener('click', () => show(5));
+  document.getElementById('finish').addEventListener('click', () => {
+    const mint = document.getElementById('mint');
+    mint.classList.add('show');
+    window.setTimeout(() => {
+      mint.classList.remove('show');
+      show(5);
+    }, 900);
+  });
   document.getElementById('restart').addEventListener('click', () => {
     document.querySelectorAll('input:not([readonly])').forEach(input => input.value = '');
     document.querySelectorAll('.chip').forEach(chip => {
