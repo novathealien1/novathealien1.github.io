@@ -247,7 +247,7 @@
             .map((brick) => ({
               file: brick.file,
               name: brick.name || titleFromFile(brick.file),
-              icon: brick.icon || "🧱",
+              icon: brick.ico || brick.icon || "🧱",
               tag: brick.tag || "brick",
               preview: false
             }));
