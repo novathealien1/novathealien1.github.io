@@ -1,0 +1,10 @@
+{
+  "bricks": [
+    {
+      "file": "bricks/build-your-own.html",
+      "name": "Build Your Own",
+      "icon": "🧱",
+      "tag": "starter"
+    }
+  ]
+}

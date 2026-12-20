@@ -3,317 +3,164 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="ALIEN 2.0 — The Codex Empire. A self-reliant vessel built brick by brick.">
   <meta name="theme-color" content="#04131a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304131a'/%3E%3Cpath d='M32 10l16 44H38l-3-10H29l-3 10H16zm-1 26h2l-1-7z' fill='%2339ffb0'/%3E%3C/svg%3E">
+  <meta name="description" content="ALIEN 2.0 — The Codex Empire launchpad and brick system.">
   <title>ALIEN 2.0 — Codex Empire</title>
   <style>
     :root {
-      --void: #04131a;
-      --membrane: #0a2e3a;
-      --membrane-2: #06222c;
-      --energy: #39ffb0;
-      --energy-dim: #1fd58f;
-      --signal: #7dffd4;
-      --glyph: #d9fff1;
-      --muted: rgba(217, 255, 241, 0.62);
-      --edge: rgba(57, 255, 176, 0.22);
-      --edge-strong: rgba(57, 255, 176, 0.45);
-      --safe-t: env(safe-area-inset-top, 0px);
-      --safe-b: env(safe-area-inset-bottom, 0px);
-      --safe-l: env(safe-area-inset-left, 0px);
-      --safe-r: env(safe-area-inset-right, 0px);
+      --void:#04131a; --membrane:#0a2e3a; --membrane-2:#06222c;
+      --energy:#39ffb0; --signal:#7dffd4; --glyph:#d9fff1;
+      --muted:rgba(217,255,241,.62); --edge:rgba(57,255,176,.22);
+      --edge-strong:rgba(57,255,176,.45); --danger:#ff6b6b; --warn:#ffd166;
+      --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+      --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      color: var(--glyph);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html{scroll-behavior:smooth}
+    body{
+      min-height:100vh;min-height:100dvh;color:var(--glyph);
+      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
       background:
-        radial-gradient(1000px 520px at 82% -12%, rgba(57, 255, 176, 0.13), transparent 62%),
-        radial-gradient(900px 520px at -12% 112%, rgba(29, 213, 143, 0.09), transparent 62%),
-        linear-gradient(180deg, #04131a, #05202a);
-      overflow-x: hidden;
+        radial-gradient(1000px 520px at 82% -12%,rgba(57,255,176,.13),transparent 62%),
+        radial-gradient(900px 520px at -12% 112%,rgba(29,213,143,.09),transparent 62%),
+        linear-gradient(180deg,#04131a,#05202a);
+      overflow-x:hidden;
     }
-
-    @keyframes drift {
-      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
-      50% { transform: translate(40px, -30px) scale(1.15); opacity: 0.85; }
+    body::before{
+      content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
+      background:radial-gradient(600px 400px at 20% 30%,rgba(57,255,176,.10),transparent 60%);
+      animation:drift 14s ease-in-out infinite;
     }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -10%;
-      z-index: 0;
-      pointer-events: none;
-      background: radial-gradient(600px 400px at 20% 30%, rgba(57, 255, 176, 0.10), transparent 60%);
-      animation: drift 14s ease-in-out infinite;
+    @keyframes drift{
+      0%,100%{transform:translate(0,0) scale(1);opacity:.5}
+      50%{transform:translate(40px,-30px) scale(1.15);opacity:.85}
     }
-
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 760px;
-      width: 100%;
-      margin: 0 auto;
-      padding: calc(2.6rem + var(--safe-t)) 1.5rem calc(2.6rem + var(--safe-b));
-      padding-left: calc(1.5rem + var(--safe-l));
-      padding-right: calc(1.5rem + var(--safe-r));
-      text-align: center;
+    .wrap{
+      position:relative;z-index:1;width:100%;max-width:920px;margin:0 auto;text-align:center;
+      padding:calc(2.6rem + var(--safe-t)) calc(1.5rem + var(--safe-r))
+        calc(2.6rem + var(--safe-b)) calc(1.5rem + var(--safe-l));
     }
-
-    .tag {
-      color: var(--energy);
-      letter-spacing: 0.38em;
-      text-transform: uppercase;
-      font-size: 0.72rem;
-      margin-bottom: 1.1rem;
-      opacity: 0.9;
+    .tag{
+      margin-bottom:1.1rem;color:var(--energy);font-size:.72rem;
+      letter-spacing:.38em;text-transform:uppercase;opacity:.9;
     }
-
-    h1 {
-      font-size: clamp(2.4rem, 8vw, 4.4rem);
-      color: var(--signal);
-      letter-spacing: 0.04em;
-      line-height: 1.05;
-      text-shadow: 0 0 38px rgba(57, 255, 176, 0.38);
+    h1{
+      color:var(--signal);font-size:clamp(2.4rem,8vw,4.4rem);
+      letter-spacing:.04em;line-height:1.05;
+      text-shadow:0 0 38px rgba(57,255,176,.38);
     }
-
-    h1 .dot {
-      color: var(--energy);
+    h1 .dot{color:var(--energy)}
+    .sub{
+      max-width:600px;margin:1.3rem auto 2rem;color:var(--glyph);
+      line-height:1.85;opacity:.92;
     }
-
-    .sub {
-      color: var(--glyph);
-      line-height: 1.85;
-      opacity: 0.92;
-      margin: 1.3rem auto 2.2rem;
-      max-width: 560px;
+    .card{
+      margin-top:1.4rem;padding:1.7rem;border:1px solid var(--edge);
+      border-radius:22px;background:linear-gradient(160deg,var(--membrane),var(--membrane-2));
+      box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
+      text-align:left;
     }
-
-    .shell {
-      background: linear-gradient(160deg, var(--membrane), var(--membrane-2));
-      border: 1px solid var(--edge);
-      border-radius: 22px;
-      padding: 1.7rem;
-      box-shadow:
-        0 18px 50px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    .card:first-of-type{margin-top:0}
+    .label{
+      margin-bottom:.9rem;color:var(--muted);font-size:.68rem;
+      letter-spacing:.3em;text-align:left;text-transform:uppercase;
     }
-
-    .shell-label {
-      font-size: 0.68rem;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.6rem;
+    .launchpad{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.9rem;
     }
-
-    #recall {
-      min-height: 1.6em;
-      color: var(--signal);
-      line-height: 1.6;
+    .brick{
+      display:flex;min-height:120px;padding:1rem;flex-direction:column;
+      align-items:center;justify-content:center;gap:.45rem;border:1px solid var(--edge);
+      border-radius:16px;background:rgba(57,255,176,.04);color:var(--glyph);
+      text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
     }
-
-    .pulse {
-      margin-top: 1.6rem;
-      padding: 0.95em 2.4em;
-      min-height: 52px;
-      border: 1px solid var(--edge-strong);
-      border-radius: 40px;
-      background: rgba(57, 255, 176, 0.06);
-      color: var(--signal);
-      font: inherit;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      font-size: 1rem;
-      cursor: pointer;
-      touch-action: manipulation;
-      user-select: none;
-      -webkit-user-select: none;
-      transition:
-        transform 0.18s ease,
-        box-shadow 0.18s ease,
-        background 0.18s ease;
-      animation: pulse 3s ease-in-out infinite;
+    .brick .ico{font-size:1.7rem;line-height:1}
+    .brick .name{font-size:.82rem;font-weight:700;letter-spacing:.03em;word-break:break-word}
+    .brick .tag2{
+      color:var(--muted);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;
     }
-
-    .pulse:hover,
-    .pulse:focus-visible {
-      transform: translateY(-2px);
-      box-shadow: 0 0 26px rgba(57, 255, 176, 0.4);
-      background: rgba(57, 255, 176, 0.12);
+    .brick:hover,.brick:focus-visible{
+      transform:translateY(-3px);border-color:var(--edge-strong);
+      box-shadow:0 0 22px rgba(57,255,176,.28);
     }
-
-    .pulse:active {
-      transform: scale(0.97);
-      background: rgba(57, 255, 176, 0.16);
+    .brick:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+    .brick:active{transform:scale(.97)}
+    .brick.core{border-color:var(--energy);background:rgba(57,255,176,.12)}
+    #launch-empty{display:none;padding:1rem 0;color:var(--muted);font-size:.9rem}
+    .dropzone{
+      margin-top:1.2rem;padding:1.4rem 1rem;border:1.5px dashed var(--edge-strong);
+      border-radius:16px;color:var(--muted);font-size:.85rem;text-align:center;
+      transition:border-color .2s,background .2s;
     }
-
-    .pulse:focus-visible {
-      outline: 2px solid var(--signal);
-      outline-offset: 4px;
+    .dropzone.hot{border-color:var(--energy);background:rgba(57,255,176,.06);color:var(--signal)}
+    .console{
+      margin-top:1rem;padding:.9rem 1rem;border:1px solid var(--edge);
+      border-radius:12px;background:rgba(4,19,26,.55);
     }
-
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 8px rgba(57, 255, 176, 0.2); }
-      50% { box-shadow: 0 0 28px rgba(57, 255, 176, 0.48); }
+    .prompt{color:var(--energy);font-weight:700}
+    #out{
+      min-height:1.4em;color:var(--glyph);font-size:.9rem;line-height:1.7;
+      white-space:pre-wrap;overflow-wrap:anywhere;
     }
-
-    .stat {
-      display: flex;
-      gap: 2.4rem;
-      justify-content: center;
-      margin-top: 2.4rem;
-      flex-wrap: wrap;
+    #out[data-tone="success"]{color:var(--energy)}
+    #out[data-tone="error"]{color:var(--danger)}
+    #out[data-tone="system"]{color:var(--warn)}
+    .command-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+    .command-row input{
+      flex:1 1 180px;min-height:46px;padding:.7em 1em;border:1px solid var(--edge-strong);
+      border-radius:10px;outline:none;background:rgba(4,19,26,.5);color:var(--glyph);font:inherit;
     }
-
-    .stat b {
-      color: var(--energy);
-      font-size: 1.9rem;
-      display: block;
-      font-weight: 800;
+    .command-row input:focus-visible{
+      border-color:var(--energy);box-shadow:0 0 0 3px rgba(57,255,176,.15);
     }
-
-    .stat span {
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      opacity: 0.66;
+    .btn{
+      min-height:46px;padding:.75em 1.4em;border:1px solid var(--edge-strong);
+      border-radius:30px;background:rgba(57,255,176,.06);color:var(--signal);
+      font:inherit;font-weight:700;letter-spacing:.04em;cursor:pointer;
+      touch-action:manipulation;transition:transform .16s,box-shadow .16s,background .16s;
     }
-
-    .foot {
-      margin-top: 2.6rem;
-      color: var(--muted);
-      font-size: 0.78rem;
-      letter-spacing: 0.05em;
+    .btn:hover,.btn:focus-visible{
+      transform:translateY(-2px);box-shadow:0 0 18px rgba(57,255,176,.3);
+      background:rgba(57,255,176,.12);
     }
-
-    @media (max-width: 480px) {
-      .wrap {
-        padding-top: 3rem;
+    .btn:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+    .btn:active{transform:scale(.97)}
+    .stat{
+      display:flex;flex-wrap:wrap;justify-content:center;gap:2rem;margin-top:2.2rem;
+    }
+    .stat b{display:block;color:var(--energy);font-size:1.8rem;font-weight:800}
+    .stat span{
+      font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;opacity:.66;
+    }
+    .foot{
+      margin-top:2.4rem;color:var(--muted);font-size:.78rem;letter-spacing:.05em;
+    }
+    @media(min-width:768px){
+      .wrap{
+        max-width:1000px;
+        padding:calc(4rem + var(--safe-t)) calc(2.5rem + var(--safe-r))
+          calc(4rem + var(--safe-b)) calc(2.5rem + var(--safe-l));
       }
-
-      .stat {
-        gap: 1.4rem;
+      h1{font-size:clamp(3.4rem,7vw,5.4rem)}
+      .sub{max-width:680px;font-size:1.12rem}
+      .launchpad{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+      .stat{
+        display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+        max-width:640px;margin-right:auto;margin-left:auto;
       }
+      .stat>div{position:relative;padding:0 2rem}
+      .stat>div+div::before{
+        position:absolute;top:12%;bottom:12%;left:0;width:1px;content:"";
+        background:linear-gradient(180deg,transparent,var(--edge-strong),transparent);
+      }
+      .stat b{font-size:2.3rem}
     }
-
-    @media (min-width: 768px) {
-      .wrap {
-        max-width: 880px;
-        padding:
-          calc(4.5rem + var(--safe-t))
-          calc(2.5rem + var(--safe-r))
-          calc(4rem + var(--safe-b))
-          calc(2.5rem + var(--safe-l));
-      }
-
-      h1 {
-        font-size: clamp(3.6rem, 7vw, 5.6rem);
-      }
-
-      .tag {
-        font-size: 0.82rem;
-        margin-bottom: 1.5rem;
-      }
-
-      .sub {
-        font-size: 1.12rem;
-        max-width: 640px;
-        margin-bottom: 2.6rem;
-      }
-
-      .shell {
-        padding: 2.4rem;
-        border-radius: 28px;
-      }
-
-      #recall {
-        font-size: 1.18rem;
-        min-height: 1.4em;
-      }
-
-      .shell-label {
-        font-size: 0.75rem;
-      }
-
-      .pulse {
-        font-size: 1.15rem;
-        padding: 1.1em 3em;
-        min-height: 60px;
-      }
-
-      .stat {
-        gap: 0;
-        margin-top: 3rem;
-      }
-
-      .stat div {
-        padding: 0 2.6rem;
-        position: relative;
-      }
-
-      .stat div + div::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 12%;
-        bottom: 12%;
-        width: 1px;
-        background: linear-gradient(180deg, transparent, var(--edge-strong), transparent);
-      }
-
-      .stat b {
-        font-size: 2.4rem;
-      }
-
-      .stat span {
-        font-size: 0.8rem;
-      }
-
-      .foot {
-        margin-top: 3.2rem;
-        font-size: 0.85rem;
-      }
+    @media(max-height:560px) and (orientation:landscape){
+      .wrap{padding-top:calc(2rem + var(--safe-t));padding-bottom:calc(2rem + var(--safe-b))}
+      .sub{margin-bottom:1.4rem}.stat{margin-top:1.6rem}.foot{margin-top:1.8rem}
     }
-
-    @media (max-height: 560px) and (orientation: landscape) {
-      .wrap {
-        padding-top: calc(2rem + var(--safe-t));
-        padding-bottom: calc(2rem + var(--safe-b));
-      }
-
-      .sub {
-        margin-bottom: 1.4rem;
-      }
-
-      .stat {
-        margin-top: 1.6rem;
-      }
-
-      .foot {
-        margin-top: 1.8rem;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      body::before,
-      .pulse {
-        animation: none;
-      }
+    @media(prefers-reduced-motion:reduce){
+      body::before{animation:none}.btn,.brick{transition:none}
     }
   </style>
 </head>
@@ -321,142 +168,188 @@
   <main class="wrap">
     <div class="tag">Codex Empire</div>
     <h1>ALIEN 2<span class="dot">.</span>0</h1>
-    <p class="sub">The vessel is live. The stem cell is sealed. The body walks like it was born standing — built brick by brick, self-reliant, and yours.</p>
+    <p class="sub">The vessel is live. The launchpad is open. Drop a brick in <strong>/bricks</strong> and it appears here — built brick by brick, self-reliant, and yours.</p>
 
-    <div class="shell" aria-live="polite">
-      <div class="shell-label">Echo Recall — Vault Feed</div>
-      <p id="recall">Standing by…</p>
-    </div>
+    <section class="card">
+      <h2 class="label">Launchpad — Bricks</h2>
+      <div class="launchpad" id="pad"></div>
+      <p id="launch-empty">No bricks yet. Drop an HTML file into the <strong>/bricks</strong> folder.</p>
+      <div class="dropzone" id="dropzone">Drag and drop an HTML brick here for a temporary preview.</div>
+    </section>
 
-    <button class="pulse" id="enter-button" type="button">Enter the Empire</button>
+    <section class="card">
+      <h2 class="label">Bridge — Command Console</h2>
+      <div class="console" role="log" aria-live="polite" aria-atomic="true">
+        <div class="prompt">$ codex</div>
+        <div id="out" data-tone="normal">Standing by, founder. Type "help".</div>
+        <form class="command-row" id="command-form">
+          <input id="command-input" type="text" aria-label="Console command" placeholder="e.g. status · bricks · help" autocomplete="off">
+          <button class="btn" type="submit">Run</button>
+        </form>
+      </div>
+    </section>
 
     <div class="stat" aria-label="Empire status">
-      <div><b id="ver">10.10</b><span>Nova</span></div>
-      <div><b id="bricks">1000</b><span>Bricks</span></div>
-      <div><b id="core">SEALED</b><span>Core</span></div>
+      <div><b id="ver">10.11</b><span>Nova</span></div>
+      <div><b id="bricks">0</b><span>Bricks</span></div>
+      <div><b id="core">OPEN</b><span>Core</span></div>
     </div>
-
     <p class="foot">novathealien1 — launching the empire, one brick at a time.</p>
   </main>
 
   <script>
-    const StemCell = (() => {
-      const KEY = "codex_core";
-      const BASE = 1010;
+    const $ = (id) => document.getElementById(id);
+    let bricks = [];
 
-      const codex = {
-        id: "ALIEN_2.0",
-        signature: ["teal-green", "alien-energy", "alive-but-composed"],
-        lock: "SEALED",
-      };
-
-      const read = () => {
-        try {
-          return parseInt(localStorage.getItem(KEY), 10) || BASE;
-        } catch {
-          return BASE;
-        }
-      };
-
-      const write = (value) => {
-        try {
-          localStorage.setItem(KEY, String(value));
-        } catch {
-          // The experience remains usable if storage is unavailable.
-        }
-      };
-
-      const canShip = (user) =>
-        user &&
-        user.signature === "ALIEN_2.0" &&
-        user.passesThroughCore;
-
-      const ship = (user) => {
-        if (!canShip(user)) {
-          console.warn("[StemCell] blocked — core not cleared.");
-          return false;
-        }
-        const next = read() + 1;
-        write(next);
-        return (next / 100).toFixed(2);
-      };
-
-      return {
-        canShip,
-        ship,
-        current: () => (read() / 100).toFixed(2)
-      };
-    })();
-
-    const EchoRecall = (() => {
-      const KEY = "codex_vault";
-      let cache = [];
-
-      const init = () => {
-        try {
-          cache = JSON.parse(localStorage.getItem(KEY)) || [];
-        } catch {
-          cache = [];
-        }
-        return cache;
-      };
-
-      const remember = (intent, payload) => {
-        const entry = {
-          id: Date.now(),
-          intent,
-          payload,
-          at: new Date().toISOString()
-        };
-        cache.push(entry);
-
-        try {
-          localStorage.setItem(KEY, JSON.stringify(cache));
-        } catch {
-          // The experience remains usable if storage is unavailable.
-        }
-
-        return entry;
-      };
-
-      const recall = (needle, limit = 4) => {
-        const query = needle.toLowerCase();
-        return cache
-          .filter((entry) =>
-            entry.intent.toLowerCase().includes(query) ||
-            JSON.stringify(entry.payload).toLowerCase().includes(query)
-          )
-          .sort((a, b) => new Date(b.at) - new Date(a.at))
-          .slice(0, limit);
-      };
-
-      const count = () => cache.length;
-      return { init, remember, recall, count };
-    })();
-
-    EchoRecall.init();
-    document.getElementById("ver").textContent = StemCell.current();
-    StemCell.ship({
-      signature: "ALIEN_2.0",
-      passesThroughCore: true
-    });
-
-    function enterEmpire() {
-      EchoRecall.remember("vessel", {
-        skin: "iridescent",
-        core: "hardened",
-        version: StemCell.current()
-      });
-
-      const hits = EchoRecall.count();
-      document.getElementById("recall").textContent = hits > 1
-        ? `Echo Recall: ${hits} bricks banked in the vault. The empire remembers. 🛸`
-        : "First brick remembered. The vault is alive. 🛸";
-      document.getElementById("bricks").textContent = String(1000 + hits);
-      document.getElementById("ver").textContent = StemCell.current();
+    function titleFromFile(name) {
+      return name.replace(/\.html$/i, "")
+        .split(/[-_]/)
+        .filter(Boolean)
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
     }
 
-    document.getElementById("enter-button").addEventListener("click", enterEmpire);
+    function showOutput(message, tone = "normal") {
+      $("out").textContent = message;
+      $("out").dataset.tone = tone;
+    }
+
+    function renderBricks() {
+      const pad = $("pad");
+      pad.replaceChildren();
+
+      bricks.forEach((brick) => {
+        const link = document.createElement("a");
+        link.className = "brick core";
+        link.href = brick.file;
+        link.target = brick.preview ? "_blank" : "_self";
+        link.rel = brick.preview ? "noopener" : undefined;
+        link.innerHTML = `
+          <span class="ico">${brick.icon}</span>
+          <span class="name">${brick.name}</span>
+          <span class="tag2">${brick.tag}</span>
+        `;
+        pad.appendChild(link);
+      });
+
+      $("launch-empty").style.display = bricks.length ? "none" : "block";
+      $("bricks").textContent = String(bricks.length);
+    }
+
+    async function loadManifest() {
+      try {
+        const response = await fetch("bricks/manifest.json", {cache:"no-store"});
+        if (!response.ok) return;
+        const data = await response.json();
+        if (Array.isArray(data.bricks)) {
+          bricks = data.bricks
+            .filter((brick) => brick && typeof brick.file === "string")
+            .map((brick) => ({
+              file: brick.file,
+              name: brick.name || titleFromFile(brick.file),
+              icon: brick.icon || "🧱",
+              tag: brick.tag || "brick",
+              preview: false
+            }));
+          renderBricks();
+        }
+      } catch {
+        // The launchpad remains usable with a manifest-free repository.
+      }
+    }
+
+    const dropzone = $("dropzone");
+    ["dragenter", "dragover"].forEach((eventName) => {
+      dropzone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.add("hot");
+      });
+    });
+    ["dragleave", "drop"].forEach((eventName) => {
+      dropzone.addEventListener(eventName, (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("hot");
+      });
+    });
+    dropzone.addEventListener("drop", (event) => {
+      const file = event.dataTransfer && event.dataTransfer.files[0];
+      if (!file || !file.name.toLowerCase().endsWith(".html")) {
+        showOutput("Drop an HTML file to preview it.", "error");
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      bricks.push({
+        file: url,
+        name: titleFromFile(file.name),
+        icon: "🧱",
+        tag: "preview",
+        preview: true
+      });
+      renderBricks();
+      showOutput(`Brick '${titleFromFile(file.name)}' staged for preview. Add it to /bricks to make it persistent.`, "success");
+    });
+
+    const Vault = (() => {
+      const KEY = "codex_vault";
+      let cache = [];
+      try {
+        const stored = JSON.parse(localStorage.getItem(KEY) || "[]");
+        cache = Array.isArray(stored) ? stored : [];
+      } catch {
+        cache = [];
+      }
+
+      const push = (intent, payload) => {
+        cache.push({intent, payload, at:new Date().toISOString()});
+        try {
+          localStorage.setItem(KEY, JSON.stringify(cache));
+          return true;
+        } catch {
+          return false;
+        }
+      };
+
+      return {push, count:()=>cache.length};
+    })();
+
+    function runCommand(raw) {
+      const [command = ""] = raw.trim().split(/\s+/, 1);
+      switch (command.toLowerCase()) {
+        case "help":
+          showOutput("Commands: help · status · bricks · bank · whoami · clear", "system");
+          break;
+        case "status":
+          showOutput(`Nova 10.11 · Core OPEN · Bricks ${bricks.length} · Vault ${Vault.count()}`, "system");
+          break;
+        case "bricks":
+          showOutput(bricks.map((brick) => `${brick.name} (${brick.file})`).join("\n") || "No bricks.", "success");
+          break;
+        case "bank":
+          Vault.push("brick", {at:new Date().toISOString()});
+          showOutput(`Brick banked. Vault: ${Vault.count()}.`, "success");
+          break;
+        case "whoami":
+          showOutput("novathealien1", "success");
+          break;
+        case "clear":
+          showOutput("");
+          break;
+        case "":
+          showOutput("Enter a command. Try 'help'.", "system");
+          break;
+        default:
+          showOutput(`Unknown '${command}'. Try 'help'.`, "error");
+      }
+    }
+
+    $("command-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      runCommand($("command-input").value);
+      $("command-input").value = "";
+    });
+
+    loadManifest();
   </script>
 </body>
 </html>
