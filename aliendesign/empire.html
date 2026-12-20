@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0f">
+<title>THE EMPIRE — Layered Build</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "THE EMPIRE",
+  "description": "Multi-layer web build: launch brick, white pages, video engine, front door, roadmap.",
+  "hasPart": [
+    {"@type":"WebPage","name":"Layer 0 — Foundation"},
+    {"@type":"WebPage","name":"Layer 1 — Launch Brick (One-Pager)"},
+    {"@type":"WebPage","name":"Layer 2 — White Pages (Signup)"},
+    {"@type":"WebPage","name":"Layer 3 — Alien Tube (Video Engine)"},
+    {"@type":"WebPage","name":"Layer 4 — Front Door"},
+    {"@type":"WebPage","name":"Layer 5 — Roadmap (Under Wraps)"}
+  ]
+}
+</script>
+<style>
+:root{
+  --bg:#0a0a0f; --surface:#12121a; --fg:#e8e8f0;
+  --alt:#7c3aed; --alt2:#22d3ee; --line:#2a2a3a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;padding:1px 16px}
+section[data-layer]{max-width:960px;margin:2rem auto;padding:2rem;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.layer-tag{display:inline-block;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--alt2);border:1px solid var(--alt2);padding:.2rem .6rem;border-radius:99px;margin-bottom:.5rem}
+h1,h2,h3{line-height:1.2}
+h2{color:var(--alt);margin-bottom:1rem}
+a{color:var(--alt2)}
+.manifest{background:linear-gradient(135deg,var(--alt),var(--alt2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.hero{font-size:clamp(2.5rem,8vw,5rem);font-weight:900;background:linear-gradient(135deg,var(--alt),var(--alt2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-block;margin-top:1rem;padding:.8rem 1.6rem;border-radius:12px;background:var(--alt);color:#fff;text-decoration:none;font-weight:700;border:none;cursor:pointer}
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.seg{padding:.4rem 1rem;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.seg.active{background:var(--alt);border-color:var(--alt);color:#fff}
+.seg:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid var(--alt2);outline-offset:3px}
+.entry{padding:.8rem 0;border-bottom:1px solid var(--line)}
+.video-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:1rem 0}
+.video-thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#1a1a2e,#2a1a4e);display:grid;place-items:center;color:var(--alt2);font-weight:800}
+.views{color:var(--alt2);font-weight:700}
+.counter{font-size:2.5rem;font-weight:900;color:var(--alt2)}
+.frontdoor{text-align:center;padding:4rem 2rem}
+.roadmap-item{padding:.8rem 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:1rem}
+.status{color:var(--alt2);font-size:.8rem;text-transform:uppercase;letter-spacing:.1em}
+@media(max-width:600px){
+  section[data-layer]{margin:1rem auto;padding:1.25rem}
+  .frontdoor{padding:2rem .5rem}
+}
+</style>
+</head>
+<body>
+<section id="layer-0" data-layer="0" data-name="foundation" aria-label="Foundation">
+  <span class="layer-tag">Layer 0 · Foundation</span>
+  <h2>The Layer Manifest</h2>
+  <p>AI-readable index of the entire build. Every layer lives below with a stable ID.</p>
+  <ul>
+    <li><a href="#layer-1"><strong>Layer 1</strong> — Launch Brick · one-pager</a></li>
+    <li><a href="#layer-2"><strong>Layer 2</strong> — White Pages · signup / directory</a></li>
+    <li><a href="#layer-3"><strong>Layer 3</strong> — Alien Tube · video engine (100K = money)</a></li>
+    <li><a href="#layer-4"><strong>Layer 4</strong> — Front Door · sealed entry</a></li>
+    <li><a href="#layer-5"><strong>Layer 5</strong> — Roadmap · under wraps</a></li>
+  </ul>
+</section>
+
+<section id="layer-1" data-layer="1" data-name="launch-brick" aria-label="Launch Brick one-pager">
+  <span class="layer-tag">Layer 1 · Launch Brick</span>
+  <div class="hero">THE EMPIRE</div>
+  <p>The one-pager. Soul's baked in — a rock-solid foundation that's strong, steady, and relaxed while carrying everything.</p>
+  <p>One idea, one call to action, zero noise.</p>
+  <a class="btn" href="#layer-2">Enter →</a>
+</section>
+
+<section id="layer-2" data-layer="2" data-name="white-pages" aria-label="White Pages signup directory">
+  <span class="layer-tag">Layer 2 · White Pages</span>
+  <h2>Dual-Type Directory</h2>
+  <div class="filter-bar" role="tablist" aria-label="Filter type">
+    <button class="seg active" data-filter="all">All</button>
+    <button class="seg" data-filter="member">Members</button>
+    <button class="seg" data-filter="creator">Creators</button>
+  </div>
+  <div data-list>
+    <article data-type="member" class="entry">Member profile slot</article>
+    <article data-type="creator" class="entry">Creator profile slot</article>
+  </div>
+</section>
+
+<section id="layer-3" data-layer="3" data-name="alien-tube" aria-label="Alien Tube video engine">
+  <span class="layer-tag">Layer 3 · Alien Tube</span>
+  <h2>The Video Engine</h2>
+  <p>Where people post, watch views climb, and hit the <strong>100K = money</strong> moment.</p>
+  <div class="counter">0</div>
+  <p class="views">total views</p>
+  <div class="video-card">
+    <div class="video-thumb">▶ Alien Tube</div>
+    <p style="padding:1rem">Latest upload slot</p>
+  </div>
+</section>
+
+<section id="layer-4" data-layer="4" data-name="front-door" aria-label="Front door sealed entry">
+  <span class="layer-tag">Layer 4 · Front Door</span>
+  <div class="frontdoor">
+    <h2>🚪 The front door in its sealed, proven form.</h2>
+    <p>Hardened and locked. No one sees the roadmap until they're already in.</p>
+    <a class="btn" href="#layer-5">Sealed — Roadmap (locked)</a>
+  </div>
+</section>
+
+<section id="layer-5" data-layer="5" data-name="roadmap" aria-label="Roadmap under wraps" hidden>
+  <span class="layer-tag">Layer 5 · Roadmap</span>
+  <h2>Under Wraps 🤐</h2>
+  <p>Nobody needs to know there's a whole empire of pages coming until they're already in.</p>
+  <div class="roadmap-item"><span>Alien Tube live</span><span class="status">Locked</span></div>
+  <div class="roadmap-item"><span>White Pages directory</span><span class="status">Locked</span></div>
+  <div class="roadmap-item"><span>Full empire rollout</span><span class="status">Locked</span></div>
+</section>
+</body>
+</html>
