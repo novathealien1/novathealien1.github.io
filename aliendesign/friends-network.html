@@ -167,11 +167,11 @@
         <button class="tier-choice" type="button" data-tier="stowaway" aria-pressed="true">
           <strong>👾 Stowaway — Free</strong><span>Open the free sample preview</span>
         </button>
-        <button class="tier-choice" type="button" data-tier="insider" aria-pressed="false">
-          <strong>🚀 Insider — $10/mo</strong><span>Open the $10 sample preview</span>
+        <button class="tier-btn tier-choice" type="button" data-tier="10" aria-pressed="false">
+          <strong>$10 Sample</strong><span>Open the $10/month sample preview</span>
         </button>
-        <button class="tier-choice" type="button" data-tier="founder" aria-pressed="false">
-          <strong>👑 Founder — $30/mo</strong><span>Open the $30 sample preview</span>
+        <button class="tier-btn tier-choice" type="button" data-tier="30" aria-pressed="false">
+          <strong>$30 Sample</strong><span>Open the $30/month sample preview</span>
         </button>
       </div>
       <p class="tier-selection" id="tierSelection" aria-live="polite">Selected sample tier: Stowaway — Free</p>
@@ -236,6 +236,16 @@
       title: '👑 Founder — $30/mo',
       price: 'Sample offer · $30/mo · Not available for purchase',
       items: ['Preview sample Founder features', 'See how a premium tier could appear', 'No billing or enrollment']
+    },
+    '10': {
+      title: '$10 Sample Tier',
+      price: 'Sample offer · $10',
+      items: ['Full sample code package', '3-step quickstart guide', 'Email support (sample)']
+    },
+    '30': {
+      title: '$30 Sample Tier',
+      price: 'Sample offer · $30',
+      items: ['Everything in $10', 'All HQ build files', 'Priority sample support']
     }
   };
   let chosenTier = 'stowaway';
