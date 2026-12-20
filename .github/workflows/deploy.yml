@@ -1,7 +1,17 @@
-name: Deploy to GitHub Pages
+name: Alien Build
 
 on:
   workflow_dispatch:
+    inputs:
+      action:
+        description: Build action to run
+        required: true
+        default: go
+        type: choice
+        options:
+          - go
+          - live
+          - run
 
 permissions:
   contents: read
@@ -12,6 +22,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Record selected action
+        env:
+          BUILD_ACTION: ${{ inputs.action }}
+        run: echo "::notice::Triggered: $BUILD_ACTION"
       - name: Build static site
         run: |
           mkdir _site
