@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alien 2.0 Codex — The Empire Vault</title>
+  <style>
+    :root {
+      --alien: #00e5a0;
+      --alien-dark: #007a54;
+      --bg: #0a0f0d;
+      --panel: #101713;
+      --text: #d8ffe9;
+      --muted: #7fa894;
+      --gold: #ffd166;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .star { position: absolute; background: #fff; border-radius: 50%; opacity: .6; animation: twinkle 3s infinite alternate; }
+    @keyframes twinkle { from { opacity: .2; } to { opacity: .9; } }
+    .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+    header { text-align: center; margin-bottom: 48px; }
+    .badge {
+      display: inline-block; padding: 6px 18px; border: 1px solid var(--alien);
+      color: var(--alien); border-radius: 999px; font-size: .8rem; letter-spacing: 3px;
+      text-transform: uppercase; margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); color: #fff; margin-bottom: 8px; }
+    h1 span { color: var(--alien); }
+    .tag { color: var(--muted); font-size: 1.05rem; }
+    .glow { color: var(--alien); text-shadow: 0 0 18px rgba(0,229,160,.6); }
+    section { background: var(--panel); border: 1px solid #1d2a24; border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+    h2 { color: var(--alien); font-size: 1.4rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    h3 { color: #fff; margin: 18px 0 8px; }
+    p, li { color: var(--text); }
+    ul { padding-left: 22px; margin: 10px 0; }
+    li { margin-bottom: 6px; }
+    .brick { border-left: 4px solid var(--alien); padding-left: 16px; margin-bottom: 14px; }
+    .brick h3 { color: var(--alien); }
+    .brick .status { color: var(--gold); font-size: .85rem; letter-spacing: 1px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 10px; }
+    .stat { background: #0c120f; border: 1px solid #1d2a24; border-radius: 12px; padding: 16px; text-align: center; }
+    .stat .num { font-size: 2rem; font-weight: 700; color: var(--alien); }
+    .stat .lbl { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; }
+    footer { text-align: center; color: var(--muted); margin-top: 40px; font-size: .9rem; }
+    footer .sig { color: var(--alien); }
+    @media (max-width: 600px) { .wrap { padding: 32px 16px 60px; } section { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="wrap">
+    <header>
+      <div class="badge">🔒 Founder's Vault</div>
+      <h1>ALIEN <span>2.0</span> CODEX</h1>
+      <p class="tag">The official empire playbook — every brick, every move, one source of truth.</p>
+    </header>
+
+    <section>
+      <h2>🛸 The Mission</h2>
+      <p>Build the <strong class="glow">Alien 2.0 empire</strong>: a self-owned digital universe where every brick compounds — audience, revenue, and reach. No middlemen. No limits.</p>
+      <div class="stat-grid">
+        <div class="stat"><div class="num">100K</div><div class="lbl">View = $</div></div>
+        <div class="stat"><div class="num">∞</div><div class="lbl">Bricks</div></div>
+        <div class="stat"><div class="num">100%</div><div class="lbl">Ownership</div></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>🧱 The Bricks</h2>
+      <div class="brick">
+        <h3>01 · The Codex</h3>
+        <p>The master document. Every plan, spec, and decision — locked in one place. <em>(You're reading it.)</em></p>
+      </div>
+      <div class="brick">
+        <h3>02 · Alien Keyboard</h3>
+        <p>The typing layer — branded, ownable, everywhere you type. A whole brick for the empire.</p>
+      </div>
+      <div class="brick">
+        <h3>03 · Alien Friends Network</h3>
+        <p>Onboarding + community. The network where aliens connect, invite, and grow.</p>
+      </div>
+      <div class="brick">
+        <h3>04 · Alien Tube</h3>
+        <p>The video engine. Post, watch views climb, and hit the <span class="status">100K = money</span> moment.</p>
+      </div>
+      <div class="brick">
+        <h3>05 · Alien Tech</h3>
+        <p>The name locked on every brick — identity is the foundation. Consistency is everything.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>⚙️ The Rules</h2>
+      <ul>
+        <li><strong>One name, everywhere:</strong> Alien Tech. All five spots. No slips.</li>
+        <li><strong>Build in public:</strong> every brick ships live, watchable, real.</li>
+        <li><strong>Compounding:</strong> each brick feeds the next — audience → views → revenue.</li>
+        <li><strong>Own the stack:</strong> self-hosted, self-owned, self-controlled.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Alien 2.0 · Built in the Vault · <span class="sig">🛸 Founder's Edition</span></p>
+    </footer>
+  </div>
+  <script>
+    const wrap = document.getElementById('stars');
+    for (let i = 0; i < 70; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const size = Math.random() * 2.5 + 1;
+      s.style.width = size + 'px';
+      s.style.height = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.animationDelay = Math.random() * 3 + 's';
+      wrap.appendChild(s);
+    }
+  </script>
+</body>
+</html>
