@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#04131a">
-  <meta name="description" content="ALIEN 2.0 — The Codex Empire public launchpad, brick system, and command console. No sign-in required.">
+  <meta name="theme-color" content="#0a0f1e">
+  <meta name="description" content="ALIEN 2.0 — the Codex Empire launchpad, brick system, and command console.">
   <title>ALIEN 2.0 — Codex Empire</title>
   <style>
     :root {
-      --void:#04131a; --membrane:#0a2e3a; --membrane-2:#06222c;
-      --energy:#39ffb0; --signal:#7dffd4; --glyph:#d9fff1;
-      --muted:rgba(217,255,241,.62); --edge:rgba(57,255,176,.22);
-      --edge-strong:rgba(57,255,176,.45); --danger:#ff6b6b; --warn:#ffd166;
+      --void:#0a0f1e; --membrane:#141b30; --membrane-2:#101729;
+      --energy:#2ee6a8; --signal:#00d4ff; --glyph:#e8eefc;
+      --muted:#8b96b5; --edge:#22304f;
+      --edge-strong:rgba(46,230,168,.62); --danger:#ff6b6b; --warn:#ffd166;
       --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
       --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
     }
@@ -21,14 +21,14 @@
       min-height:100vh;min-height:100dvh;color:var(--glyph);
       font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
       background:
-        radial-gradient(1000px 520px at 82% -12%,rgba(57,255,176,.13),transparent 62%),
-        radial-gradient(900px 520px at -12% 112%,rgba(29,213,143,.09),transparent 62%),
-        linear-gradient(180deg,#04131a,#05202a);
+        radial-gradient(1000px 520px at 82% -12%,rgba(0,212,255,.12),transparent 62%),
+        radial-gradient(900px 520px at -12% 112%,rgba(46,230,168,.09),transparent 62%),
+        linear-gradient(180deg,#0a0f1e,#0d1426);
       overflow-x:hidden;
     }
     body::before{
       content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;
-      background:radial-gradient(600px 400px at 20% 30%,rgba(57,255,176,.10),transparent 60%);
+      background:radial-gradient(600px 400px at 20% 30%,rgba(46,230,168,.10),transparent 60%);
       animation:drift 14s ease-in-out infinite;
     }
     @keyframes drift{
@@ -54,9 +54,17 @@
       max-width:600px;margin:1.3rem auto 2rem;color:var(--glyph);
       line-height:1.85;opacity:.92;
     }
+    .status{
+      display:inline-flex;align-items:center;gap:.55rem;margin-top:1rem;padding:.4rem .9rem;
+      border:1px solid var(--edge);border-radius:999px;color:var(--muted);font-size:.82rem;
+    }
+    .status .dot{
+      width:.55rem;height:.55rem;border-radius:50%;background:var(--energy);
+      box-shadow:0 0 10px rgba(46,230,168,.6);
+    }
     .card{
       margin-top:1.4rem;padding:1.7rem;border:1px solid var(--edge);
-      border-radius:22px;background:linear-gradient(160deg,var(--membrane),var(--membrane-2));
+      border-radius:18px;background:linear-gradient(160deg,var(--membrane),var(--membrane-2));
       box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
       text-align:left;
     }
@@ -71,7 +79,7 @@
     .brick{
       display:flex;min-height:120px;padding:1rem;flex-direction:column;
       align-items:center;justify-content:center;gap:.45rem;border:1px solid var(--edge);
-      border-radius:16px;background:rgba(57,255,176,.04);color:var(--glyph);
+      border-radius:16px;background:var(--membrane);color:var(--glyph);
       text-decoration:none;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
     }
     .brick .ico{font-size:1.7rem;line-height:1}
@@ -81,11 +89,11 @@
     }
     .brick:hover,.brick:focus-visible{
       transform:translateY(-3px);border-color:var(--edge-strong);
-      box-shadow:0 0 22px rgba(57,255,176,.28);
+      box-shadow:0 0 22px rgba(0,212,255,.2);
     }
     .brick:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
     .brick:active{transform:scale(.97)}
-    .brick.core{border-color:var(--energy);background:rgba(57,255,176,.12)}
+    .brick.core{border-color:var(--energy);background:linear-gradient(145deg,rgba(46,230,168,.1),rgba(0,212,255,.06))}
     #launch-empty{display:none;padding:1rem 0;color:var(--muted);font-size:.9rem}
     .dropzone{
       margin-top:1.2rem;padding:1.4rem 1rem;border:1.5px dashed var(--edge-strong);
@@ -95,7 +103,7 @@
     .dropzone.hot{border-color:var(--energy);background:rgba(57,255,176,.06);color:var(--signal)}
     .console{
       margin-top:1rem;padding:.9rem 1rem;border:1px solid var(--edge);
-      border-radius:12px;background:rgba(4,19,26,.55);
+      border-radius:12px;      background:rgba(10,15,30,.65);
     }
     .prompt{color:var(--energy);font-weight:700}
     #out{
@@ -108,10 +116,10 @@
     .command-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
     .command-row input{
       flex:1 1 180px;min-height:46px;padding:.7em 1em;border:1px solid var(--edge-strong);
-      border-radius:10px;outline:none;background:rgba(4,19,26,.5);color:var(--glyph);font:inherit;
+      border-radius:10px;outline:none;background:rgba(10,15,30,.5);color:var(--glyph);font:inherit;
     }
     .command-row input:focus-visible{
-      border-color:var(--energy);box-shadow:0 0 0 3px rgba(57,255,176,.15);
+      border-color:var(--energy);box-shadow:0 0 0 3px rgba(46,230,168,.15);
     }
     .btn{
       min-height:46px;padding:.75em 1.4em;border:1px solid var(--edge-strong);
@@ -126,8 +134,17 @@
     .btn:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
     .btn:active{transform:scale(.97)}
     .deploy-link{
-      display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;
+      display:inline-flex;align-items:center;justify-content:center;margin-bottom:.6rem;
       text-decoration:none;
+      background:linear-gradient(135deg,var(--energy),var(--signal));color:#06121a;
+      border:0;border-radius:12px;
+    }
+    .deploy-link:hover,.deploy-link:focus-visible{
+      background:linear-gradient(135deg,#50f0ba,#37ddff);
+      box-shadow:0 0 24px rgba(0,212,255,.28);
+    }
+    .deploy-note{
+      max-width:620px;margin:0 auto 1.8rem;color:var(--muted);font-size:.84rem;line-height:1.6;
     }
     .stat{
       display:flex;flex-wrap:wrap;justify-content:center;gap:2rem;margin-top:2.2rem;
@@ -172,8 +189,10 @@
   <main class="wrap">
     <div class="tag">Codex Empire</div>
     <h1>ALIEN 2<span class="dot">.</span>0</h1>
-    <p class="sub">The vessel is live. The public launchpad is open — no sign-in required. Add a brick in <strong>/bricks</strong> and it appears here, built brick by brick, self-reliant, and yours.</p>
-    <a class="btn deploy-link" href="https://github.com/novathealien1/novathealien1.github.io/actions/workflows/deploy.yml">Go Live · Run Deploy</a>
+    <p class="sub">Homebase · Launchpad · Codex. Explore the public bricks and command console, or open the protected build workflow.</p>
+    <div class="status"><span class="dot" aria-hidden="true"></span><span>Manual GitHub Actions deployment</span></div>
+    <p><a class="btn deploy-link" href="https://github.com/novathealien1/novathealien1.github.io/actions/workflows/deploy.yml" target="_blank" rel="noopener">🚀 Open build workflow</a></p>
+    <p class="deploy-note">One-time setup: set the repository’s Pages source to <strong>GitHub Actions</strong>. Then sign in, choose <strong>go</strong>, <strong>live</strong>, or <strong>run</strong>, and confirm with <strong>Run workflow</strong>.</p>
 
     <section class="card">
       <h2 class="label">Launchpad — Bricks</h2>
