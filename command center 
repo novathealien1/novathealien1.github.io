@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Command Center</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --danger: #f87171;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .ship {
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .brand {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .brand .icon { font-size: 48px; }
+
+  .brand h1 {
+    font-size: 22px;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+
+  .brand p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .tabs {
+    display: flex;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 22px;
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+  }
+
+  .tab.active {
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    color: #06100e;
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.4);
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 8px rgba(45, 212, 191, 0.2);
+  }
+
+  .btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    color: #06100e;
+    letter-spacing: 0.5px;
+  }
+
+  .btn:hover {
+    box-shadow: 0 0 18px rgba(45, 212, 191, 0.5);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text);
+    border: 1px solid var(--panel-border);
+    margin-top: 10px;
+  }
+
+  .btn-danger {
+    background: rgba(248, 113, 113, 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    margin-top: 10px;
+  }
+
+  .msg {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  .msg.error { background: rgba(248, 113, 113, 0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74, 222, 128, 0.12); color: var(--green); display: block; }
+
+  /* Account dashboard */
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #06100e;
+    flex-shrink: 0;
+  }
+
+  .profile-name { font-size: 18px; font-weight: 700; }
+  .profile-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  .stat-strip {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    border-radius: 6px;
+    transition: width 0.5s ease;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .meta-row span:last-child { color: var(--text); }
+
+  .secure-note {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: rgba(74, 222, 128, 0.06);
+    border: 1px solid rgba(74, 222, 128, 0.15);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 18px;
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">🛸</div>
+    <h1>ALIEN FRIENDS NETWORK</h1>
+    <p>Command Center Access</p>
+  </div>
+
+  <div class="panel">
+    <!-- LOGIN VIEW -->
+    <div id="view-login" class="view active">
+      <div class="tabs">
+        <button class="tab active" onclick="switchView('login')">Log In</button>
+        <button class="tab" onclick="switchView('signup')">Sign Up</button>
+      </div>
+      <div id="login-msg" class="msg"></div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="alien@network.space">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn" onclick="handleLogin()">Enter the Network</button>
+      <button class="btn btn-secondary" onclick="switchView('signup')">Create an Account</button>
+    </div>
+
+    <!-- SIGNUP VIEW -->
+    <div id="view-signup" class="view">
+      <div class="tabs">
+        <button class="tab" onclick="switchView('login')">Log In</button>
+        <button class="tab active" onclick="switchView('signup')">Sign Up</button>
+      </div>
+      <div id="signup-msg" class="msg"></div>
+      <div class="field">
+        <label>Alien Name</label>
+        <input type="text" id="signup-name" placeholder="Zorblax The Conqueror">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="alien@network.space">
+      </div>
+      <div class="field">
+        <label>Password <span style="opacity:0.6">(min 8 chars)</span></label>
+        <input type="password" id="signup-password" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <input type="password" id="signup-confirm" placeholder="••••••••">
+      </div>
+      <button class="btn" onclick="handleSignup()">Beam Me Up</button>
+      <button class="btn btn-secondary" onclick="switchView('login')">Already Have an Account</button>
+    </div>
+
+    <!-- ACCOUNT DASHBOARD -->
+    <div id="view-account" class="view">
+      <div id="account-msg" class="msg"></div>
+      <div class="profile-row">
+        <div class="avatar" id="avatar-initial">Z</div>
+        <div>
+          <div class="profile-name" id="account-name">—</div>
+          <div class="profile-sub" id="account-email">—</div>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-views">0</div>
+          <div class="stat-label">Views</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-goal">100K</div>
+          <div class="stat-label">Goal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-progress">0%</div>
+          <div class="stat-label">To Payout</div>
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="meta-row"><span>Member Since</span><span id="account-since">—</span></div>
+      <div class="meta-row"><span>Session Token</span><span id="account-token" style="max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</span></div>
+
+      <div class="secure-note">🔐 Password stored as SHA-256 hash. Never plaintext. Not even the founder peeks.</div>
+
+      <button class="btn btn-secondary" onclick="handleLogout()">Sign Out</button>
+      <button class="btn btn-danger" onclick="handleDelete()">Delete Account</button>
+    </div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · All species welcome</div>
+</div>
+
+<script>
+  // ============ CORE STORAGE ============
+  const USERS_KEY = 'afn_users';
+  const SESSION_KEY = 'afn_session';
+
+  function getUsers() {
+    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+    catch { return {}; }
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; }
+    catch { return null; }
+  }
+
+  function saveSession(session) {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }
+
+  function clearSession() {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  // ============ HASHING (SHA-256 via Web Crypto) ============
+  async function hashPassword(password) {
+    const data = new TextEncoder().encode(password + '::afn_salt_v1');
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  // ============ TOKEN GENERATION ============
+  function generateToken() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(24)))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  }
+
+  // ============ VIEW SWITCHING ============
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    document.querySelectorAll('.msg').forEach(m => {
+      m.classList.remove('error', 'success');
+      m.textContent = '';
+    });
+    if (view === 'login' || view === 'signup') {
+      document.querySelectorAll('.tab').forEach(t => {
+        t.classList.remove('active');
+        if (t.textContent.includes(view === 'login' ? 'Log In' : 'Sign Up')) t.classList.add('active');
+      });
+    }
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  // ============ VALIDATION ============
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  // ============ AUTH ACTIONS ============
+  async function handleSignup() {
+    const name = document.getElementById('signup-name').value.trim();
+    const email = document.getElementById('signup-email').value.trim().toLowerCase();
+    const pass = document.getElementById('signup-password').value;
+    const confirm = document.getElementById('signup-confirm').value;
+    const msg = document.getElementById('signup-msg');
+
+    // Validation
+    if (!name || name.length < 2) {
+      showMsg('signup-msg', 'Your alien name needs at least 2 characters, founder.', 'error');
+      return;
+    }
+    if (!validateEmail(email)) {
+      showMsg('signup-msg', 'That email looks like it got lost in space. Check the format.', 'error');
+      return;
+    }
+    if (pass.length < 8) {
+      showMsg('signup-msg', 'Password too short. Minimum 8 characters to keep the vessel secure.', 'error');
+      return;
+    }
+    if (pass !== confirm) {
+      showMsg('signup-msg', 'Passwords do not match. Re-type them, founder.', 'error');
+      return;
+    }
+
+    const users = getUsers();
+    if (users[email]) {
+      showMsg('signup-msg', 'That email is already aboard. Try logging in instead.', 'error');
+      return;
+    }
+
+    // Hash & store
+    const hashed = await hashPassword(pass);
+    users[email] = {
+      name: name,
+      email: email,
+      passwordHash: hashed,
+      createdAt: new Date().toISOString(),
+      views: Math.floor(Math.random() * 12000) // demo stat — wire to real data later
+    };
+    saveUsers(users);
+
+    // Auto-login
+    const token = generateToken();
+    saveSession({ email: email, token: token, createdAt: Date.now() });
+
+    loadDashboard();
+    showMsg('account-msg', 'Welcome aboard, ' + name + '! 🛸', 'success');
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const pass = document.getElementById('login-password').value;
+    const msg = document.getElementById('login-msg');
+
+    if (!validateEmail(email) || !pass) {
+      showMsg('login-msg', 'Enter a valid email and password.', 'error');
+      return;
+    }
+
+    const users = getUsers();
+    if (!users[email]) {
+      showMsg('login-msg', 'No alien with that email. Beam up a new account first.', 'error');
+      return;
+    }
+
+    const hashed = await hashPassword(pass);
+    if (hashed !== users[email].passwordHash) {
+      showMsg('login-msg', 'Wrong password. Security is tight on this vessel.', 'error');
+      return;
+    }
+
+    const token = generateToken();
+    saveSession({ email: email, token: token, createdAt: Date.now() });
+    loadDashboard();
+    showMsg('account-msg', 'Welcome back, ' + users[email].name + '! 👽', 'success');
+  }
+
+  function handleLogout() {
+    clearSession();
+    switchView('login');
+  }
+
+  function handleDelete() {
+    const session = getSession();
+    if (!session) return;
+
+    if (!confirm('Delete your account permanently? This cannot be undone, founder.')) return;
+
+    const users = getUsers();
+    delete users[session.email];
+    saveUsers(users);
+    clearSession();
+    switchView('login');
+    showMsg('login-msg', 'Account deleted. The void takes it back. You can rejoin anytime.', 'success');
+  }
+
+  // ============ DASHBOARD ============
+  function loadDashboard() {
+    const session = getSession();
+    if (!session) return;
+
+    const users = getUsers();
+    const user = users[session.email];
+    if (!user) {
+      clearSession();
+      switchView('login');
+      return;
+    }
+
+    switchView('account');
+
+    // Profile
+    document.getElementById('account-name').textContent = user.name;
+    document.getElementById('account-email').textContent = user.email;
+    document.getElementById('avatar-initial').textContent = user.name.charAt(0).toUpperCase();
+    document.getElementById('account-token').textContent = session.token;
+
+    // Member since
+    const d = new Date(user.createdAt);
+    document.getElementById('account-since').textContent = d.toLocaleDateString('en-US', {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+
+    // Alien Tube stats
+    const views = user.views || 0;
+    const goal = 100000;
+    const pct = Math.min(100, Math.round((views / goal) * 100));
+    document.getElementById('stat-views').textContent = views.toLocaleString();
+    document.getElementById('stat-progress').textContent = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  // ============ SESSION RESTORE ON LOAD ============
+  (function init() {
+    const session = getSession();
+    if (session && getUsers()[session.email]) {
+      loadDashboard();
+      showMsg('account-msg', 'Session restored. You never left, founder.', 'success');
+    }
+  })();
+</script>
+</body>
+</html>
