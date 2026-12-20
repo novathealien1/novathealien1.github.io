@@ -65,7 +65,7 @@
     .wrap {
       position: relative;
       z-index: 1;
-      max-width: 720px;
+      max-width: 760px;
       width: 100%;
       margin: 0 auto;
       padding: calc(2.6rem + var(--safe-t)) 1.5rem calc(2.6rem + var(--safe-b));
@@ -208,6 +208,104 @@
 
       .stat {
         gap: 1.4rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .wrap {
+        max-width: 880px;
+        padding:
+          calc(4.5rem + var(--safe-t))
+          calc(2.5rem + var(--safe-r))
+          calc(4rem + var(--safe-b))
+          calc(2.5rem + var(--safe-l));
+      }
+
+      h1 {
+        font-size: clamp(3.6rem, 7vw, 5.6rem);
+      }
+
+      .tag {
+        font-size: 0.82rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .sub {
+        font-size: 1.12rem;
+        max-width: 640px;
+        margin-bottom: 2.6rem;
+      }
+
+      .shell {
+        padding: 2.4rem;
+        border-radius: 28px;
+      }
+
+      #recall {
+        font-size: 1.18rem;
+        min-height: 1.4em;
+      }
+
+      .shell-label {
+        font-size: 0.75rem;
+      }
+
+      .pulse {
+        font-size: 1.15rem;
+        padding: 1.1em 3em;
+        min-height: 60px;
+      }
+
+      .stat {
+        gap: 0;
+        margin-top: 3rem;
+      }
+
+      .stat div {
+        padding: 0 2.6rem;
+        position: relative;
+      }
+
+      .stat div + div::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 12%;
+        bottom: 12%;
+        width: 1px;
+        background: linear-gradient(180deg, transparent, var(--edge-strong), transparent);
+      }
+
+      .stat b {
+        font-size: 2.4rem;
+      }
+
+      .stat span {
+        font-size: 0.8rem;
+      }
+
+      .foot {
+        margin-top: 3.2rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-height: 560px) and (orientation: landscape) {
+      .wrap {
+        padding-top: calc(2rem + var(--safe-t));
+        padding-bottom: calc(2rem + var(--safe-b));
+      }
+
+      .sub {
+        margin-bottom: 1.4rem;
+      }
+
+      .stat {
+        margin-top: 1.6rem;
+      }
+
+      .foot {
+        margin-top: 1.8rem;
       }
     }
 
