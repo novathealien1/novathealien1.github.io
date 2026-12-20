@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#04131a">
+  <title>Memory Vault — Alien Design</title>
+  <style>
+    :root{--bg:#04131a;--panel:#0a2e3a;--panel-dark:#06222c;--edge:rgba(57,255,176,.24);--green:#39ffb0;--text:#d9fff1;--muted:#91bdb1;--danger:#ff8b8b}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:24px;color:var(--text);background:radial-gradient(900px 500px at 85% 0%,rgba(57,255,176,.1),transparent 60%),var(--bg);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:900px;margin:0 auto}
+    a{color:var(--green)}
+    .back{display:inline-block;margin-bottom:16px;text-decoration:none}
+    header,.panel,.entry{border:1px solid var(--edge);border-radius:16px;background:linear-gradient(160deg,var(--panel),var(--panel-dark))}
+    header{padding:22px;margin-bottom:16px}
+    h1{margin:0;color:var(--green);font-size:clamp(1.7rem,5vw,2.4rem)}
+    header p,.privacy,.empty,.meta{color:var(--muted)}
+    header p{margin:.5rem 0 0}
+    .privacy{font-size:.84rem;margin:10px 0 18px}
+    nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    nav button,.btn{min-height:42px;padding:9px 16px;border:1px solid var(--edge);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}
+    nav button.active,.btn.primary{border-color:var(--green);color:var(--green);background:rgba(57,255,176,.08)}
+    button:hover{border-color:var(--green)}
+    button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+    #storage-status{min-height:1.5em;margin:0 0 12px;color:var(--green);font-size:.9rem}
+    #storage-status[data-error="true"]{color:var(--danger)}
+    .panel{padding:20px}
+    .panel h2{margin:0 0 14px;color:var(--green);font-size:1.25rem}
+    .form{display:grid;gap:12px}
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    label{display:grid;gap:5px;color:var(--muted);font-size:.9rem}
+    input,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--edge);border-radius:9px;background:#04131a;color:var(--text);font:inherit}
+    textarea{min-height:110px;resize:vertical}
+    .btn.primary{justify-self:start;border-radius:10px;font-weight:700}
+    .entries{display:grid;gap:12px;margin-top:18px}
+    .entry{padding:16px;overflow-wrap:anywhere}
+    .entry h3{margin:0 0 4px;color:var(--text);font-size:1rem}
+    .entry p{margin:10px 0 0;white-space:pre-wrap}
+    .meta{font-size:.82rem}
+    .tag{color:var(--green)}
+    .btn.danger{margin-top:12px;color:var(--danger);font-size:.88rem}
+    .empty{padding:18px;border:1px dashed var(--edge);border-radius:12px;text-align:center}
+    @media(max-width:600px){body{padding:16px}.fields{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Alien Design</a>
+  <header>
+    <h1>Memory Vault</h1>
+    <p>Keep notes, daily entries, and a personal contacts library in one place.</p>
+  </header>
+  <p class="privacy">Your entries are stored in this browser only, not uploaded. Use a trusted device; anyone with access to this browser profile may be able to view them.</p>
+  <nav aria-label="Memory Vault sections">
+    <button type="button" class="active" data-tab="notes" aria-selected="true">Notes</button>
+    <button type="button" data-tab="diary" aria-selected="false">Diary</button>
+    <button type="button" data-tab="library" aria-selected="false">Library</button>
+  </nav>
+  <p id="storage-status" role="status" aria-live="polite"></p>
+
+  <section class="panel" id="tab-notes">
+    <h2>Notes</h2>
+    <form class="form" id="note-form">
+      <div class="fields">
+        <label for="note-person">Person or topic (optional)<input id="note-person" maxlength="120" autocomplete="off"></label>
+      </div>
+      <label for="note-text">Note<textarea id="note-text" maxlength="10000" required></textarea></label>
+      <button class="btn primary" type="submit">Save note</button>
+    </form>
+    <div class="entries" id="notes-list"></div>
+  </section>
+
+  <section class="panel" id="tab-diary" hidden>
+    <h2>Diary</h2>
+    <p class="meta" id="diary-date"></p>
+    <form class="form" id="diary-form">
+      <label for="diary-text">Today’s entry<textarea id="diary-text" maxlength="20000" required></textarea></label>
+      <button class="btn primary" type="submit">Save today’s entry</button>
+    </form>
+    <div class="entries" id="diary-list"></div>
+  </section>
+
+  <section class="panel" id="tab-library" hidden>
+    <h2>Library</h2>
+    <form class="form" id="library-form">
+      <div class="fields">
+        <label for="lib-name">Name<input id="lib-name" maxlength="160" autocomplete="name" required></label>
+        <label for="lib-role">Role or relationship<input id="lib-role" maxlength="120" autocomplete="off"></label>
+        <label for="lib-phone">Phone<input id="lib-phone" type="tel" maxlength="80" autocomplete="tel"></label>
+        <label for="lib-bday">Birthday<input id="lib-bday" type="date"></label>
+        <label for="lib-email">Email<input id="lib-email" type="email" maxlength="254" autocomplete="email"></label>
+      </div>
+      <label for="lib-details">Details<textarea id="lib-details" maxlength="10000"></textarea></label>
+      <button class="btn primary" type="submit">Add to library</button>
+    </form>
+    <div class="entries" id="library-list"></div>
+  </section>
+</main>
+<script>
+  const KEYS = {notes:'mv_notes', diary:'mv_diary', library:'mv_library'};
+  const statusElement = document.getElementById('storage-status');
+  const state = {notes:[], diary:{}, library:[]};
+
+  function setStatus(message, isError=false) {
+    statusElement.textContent = message;
+    statusElement.dataset.error = String(isError);
+  }
+
+  function loadCollection(key, fallback, isValid) {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved === null) return fallback;
+      const value = JSON.parse(saved);
+      if (!isValid(value)) throw new Error('Unexpected saved data format');
+      return value;
+    } catch (error) {
+      setStatus(`Could not load ${key} from browser storage: ${error.message}`, true);
+      return fallback;
+    }
+  }
+
+  state.notes = loadCollection(KEYS.notes, [], Array.isArray);
+  state.diary = loadCollection(KEYS.diary, {}, value => value !== null && typeof value === 'object' && !Array.isArray(value));
+  state.library = loadCollection(KEYS.library, [], Array.isArray);
+
+  function save() {
+    try {
+      localStorage.setItem(KEYS.notes, JSON.stringify(state.notes));
+      localStorage.setItem(KEYS.diary, JSON.stringify(state.diary));
+      localStorage.setItem(KEYS.library, JSON.stringify(state.library));
+      setStatus('Saved in this browser.');
+      return true;
+    } catch (error) {
+      setStatus(`Could not save all changes: ${error.message}`, true);
+      return false;
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[char]);
+  }
+
+  function renderNotes() {
+    const element = document.getElementById('notes-list');
+    if (!state.notes.length) {
+      element.innerHTML = '<div class="empty">No notes yet. Remember something worth keeping.</div>';
+      return;
+    }
+    element.innerHTML = state.notes.map((note,index) => `
+      <article class="entry">
+        <h3><span class="tag">${escapeHtml(note.person || 'general')}</span></h3>
+        <div class="meta">${escapeHtml(note.time || '')}</div>
+        <p>${escapeHtml(note.text)}</p>
+        <button class="btn danger" type="button" data-action="delete-note" data-index="${index}">Delete</button>
+      </article>`).join('');
+  }
+
+  function renderDiary() {
+    const element = document.getElementById('diary-list');
+    const entries = Object.entries(state.diary).sort((a,b) => b[0].localeCompare(a[0]));
+    if (!entries.length) {
+      element.innerHTML = '<div class="empty">No diary entries yet. Today is worth writing down.</div>';
+      return;
+    }
+    element.innerHTML = entries.map(([key,value]) => `
+      <article class="entry">
+        <h3>${escapeHtml(formatDiaryDate(key))}</h3>
+        <div class="meta">${escapeHtml(value?.time || '')}</div>
+        <p>${escapeHtml(value?.text || '')}</p>
+        <button class="btn danger" type="button" data-action="delete-diary" data-key="${escapeHtml(key)}">Delete</button>
+      </article>`).join('');
+  }
+
+  function formatDiaryDate(key) {
+    const date = new Date(`${key}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? key : date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  }
+
+  function renderLibrary() {
+    const element = document.getElementById('library-list');
+    if (!state.library.length) {
+      element.innerHTML = '<div class="empty">Your people are waiting. Add someone you love.</div>';
+      return;
+    }
+    element.innerHTML = state.library.map((person,index) => `
+      <article class="entry">
+        <h3>${escapeHtml(person.name)} ${person.role ? `<span class="tag">${escapeHtml(person.role)}</span>` : ''}</h3>
+        <div class="meta">${person.phone ? `📞 ${escapeHtml(person.phone)} · ` : ''}${person.bday ? `🎂 ${escapeHtml(person.bday)} · ` : ''}${person.email ? `✉️ ${escapeHtml(person.email)}` : ''}</div>
+        ${person.details ? `<p>${escapeHtml(person.details)}</p>` : ''}
+        <button class="btn danger" type="button" data-action="delete-person" data-index="${index}">Remove</button>
+      </article>`).join('');
+  }
+
+  function renderAll() {
+    renderNotes();
+    renderDiary();
+    renderLibrary();
+  }
+
+  document.querySelectorAll('nav button').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('nav button').forEach(tab => {
+        const active = tab === button;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+      ['notes','diary','library'].forEach(name => {
+        document.getElementById(`tab-${name}`).hidden = name !== button.dataset.tab;
+      });
+    });
+  });
+
+  document.getElementById('note-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const person = document.getElementById('note-person');
+    const text = document.getElementById('note-text');
+    if (!text.value.trim()) return;
+    state.notes.unshift({person:person.value.trim() || 'general',text:text.value.trim(),time:new Date().toLocaleString()});
+    save();
+    person.value = '';
+    text.value = '';
+    renderNotes();
+  });
+
+  document.getElementById('diary-date').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('diary-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const text = document.getElementById('diary-text');
+    if (!text.value.trim()) return;
+    const key = new Date().toISOString().slice(0,10);
+    state.diary[key] = {text:text.value.trim(),time:new Date().toLocaleString()};
+    save();
+    text.value = '';
+    renderDiary();
+  });
+
+  document.getElementById('library-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = document.getElementById('lib-name');
+    if (!name.value.trim()) return;
+    state.library.push({
+      name:name.value.trim(),
+      role:document.getElementById('lib-role').value.trim(),
+      phone:document.getElementById('lib-phone').value.trim(),
+      bday:document.getElementById('lib-bday').value,
+      email:document.getElementById('lib-email').value.trim(),
+      details:document.getElementById('lib-details').value.trim()
+    });
+    save();
+    document.getElementById('library-form').reset();
+    renderLibrary();
+  });
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button) return;
+    const index = Number(button.dataset.index);
+    if (button.dataset.action === 'delete-note' && Number.isInteger(index) && index >= 0 && index < state.notes.length) {
+      state.notes.splice(index,1);
+      save();
+      renderNotes();
+    } else if (button.dataset.action === 'delete-person' && Number.isInteger(index) && index >= 0 && index < state.library.length) {
+      state.library.splice(index,1);
+      save();
+      renderLibrary();
+    } else if (button.dataset.action === 'delete-diary') {
+      const key = button.dataset.key;
+      if (Object.hasOwn(state.diary,key)) {
+        delete state.diary[key];
+        save();
+        renderDiary();
+      }
+    }
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
