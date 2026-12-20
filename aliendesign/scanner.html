@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#04131a">
+  <title>Alien Design Scanner</title>
+  <style>
+    :root{--bg:#04131a;--panel:#0a2e3a;--edge:rgba(57,255,176,.25);--green:#39ffb0;--text:#d9fff1;--muted:#91bdb1}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:24px;color:var(--text);background:radial-gradient(900px 500px at 80% 0%,rgba(57,255,176,.1),transparent 60%),var(--bg);font:16px/1.5 system-ui,sans-serif}
+    main{max-width:1000px;margin:auto}
+    a{color:var(--green)}
+    .back{display:inline-block;margin-bottom:18px;text-decoration:none}
+    header,.toolbar,.asset{border:1px solid var(--edge);border-radius:16px;background:linear-gradient(160deg,var(--panel),#06222c)}
+    header{padding:24px;margin-bottom:18px}
+    h1{margin:0;color:var(--green);font-size:clamp(1.7rem,5vw,2.6rem)}
+    header p{color:var(--muted);margin:.5rem 0 0}
+    .toolbar{padding:18px;display:grid;gap:14px}
+    .pickers{display:flex;flex-wrap:wrap;gap:10px}
+    .pick{display:inline-flex;align-items:center;min-height:44px;padding:9px 16px;border:1px solid var(--green);border-radius:999px;color:var(--green);font-weight:700;cursor:pointer}
+    .pick input{position:absolute;width:1px;height:1px;opacity:0}
+    .pick:focus-within{outline:2px solid var(--text);outline-offset:3px}
+    input[type=search]{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--edge);border-radius:10px;background:#04131a;color:var(--text);font:inherit}
+    input[type=search]:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+    .summary{color:var(--muted);font-size:.9rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:18px}
+    .asset{overflow:hidden;min-width:0}
+    .preview{height:150px;display:grid;place-items:center;background:rgba(0,0,0,.2);color:var(--green);font-size:2rem}
+    .preview img{width:100%;height:100%;object-fit:contain}
+    .details{padding:12px}
+    .name{font-weight:700;overflow-wrap:anywhere}
+    .meta{margin-top:5px;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+    .empty{grid-column:1/-1;padding:30px;text-align:center;border:1px dashed var(--edge);border-radius:14px;color:var(--muted)}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← Alien Design</a>
+  <header>
+    <h1>Alien Designs Scanner</h1>
+    <p>Inspect local design assets and media. Files stay in your browser and are never uploaded.</p>
+  </header>
+  <section class="toolbar" aria-label="Scanner controls">
+    <div class="pickers">
+      <label class="pick">Choose files<input id="files" type="file" multiple></label>
+      <label class="pick">Choose folder<input id="folder" type="file" webkitdirectory multiple></label>
+    </div>
+    <label>
+      <span class="summary">Filter selected files</span>
+      <input id="filter" type="search" placeholder="Search by filename or file type" autocomplete="off">
+    </label>
+    <p class="summary" id="summary" aria-live="polite">No files selected.</p>
+  </section>
+  <section class="grid" id="grid" aria-label="Scanned files">
+    <p class="empty">Choose files or a folder to scan its assets in this browser.</p>
+  </section>
+</main>
+<script>
+  const fileInputs = [document.getElementById('files'), document.getElementById('folder')];
+  const grid = document.getElementById('grid');
+  const summary = document.getElementById('summary');
+  const filter = document.getElementById('filter');
+  let selectedFiles = [];
+  let objectUrls = [];
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    const units = ['KB', 'MB', 'GB'];
+    let size = bytes / 1024;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit++;
+    }
+    return `${size.toFixed(1)} ${units[unit]}`;
+  }
+
+  function clearPreviews() {
+    objectUrls.forEach(URL.revokeObjectURL);
+    objectUrls = [];
+  }
+
+  function addText(parent, className, text) {
+    const element = document.createElement('div');
+    element.className = className;
+    element.textContent = text;
+    parent.appendChild(element);
+  }
+
+  function render() {
+    clearPreviews();
+    grid.replaceChildren();
+    const query = filter.value.trim().toLowerCase();
+    const matches = selectedFiles.filter(file =>
+      file.name.toLowerCase().includes(query) || file.type.toLowerCase().includes(query)
+    );
+    const totalBytes = selectedFiles.reduce((sum, file) => sum + file.size, 0);
+    summary.textContent = selectedFiles.length
+      ? `${selectedFiles.length} file(s) · ${formatSize(totalBytes)} total · ${matches.length} shown`
+      : 'No files selected.';
+
+    if (!matches.length) {
+      const empty = document.createElement('p');
+      empty.className = 'empty';
+      empty.textContent = selectedFiles.length ? 'No files match your filter.' : 'Choose files or a folder to scan its assets in this browser.';
+      grid.appendChild(empty);
+      return;
+    }
+
+    matches.forEach(file => {
+      const card = document.createElement('article');
+      card.className = 'asset';
+      const preview = document.createElement('div');
+      preview.className = 'preview';
+      if (file.type.startsWith('image/')) {
+        const image = document.createElement('img');
+        const url = URL.createObjectURL(file);
+        objectUrls.push(url);
+        image.src = url;
+        image.alt = `Preview of ${file.name}`;
+        preview.appendChild(image);
+      } else {
+        preview.textContent = file.type.startsWith('font/') ? 'Aa' : '◇';
+      }
+
+      const details = document.createElement('div');
+      details.className = 'details';
+      addText(details, 'name', file.name);
+      addText(details, 'meta', file.type || 'Unknown file type');
+      addText(details, 'meta', `${formatSize(file.size)}${file.webkitRelativePath ? ` · ${file.webkitRelativePath}` : ''}`);
+      card.append(preview, details);
+      grid.appendChild(card);
+    });
+  }
+
+  fileInputs.forEach(input => input.addEventListener('change', () => {
+    selectedFiles = Array.from(input.files || []);
+    fileInputs.forEach(other => { if (other !== input) other.value = ''; });
+    render();
+  }));
+  filter.addEventListener('input', render);
+</script>
+</body>
+</html>
