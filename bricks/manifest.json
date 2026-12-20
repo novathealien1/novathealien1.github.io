@@ -5,6 +5,12 @@
       "name": "Build Your Own",
       "ico": "🧱",
       "tag": "starter"
+    },
+    {
+      "file": "codex.html",
+      "name": "Alien 2.0 Codex",
+      "ico": "📖",
+      "tag": "official codex"
     }
   ]
 }
