@@ -54,6 +54,25 @@
   .meta{margin:-8px 0 12px;color:var(--muted);font-size:12px}
   .demo-code{text-align:center;padding:18px;margin-bottom:14px;border-radius:14px;border:1px dashed var(--border);background:var(--deep);font:700 22px 'Courier New',monospace;letter-spacing:4px;color:var(--teal);box-shadow:inset 0 0 20px rgba(43,231,200,.06)}
   .meta{font-size:13px;color:var(--muted);margin:-8px 0 6px;text-align:center}
+  .tier-choices{display:grid;gap:10px;margin-bottom:12px}
+  .tier-choice{width:100%;padding:14px;text-align:left;border:1px solid var(--border);border-radius:12px;background:var(--deep);color:var(--white);cursor:pointer;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+  .tier-choice:hover{transform:translateY(-2px);border-color:var(--teal)}
+  .tier-choice[aria-pressed="true"]{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+  .tier-choice strong,.tier-choice span{display:block}
+  .tier-choice span{margin-top:3px;color:var(--muted);font-size:13px}
+  .tier-selection{min-height:1.5em;color:var(--teal);font-size:13px}
+  .tier-modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(4,8,16,.78);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px}
+  .tier-modal--open{display:flex}
+  .tier-modal__card{position:relative;width:100%;max-width:420px;padding:24px;border:1px solid var(--border);border-radius:16px;background:#0b1220;color:var(--white);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .tier-modal__card h2{margin:0 36px 4px 0;color:var(--teal);font-size:20px}
+  .tier-modal__price{margin-bottom:12px;color:var(--green);font-size:15px}
+  .tier-modal__list{margin:12px 0 18px;padding-left:20px;line-height:1.7}
+  .tier-modal__list li::marker{color:var(--teal)}
+  .tier-modal__notice{margin:4px 0 16px;padding:10px 12px;border:1px solid rgba(255,210,138,.3);border-radius:8px;background:rgba(255,210,138,.08);color:#ffd28a;font-size:12.5px;line-height:1.5}
+  .tier-modal__row{display:flex;gap:10px}
+  .tier-modal__row .btn{min-width:0}
+  .tier-modal__close{position:absolute;top:14px;right:14px;width:40px;height:40px;border:1px solid var(--border);border-radius:9px;background:transparent;color:var(--teal);font-size:18px;cursor:pointer}
+  @media(prefers-reduced-motion:reduce){.tier-choice{transition:none}}
   #mint{display:none;position:fixed;inset:0;z-index:50;background:rgba(7,17,14,.96);align-items:center;justify-content:center;text-align:center;flex-direction:column}
   #mint.show{display:flex}
   #mint .badge{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:rgba(43,231,200,.1);border:2px solid var(--teal);animation:pulse 1s ease infinite;box-shadow:var(--glow)}
@@ -144,12 +163,18 @@
     <div class="head"><div class="alien" aria-hidden="true">🚀</div><h1 id="title4">CHOOSE YOUR RANK</h1><p>Step 4 of 5 — explore the sample membership choices.</p></div>
     <div class="card">
       <h2>Membership</h2><div class="sub">Sample tiers only—no purchase, enrollment, or billing is available here.</div>
-      <label for="rank">Sample rank</label>
-      <select id="rank">
-        <option>👾 Stowaway — Free</option>
-        <option>🚀 Insider — $10/mo</option>
-        <option>👑 Founder — $30/mo</option>
-      </select>
+      <div class="tier-choices" role="group" aria-label="Sample membership tier previews">
+        <button class="tier-choice" type="button" data-tier="stowaway" aria-pressed="true">
+          <strong>👾 Stowaway — Free</strong><span>Open the free sample preview</span>
+        </button>
+        <button class="tier-choice" type="button" data-tier="insider" aria-pressed="false">
+          <strong>🚀 Insider — $10/mo</strong><span>Open the $10 sample preview</span>
+        </button>
+        <button class="tier-choice" type="button" data-tier="founder" aria-pressed="false">
+          <strong>👑 Founder — $30/mo</strong><span>Open the $30 sample preview</span>
+        </button>
+      </div>
+      <p class="tier-selection" id="tierSelection" aria-live="polite">Selected sample tier: Stowaway — Free</p>
       <div class="btns"><button class="btn ghost" type="button" data-prev="3">← BACK</button><button class="btn primary" type="button" data-next="5">CONTINUE →</button></div>
     </div>
     <div class="foot"><a href="https://novathealien1.com" target="_blank" rel="noopener">Back to HQ → novathealien1.com</a></div>
@@ -178,11 +203,46 @@
     </div>
   </section>
 </main>
+<div class="tier-modal" id="tierModal" role="dialog" aria-modal="true" aria-labelledby="tierModalTitle" aria-describedby="tierModalNotice">
+  <div class="tier-modal__card">
+    <button class="tier-modal__close" id="tierModalClose" type="button" aria-label="Close tier preview">✕</button>
+    <h2 id="tierModalTitle">Sample tier</h2>
+    <p class="tier-modal__price" id="tierModalPrice"></p>
+    <ul class="tier-modal__list" id="tierModalList"></ul>
+    <p class="tier-modal__notice" id="tierModalNotice">Preview only. No payment, enrollment, account creation, storage, or submission occurs.</p>
+    <div class="tier-modal__row">
+      <button class="btn ghost" id="tierCancel" type="button">Cancel</button>
+      <button class="btn primary" id="tierConfirm" type="button">Select sample tier</button>
+    </div>
+  </div>
+</div>
 <script>
   const total = 5;
   const panels = Array.from(document.querySelectorAll('.panel'));
   const nameInput = document.getElementById('aname');
   const handleInput = document.getElementById('handle');
+  const tiers = {
+    stowaway: {
+      title: '👾 Stowaway — Free',
+      price: 'Sample preview · Free',
+      items: ['Preview the free sample tier', 'Explore the demo onboarding flow', 'No purchase or enrollment']
+    },
+    insider: {
+      title: '🚀 Insider — $10/mo',
+      price: 'Sample offer · $10/mo · Not available for purchase',
+      items: ['Preview sample Insider features', 'See how a paid tier could appear', 'No billing or enrollment']
+    },
+    founder: {
+      title: '👑 Founder — $30/mo',
+      price: 'Sample offer · $30/mo · Not available for purchase',
+      items: ['Preview sample Founder features', 'See how a premium tier could appear', 'No billing or enrollment']
+    }
+  };
+  let chosenTier = 'stowaway';
+  let tierModalTrigger = null;
+  let previousBodyOverflow = '';
+  const tierModal = document.getElementById('tierModal');
+  const tierModalClose = document.getElementById('tierModalClose');
 
   function show(step) {
     panels.forEach(panel => panel.classList.toggle('active', panel.id === `panel${step}`));
@@ -197,7 +257,7 @@
       document.getElementById('cname').value = nameInput.value.trim();
       document.getElementById('chandle').value = handleInput.value.trim() || '@newalien';
       const interests = Array.from(document.querySelectorAll('.chip[aria-pressed="true"]')).map(chip => chip.textContent.trim());
-      const rank = document.getElementById('rank').value;
+      const rank = tiers[chosenTier].title;
       document.getElementById('choice-summary').innerHTML =
         `<strong>Sample rank:</strong> ${escapeHtml(rank)}<br><strong>Interests:</strong> ${interests.length ? interests.map(escapeHtml).join(', ') : 'None selected'}`;
     }
@@ -212,6 +272,67 @@
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   }
+
+  function openTierPreview(tierKey, trigger) {
+    const tier = tiers[tierKey];
+    if (!tier) return;
+    tierModalTrigger = trigger;
+    document.getElementById('tierModalTitle').textContent = tier.title;
+    document.getElementById('tierModalPrice').textContent = tier.price;
+    const list = document.getElementById('tierModalList');
+    list.replaceChildren(...tier.items.map(item => {
+      const entry = document.createElement('li');
+      entry.textContent = item;
+      return entry;
+    }));
+    tierModal.dataset.previewTier = tierKey;
+    previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    tierModal.classList.add('tier-modal--open');
+    tierModalClose.focus();
+  }
+
+  function closeTierPreview() {
+    if (!tierModal.classList.contains('tier-modal--open')) return;
+    tierModal.classList.remove('tier-modal--open');
+    document.body.style.overflow = previousBodyOverflow;
+    if (tierModalTrigger && tierModalTrigger.isConnected) tierModalTrigger.focus();
+  }
+
+  document.querySelectorAll('.tier-choice').forEach(button => {
+    button.addEventListener('click', () => openTierPreview(button.dataset.tier, button));
+  });
+  document.getElementById('tierConfirm').addEventListener('click', () => {
+    chosenTier = tierModal.dataset.previewTier;
+    document.querySelectorAll('.tier-choice').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.tier === chosenTier));
+    });
+    document.getElementById('tierSelection').textContent = `Selected sample tier: ${tiers[chosenTier].title}`;
+    closeTierPreview();
+  });
+  document.getElementById('tierCancel').addEventListener('click', closeTierPreview);
+  tierModalClose.addEventListener('click', closeTierPreview);
+  tierModal.addEventListener('click', event => {
+    if (event.target === tierModal) closeTierPreview();
+  });
+  tierModal.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeTierPreview();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(tierModal.querySelectorAll('button:not(:disabled)'));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 
   document.getElementById('continue1').addEventListener('click', () => {
     const error = document.getElementById('identity-error');
@@ -269,7 +390,11 @@
       chip.classList.remove('selected');
       chip.setAttribute('aria-pressed', 'false');
     });
-    document.getElementById('rank').selectedIndex = 0;
+    chosenTier = 'stowaway';
+    document.querySelectorAll('.tier-choice').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.tier === chosenTier));
+    });
+    document.getElementById('tierSelection').textContent = `Selected sample tier: ${tiers[chosenTier].title}`;
     document.getElementById('authcode').value = '';
     document.getElementById('identity-error').textContent = '';
     document.getElementById('code-error').textContent = '';
