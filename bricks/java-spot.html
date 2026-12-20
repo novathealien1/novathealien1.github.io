@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0e14">
+<title>Nova Inc — Java Spot · Free Code</title>
+<style>
+  :root{
+    --nova:#00e676; --nova-dark:#00a152; --gold:#ffd54f;
+    --bg:#0b0e14; --panel:#161b26; --text:#e8eaf0; --muted:#8a93a5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh;
+    padding:20px;
+  }
+  .app{max-width:900px; width:100%; margin:0 auto;}
+  .back{display:inline-block;margin-bottom:12px;color:var(--nova);text-decoration:none;font-size:.9rem}
+  .back:hover{text-decoration:underline}
+  .head{background:var(--panel); border:1px solid #222a3a; border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
+  h1{font-size:20px; letter-spacing:2px;}
+  h1 span{color:var(--nova);}
+  .tagline{color:var(--muted); font-size:12.5px;}
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media(max-width:640px){ .panels{grid-template-columns:1fr;} }
+  .panel{background:var(--panel); border:1px solid #222a3a; border-radius:14px; overflow:hidden;}
+  .panel .phead{background:#0b0e14; padding:9px 14px; font-size:12px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; border-bottom:1px solid #222a3a; display:flex; justify-content:space-between; align-items:center;}
+  textarea{
+    display:block;width:100%; height:340px; background:#0d1117; color:#c9d1d9; border:none; resize:vertical;
+    padding:14px; font-family:'Consolas','Courier New',monospace; font-size:13.5px; line-height:1.6; outline:none;
+  }
+  textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--nova)}
+  .out{height:340px; overflow:auto; padding:14px; font-family:'Consolas',monospace; font-size:13.5px; line-height:1.6; white-space:pre-wrap;overflow-wrap:anywhere;}
+  .out .ok{color:var(--nova);}
+  .out .err{color:#ff6b6b;}
+  .bar{display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;}
+  .btn{background:#1d2432; border:1px solid #2a3345; color:var(--text); padding:11px 18px; border-radius:10px; cursor:pointer; font-size:13.5px; font-weight:600;}
+  .btn:hover{border-color:var(--nova);}
+  .btn:focus-visible,.snippet:focus-visible,.back:focus-visible{outline:2px solid var(--nova);outline-offset:3px}
+  .btn.primary{background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; font-weight:700; border:none;}
+  .btn.gold{background:linear-gradient(90deg,#ffd54f,#ffb300); color:#3a2a00; font-weight:700; border:none;}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .snippets{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+  .snippet{background:#0f1d16; border:1px solid var(--nova); color:var(--nova); padding:7px 13px; border-radius:20px; font-size:12.5px; cursor:pointer; font-family:'Consolas',monospace;}
+  .snippet:hover{background:#0f3320;}
+  .free{display:inline-flex; align-items:center; gap:6px; background:#0f1d16; border:1px solid var(--nova); color:var(--nova); font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:20px;white-space:nowrap}
+  .note{color:var(--muted); font-size:12px; line-height:1.7; margin-top:12px;}
+  .runner{position:fixed;width:1px;height:1px;border:0;left:-10px;top:-10px}
+</style>
+</head>
+<body>
+<main class="app">
+  <a class="back" href="../">← Back to Launchpad</a>
+  <div class="head">
+    <div>
+      <h1>JAVA <span>SPOT</span> ☕</h1>
+      <div class="tagline">Free JavaScript code playground · no signup</div>
+    </div>
+    <div class="free">🌐 FREE FOR EVERYONE</div>
+  </div>
+
+  <div class="snippets" id="snippets" aria-label="Code examples">
+    <button class="snippet" type="button" data-code="starter">▶ Starter</button>
+    <button class="snippet" type="button" data-code="hello">👋 Hello</button>
+    <button class="snippet" type="button" data-code="loop">🔁 Loop</button>
+    <button class="snippet" type="button" data-code="guess">🎲 Guess</button>
+  </div>
+
+  <div class="panels">
+    <section class="panel">
+      <div class="phead"><label for="code">📝 CODE</label><span id="chars">0 chars</span></div>
+      <textarea id="code" spellcheck="false" aria-label="JavaScript code editor"></textarea>
+    </section>
+    <section class="panel">
+      <div class="phead"><span>▶ OUTPUT</span><span class="free">SANDBOXED</span></div>
+      <div class="out" id="out" role="status" aria-live="polite">// hit Run and watch it fire</div>
+    </section>
+  </div>
+
+  <div class="bar">
+    <button class="btn primary" id="runBtn" type="button">▶ Run Code</button>
+    <button class="btn" id="clearBtn" type="button">Clear</button>
+    <button class="btn gold" id="shareBtn" type="button">🔗 Share</button>
+  </div>
+
+  <p class="note">
+    ☕ <b style="color:var(--text)">The Java Spot</b> is a free JavaScript playground — write code, run it in an isolated sandbox, and share it. The sandbox blocks access to this page and limits network requests. Don’t run code you don’t trust.
+  </p>
+</main>
+
+<script>
+const codeEl = document.getElementById('code');
+const outEl = document.getElementById('out');
+const charEl = document.getElementById('chars');
+const runBtn = document.getElementById('runBtn');
+const snippetsEl = document.getElementById('snippets');
+const snippets = {
+  starter: `// Welcome to the Java Spot.\n// Write code. Hit Run.\nfunction greet(name) {\n  return "What's up, " + name + "? 👽";\n}\nconsole.log(greet("Chris"));`,
+  hello: `// Hello from the grid\nfor (let i = 0; i < 3; i++) {\n  console.log("👾 Alien.com is live!");\n}`,
+  loop: `// Count the stack\nlet stack = 0;\nwhile (stack < 5) {\n  stack++;\n  console.log("Brick " + stack + " laid 🧱");\n}\nconsole.log("Grid ready!");`,
+  guess: `// A simple random guess demo\nconst target = Math.floor(Math.random() * 10);\nconst guess = Math.floor(Math.random() * 10);\nconsole.log("Your guess: " + guess);\nconsole.log(guess === target ? "🎉 You nailed it!" : "❌ Missed — it was " + target);`
+};
+
+let activeRunner = null;
+let runTimer = null;
+const MAX_OUTPUT = 12000;
+
+function updateCharCount() {
+  charEl.textContent = `${codeEl.value.length} chars`;
+}
+
+function showOutput(message, tone = '') {
+  outEl.replaceChildren();
+  const line = document.createElement('span');
+  if (tone) line.className = tone;
+  line.textContent = message;
+  outEl.classList.remove('err');
+  outEl.appendChild(line);
+}
+
+function stopRunner() {
+  clearTimeout(runTimer);
+  if (activeRunner) activeRunner.remove();
+  activeRunner = null;
+  runBtn.disabled = false;
+  runBtn.textContent = '▶ Run Code';
+}
+
+function runCode() {
+  stopRunner();
+  const source = codeEl.value;
+  if (!source.trim()) {
+    showOutput('// nothing to run', 'err');
+    return;
+  }
+  if (source.length > 50000) {
+    showOutput('// code is too long (50,000 character limit)', 'err');
+    return;
+  }
+
+  const runner = document.createElement('iframe');
+  runner.className = 'runner';
+  runner.title = 'Isolated code execution sandbox';
+  runner.setAttribute('sandbox', 'allow-scripts');
+  activeRunner = runner;
+  runBtn.disabled = true;
+  runBtn.textContent = 'Running…';
+  showOutput('// running in isolated sandbox…');
+
+  const encodedSource = JSON.stringify(source).replace(/</g, '\\u003c');
+  runner.srcdoc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><script>
+    const userCode = ${encodedSource};
+    let lines = 0;
+    const format = value => {
+      try { return typeof value === 'string' ? value : String(value); }
+      catch { return '[unprintable value]'; }
+    };
+    const send = (type, text = '') => parent.postMessage({ channel: 'java-spot', type, text }, '*');
+    console.log = (...args) => { if (lines++ < 100) send('output', args.map(format).join(' ')); };
+    console.error = (...args) => { if (lines++ < 100) send('error', args.map(format).join(' ')); };
+    try { new Function(userCode)(); }
+    catch (error) { send('error', error && error.message ? error.message : String(error)); }
+    finally { send('done'); }
+  <\/script>`;
+
+  document.body.appendChild(runner);
+  runTimer = setTimeout(() => {
+    if (activeRunner !== runner) return;
+    showOutput('// execution timed out and was stopped', 'err');
+    stopRunner();
+  }, 4000);
+}
+
+window.addEventListener('message', event => {
+  if (!activeRunner || event.source !== activeRunner.contentWindow) return;
+  const data = event.data;
+  if (!data || data.channel !== 'java-spot' || typeof data.text !== 'string') return;
+
+  if (data.type === 'output' || data.type === 'error') {
+    const text = data.text.slice(0, 2000);
+    const current = outEl.textContent.startsWith('// running') ? '' : outEl.textContent;
+    const next = current ? `${current}\n${text}` : text;
+    outEl.textContent = next.slice(-MAX_OUTPUT);
+    if (data.type === 'error') outEl.classList.add('err');
+  } else if (data.type === 'done') {
+    if (outEl.textContent.startsWith('// running')) showOutput('// code finished with no output');
+    stopRunner();
+  }
+});
+
+snippetsEl.addEventListener('click', event => {
+  const button = event.target.closest('button[data-code]');
+  if (!button || !snippets[button.dataset.code]) return;
+  codeEl.value = snippets[button.dataset.code];
+  updateCharCount();
+  showOutput('// snippet loaded — hit Run');
+});
+
+runBtn.addEventListener('click', runCode);
+document.getElementById('clearBtn').addEventListener('click', () => {
+  stopRunner();
+  codeEl.value = '';
+  updateCharCount();
+  showOutput('// hit Run and watch it fire');
+});
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  const encoded = btoa(unescape(encodeURIComponent(codeEl.value)));
+  const url = `${location.origin}${location.pathname}#code=${encoded}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    showOutput('// link copied to clipboard', 'ok');
+  } catch {
+    showOutput(`// unable to copy — copy manually:\n${url}`, 'err');
+  }
+});
+codeEl.addEventListener('input', updateCharCount);
+
+try {
+  if (location.hash.startsWith('#code=')) {
+    codeEl.value = decodeURIComponent(escape(atob(location.hash.slice(6))));
+    showOutput('// code loaded from shared link — hit Run');
+  }
+} catch {
+  showOutput('// shared code link is invalid', 'err');
+}
+updateCharCount();
+</script>
+</body>
+</html>
