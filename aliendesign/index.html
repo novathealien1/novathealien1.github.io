@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#04131a">
+  <title>Alien Design Docs</title>
+  <style>
+    :root {
+      --bg: #04131a;
+      --panel: #0a2e3a;
+      --text: #d9fff1;
+      --accent: #39ffb0;
+      --muted: #91bdb1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--text);
+      background: var(--bg);
+      font-family: system-ui, sans-serif;
+    }
+    main {
+      width: min(720px, 100%);
+      padding: 32px;
+      border: 1px solid rgba(57, 255, 176, 0.22);
+      border-radius: 18px;
+      background: linear-gradient(160deg, var(--panel), #06222c);
+    }
+    h1 { color: var(--accent); margin-top: 0; }
+    p { color: var(--muted); line-height: 1.7; }
+    nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    a {
+      color: var(--text);
+      border: 1px solid rgba(57, 255, 176, 0.35);
+      border-radius: 999px;
+      padding: 10px 16px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Alien Design</h1>
+    <p>Design documentation, reference materials, media, and assets.</p>
+    <nav>
+      <a href="assets/">Assets</a>
+      <a href="docs/">Documentation</a>
+    </nav>
+  </main>
+</body>
+</html>
