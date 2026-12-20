@@ -35,6 +35,10 @@
     .sheet .row .k{color:var(--dim)}
     .sheet .row .v{text-align:right}
     .tag{color:var(--glyph)} .warn{color:var(--warn)}
+    .build-log{margin-top:1.4rem;border-top:1px dashed var(--edge);padding-top:1rem}
+    .build-log h3{color:var(--glyph);font-size:.9rem;margin-bottom:.6rem}
+    .build-log p{color:var(--dim);font-size:.8rem}
+    .build-log time{color:var(--glyph)}
     footer{margin-top:2rem;color:var(--dim);font-size:.75rem;text-align:center;
       border-top:1px solid var(--edge);padding-top:1rem}
   </style>
@@ -98,6 +102,11 @@
       <div class="row"><span class="k">Status</span><span class="v warn">[PLANNED]</span></div>
     </div>
   </div>
+
+  <section class="build-log" aria-label="Build log">
+    <h3>BUILD LOG</h3>
+    <p><time datetime="2026-12-15T19:35:00">2026-12-15 · 19:35</time> · CORE / POWER defined. Status → <span class="tag">[BUILD]</span>.</p>
+  </section>
 
   <footer>NOVA 2.0™® — MASTER DESIGN SHEETS &nbsp;|&nbsp; A LIVING BUILD &nbsp;|&nbsp; REV 2.0</footer>
 </div>
