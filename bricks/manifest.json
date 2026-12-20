@@ -11,6 +11,12 @@
       "name": "Alien 2.0 Codex",
       "ico": "📖",
       "tag": "official codex"
+    },
+    {
+      "file": "bricks/java-spot.html",
+      "name": "Java Spot",
+      "ico": "☕",
+      "tag": "free code"
     }
   ]
 }
