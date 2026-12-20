@@ -51,6 +51,8 @@
   .btn.primary{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);box-shadow:0 6px 20px rgba(43,231,200,.25)}
   .btn.primary:hover{box-shadow:var(--glow)}
   .error{min-height:1.4em;margin:-8px 0 12px;color:#ff9b9b;font-size:13px}
+  .meta{margin:-8px 0 12px;color:var(--muted);font-size:12px}
+  .demo-code{padding:14px;margin-bottom:12px;border:1px dashed var(--border);border-radius:12px;text-align:center;background:var(--deep);color:var(--teal);font:700 1.15rem 'Courier New',monospace;letter-spacing:.12em}
   #mint{display:none;position:fixed;inset:0;z-index:50;background:rgba(7,17,14,.96);align-items:center;justify-content:center;text-align:center;flex-direction:column}
   #mint.show{display:flex}
   #mint .badge{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:rgba(43,231,200,.1);border:2px solid var(--teal);animation:pulse 1s ease infinite;box-shadow:var(--glow)}
@@ -86,11 +88,12 @@
     <div class="step" id="step2"><div class="fill"></div></div>
     <div class="step" id="step3"><div class="fill"></div></div>
     <div class="step" id="step4"><div class="fill"></div></div>
-    <div class="count" id="count" aria-live="polite">1 / 4</div>
+    <div class="step" id="step5"><div class="fill"></div></div>
+    <div class="count" id="count" aria-live="polite">1 / 5</div>
   </div>
 
   <section class="panel active" id="panel1" aria-labelledby="title1">
-    <div class="head"><div class="alien" aria-hidden="true">👽</div><h1 id="title1">NAME YOUR ALIEN</h1><p>Step 1 of 4 — every alien needs a callsign.</p></div>
+    <div class="head"><div class="alien" aria-hidden="true">👽</div><h1 id="title1">NAME YOUR ALIEN</h1><p>Step 1 of 5 — every alien needs a callsign.</p></div>
     <div class="card">
       <h2>Your Identity</h2><div class="sub">This is how the fleet will know you in this demo.</div>
       <label for="aname">Alien Name *</label>
@@ -103,7 +106,21 @@
   </section>
 
   <section class="panel" id="panel2" aria-labelledby="title2">
-    <div class="head"><div class="alien" aria-hidden="true">🛸</div><h1 id="title2">PICK YOUR LANES</h1><p>Step 2 of 4 — tell the network what pulls you in.</p></div>
+    <div class="head"><div class="alien" aria-hidden="true">🛂</div><h1 id="title2">DEMO CODE</h1><p>Step 2 of 5 — try the sample authorization screen.</p></div>
+    <div class="card">
+      <h2>Sample code prompt</h2>
+      <div class="sub">This public sample code only advances the demo. It does not verify that you are human or authorize an account.</div>
+      <div class="demo-code" aria-label="Public demo code">NOVA-DEMO-1</div>
+      <label for="authcode">Enter the sample code</label>
+      <input type="text" id="authcode" maxlength="20" autocomplete="off" autocapitalize="characters" aria-describedby="code-hint code-error">
+      <p class="meta" id="code-hint">The demo code is public by design; this is not a security check.</p>
+      <p class="error" id="code-error" role="alert"></p>
+      <div class="btns"><button class="btn ghost" type="button" data-prev="1">← BACK</button><button class="btn primary" type="button" data-next="3">CONTINUE →</button></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel3" aria-labelledby="title3">
+    <div class="head"><div class="alien" aria-hidden="true">🛸</div><h1 id="title3">PICK YOUR LANES</h1><p>Step 3 of 5 — tell the network what pulls you in.</p></div>
     <div class="card">
       <h2>Interests</h2><div class="sub">Choose any that interest you. Your choices are not saved.</div>
       <div class="chips" id="chips" aria-label="Interests">
@@ -115,12 +132,12 @@
         <button class="chip" type="button" aria-pressed="false">🛒 Trading / ZIPS</button>
       </div>
       <p class="error" id="interests-error" role="alert"></p>
-      <div class="btns"><button class="btn ghost" type="button" data-prev="1">← BACK</button><button class="btn primary" type="button" data-next="3">CONTINUE →</button></div>
+      <div class="btns"><button class="btn ghost" type="button" data-prev="2">← BACK</button><button class="btn primary" type="button" data-next="4">CONTINUE →</button></div>
     </div>
   </section>
 
-  <section class="panel" id="panel3" aria-labelledby="title3">
-    <div class="head"><div class="alien" aria-hidden="true">🚀</div><h1 id="title3">CHOOSE YOUR RANK</h1><p>Step 3 of 4 — explore the sample membership choices.</p></div>
+  <section class="panel" id="panel4" aria-labelledby="title4">
+    <div class="head"><div class="alien" aria-hidden="true">🚀</div><h1 id="title4">CHOOSE YOUR RANK</h1><p>Step 4 of 5 — explore the sample membership choices.</p></div>
     <div class="card">
       <h2>Membership</h2><div class="sub">Sample tiers only—no purchase, enrollment, or billing is available here.</div>
       <label for="rank">Sample rank</label>
@@ -129,23 +146,22 @@
         <option>🚀 Insider — $9.99/mo</option>
         <option>👑 Founder — $29.99/mo</option>
       </select>
-      <div class="btns"><button class="btn ghost" type="button" data-prev="2">← BACK</button><button class="btn primary" type="button" data-next="4">CONTINUE →</button></div>
+      <div class="btns"><button class="btn ghost" type="button" data-prev="3">← BACK</button><button class="btn primary" type="button" data-next="5">CONTINUE →</button></div>
     </div>
   </section>
 
-  <section class="panel" id="panel4" aria-labelledby="title4">
-    <div class="head"><div class="alien" aria-hidden="true">🌌</div><h1 id="title4">READY FOR LAUNCH</h1><p>Step 4 of 4 — review this local preview.</p></div>
+  <section class="panel" id="panel5" aria-labelledby="title5">
+    <div class="head"><div class="alien" aria-hidden="true">🌌</div><h1 id="title5">READY FOR LAUNCH</h1><p>Step 5 of 5 — review this local preview.</p></div>
     <div class="card">
       <h2>Confirm demo details</h2><div class="sub">This summary stays on this page and is not submitted.</div>
       <label for="cname">Alien Name</label><input type="text" id="cname" readonly>
       <label for="chandle">Call Sign</label><input type="text" id="chandle" readonly>
       <div class="summary" id="choice-summary"></div>
-      <p class="summary" id="choice-summary"></p>
-      <div class="btns"><button class="btn ghost" type="button" data-prev="3">← BACK</button><button class="btn primary" type="button" id="finish">🚀 FINISH PREVIEW</button></div>
+      <div class="btns"><button class="btn ghost" type="button" data-prev="4">← BACK</button><button class="btn primary" type="button" id="finish">🚀 FINISH PREVIEW</button></div>
     </div>
   </section>
 
-  <section class="panel" id="panel5" aria-labelledby="success-title" aria-live="polite">
+  <section class="panel" id="panel6" aria-labelledby="success-title" aria-live="polite">
     <div class="card success">
       <div class="alien" aria-hidden="true">👽✨</div>
       <h2 id="success-title">DEMO COMPLETE</h2>
@@ -157,7 +173,7 @@
   </section>
 </main>
 <script>
-  const total = 4;
+  const total = 5;
   const panels = Array.from(document.querySelectorAll('.panel'));
   const nameInput = document.getElementById('aname');
   const handleInput = document.getElementById('handle');
@@ -171,7 +187,7 @@
       else if (i === step) progressStep.classList.add('active');
     }
     document.getElementById('count').textContent = `${Math.min(step, total)} / ${total}`;
-    if (step === 4) {
+    if (step === 5) {
       document.getElementById('cname').value = nameInput.value.trim();
       document.getElementById('chandle').value = handleInput.value.trim() || '@newalien';
       const interests = Array.from(document.querySelectorAll('.chip[aria-pressed="true"]')).map(chip => chip.textContent.trim());
@@ -179,7 +195,7 @@
       document.getElementById('choice-summary').innerHTML =
         `<strong>Sample rank:</strong> ${escapeHtml(rank)}<br><strong>Interests:</strong> ${interests.length ? interests.map(escapeHtml).join(', ') : 'None selected'}`;
     }
-    document.querySelector('.progress').hidden = step === 5;
+    document.querySelector('.progress').hidden = step === 6;
     const heading = document.querySelector(`#panel${step} h1, #panel${step} h2`);
     if (heading) {
       heading.setAttribute('tabindex', '-1');
@@ -203,7 +219,16 @@
   });
   document.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => {
     const step = Number(button.dataset.next);
-    if (step === 3 && !document.querySelector('.chip[aria-pressed="true"]')) {
+    if (step === 3) {
+      const code = document.getElementById('authcode').value.trim().toUpperCase();
+      if (code !== 'NOVA-DEMO-1') {
+        document.getElementById('code-error').textContent = 'Enter the displayed sample code to continue this demo.';
+        document.getElementById('authcode').focus();
+        return;
+      }
+      document.getElementById('code-error').textContent = '';
+    }
+    if (step === 4 && !document.querySelector('.chip[aria-pressed="true"]')) {
       document.getElementById('interests-error').textContent = 'Pick at least one lane to continue the demo.';
       return;
     }
@@ -213,6 +238,7 @@
   document.querySelectorAll('[data-prev]').forEach(button => button.addEventListener('click', () => {
     document.getElementById('identity-error').textContent = '';
     document.getElementById('interests-error').textContent = '';
+    document.getElementById('code-error').textContent = '';
     show(Number(button.dataset.prev));
   }));
   document.querySelectorAll('.chip').forEach(button => button.addEventListener('click', () => {
@@ -228,7 +254,7 @@
     mint.classList.add('show');
     window.setTimeout(() => {
       mint.classList.remove('show');
-      show(5);
+      show(6);
     }, 900);
   });
   document.getElementById('restart').addEventListener('click', () => {
@@ -238,7 +264,9 @@
       chip.setAttribute('aria-pressed', 'false');
     });
     document.getElementById('rank').selectedIndex = 0;
+    document.getElementById('authcode').value = '';
     document.getElementById('identity-error').textContent = '';
+    document.getElementById('code-error').textContent = '';
     show(1);
   });
 </script>
