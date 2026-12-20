@@ -84,6 +84,7 @@
 
   <div class="bar">
     <button class="btn primary" id="runBtn" type="button">▶ Run Code</button>
+    <button class="btn" id="copyBtn" type="button">Copy Code</button>
     <button class="btn" id="clearBtn" type="button">Clear</button>
     <button class="btn gold" id="shareBtn" type="button">🔗 Share</button>
   </div>
@@ -110,6 +111,7 @@ const snippets = {
 
 let activeRunner = null;
 let runTimer = null;
+let runnerMessageCount = 0;
 const MAX_OUTPUT = 12000;
 
 function updateCharCount() {
@@ -176,6 +178,7 @@ function runCode() {
   runner.title = 'Isolated code execution sandbox';
   runner.setAttribute('sandbox', 'allow-scripts');
   activeRunner = runner;
+  runnerMessageCount = 0;
   runBtn.disabled = true;
   runBtn.textContent = 'Running…';
   showOutput('// running in isolated sandbox…');
@@ -207,7 +210,15 @@ function runCode() {
 window.addEventListener('message', event => {
   if (!activeRunner || event.source !== activeRunner.contentWindow) return;
   const data = event.data;
-  if (!data || data.channel !== 'java-spot' || typeof data.text !== 'string') return;
+  if (!data || data.channel !== 'java-spot' ||
+      !['output', 'error', 'done'].includes(data.type) ||
+      typeof data.text !== 'string') return;
+
+  if (++runnerMessageCount > 101) {
+    showOutput('// output limit reached; execution stopped', 'err');
+    stopRunner();
+    return;
+  }
 
   if (data.type === 'output' || data.type === 'error') {
     const text = data.text.slice(0, 2000);
@@ -231,6 +242,14 @@ snippetsEl.addEventListener('click', event => {
 });
 
 runBtn.addEventListener('click', runCode);
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(codeEl.value);
+    showOutput('// code copied to clipboard', 'ok');
+  } catch (error) {
+    showOutput(`// unable to copy code: ${error.message || 'clipboard access denied'}`, 'err');
+  }
+});
 document.getElementById('clearBtn').addEventListener('click', () => {
   stopRunner();
   codeEl.value = '';
