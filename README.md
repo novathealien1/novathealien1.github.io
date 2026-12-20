@@ -1,2 +1,3 @@
 # novathealien1.github.io
-Personal software development and web design portfolio
+
+The live landing page for ALIEN 2.0 — Codex Empire.
