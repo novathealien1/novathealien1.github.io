@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070d">
+  <title>NOVA 2.0 — Build Log</title>
+  <style>
+    :root{--bg:#05070d;--panel:#0d1424;--edge:#22314f;--glow:#4ef0c8;--text:#dce6f5;--dim:#7f93b3}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:24px;color:var(--text);background:var(--bg);font:16px/1.6 'Courier New',monospace}
+    main{max-width:820px;margin:0 auto}
+    a{color:var(--glow)}
+    .back{display:inline-block;margin-bottom:20px;text-decoration:none}
+    header,.entry{border:1px solid var(--edge);border-radius:12px;background:var(--panel);padding:22px}
+    header{border-color:var(--glow);box-shadow:0 0 18px rgba(78,240,200,.12);margin-bottom:20px}
+    h1,h2{color:var(--glow)}
+    h1{margin:0;font-size:clamp(1.5rem,5vw,2.2rem)}
+    .dim{color:var(--dim)}
+    .entry{border-left:3px solid var(--glow)}
+    time{color:var(--glow);font-weight:700}
+    .status{display:inline-block;margin-top:12px;padding:3px 10px;border:1px solid var(--glow);border-radius:999px;color:var(--glow);font-size:.82rem}
+    dl{display:grid;grid-template-columns:minmax(120px, .7fr) 2fr;gap:8px 18px;margin:18px 0 0}
+    dt{color:var(--dim)}
+    dd{margin:0}
+    @media(max-width:520px){body{padding:16px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Alien Design</a>
+  <header>
+    <h1>NOVA 2.0 — Build Log</h1>
+    <p class="dim">Milestones and status records for the living build.</p>
+  </header>
+  <article class="entry">
+    <time datetime="2026-12-15T19:35:00">2026-12-15 · 19:35</time>
+    <h2>CORE / POWER defined</h2>
+    <p>The CORE / POWER system was defined and entered into the master design sheets.</p>
+    <span class="status">STATUS · BUILD</span>
+    <dl>
+      <dt>Record</dt><dd>CORE / POWER defined</dd>
+      <dt>Current status</dt><dd>[BUILD]</dd>
+      <dt>Specification</dt><dd>Energy source, output, and life support remain to be specified in the master sheet.</dd>
+      <dt>Source</dt><dd><a href="nova-2.html">NOVA 2.0 Master Design Sheets</a></dd>
+    </dl>
+  </article>
+</main>
+</body>
+</html>
