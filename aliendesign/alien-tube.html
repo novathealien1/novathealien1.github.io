@@ -189,7 +189,8 @@ function renderListings() {
   });
 }
 
-// Tabsdocument.querySelectorAll(".wp-tab").forEach(tab => {
+// Tabs
+document.querySelectorAll(".wp-tab").forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll(".wp-tab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active");
