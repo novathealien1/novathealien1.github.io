@@ -27,6 +27,9 @@
     background:#05070b; border:1px solid rgba(0,255,0,.25); border-radius:8px; color:#fff; font-size:.9rem;
   }
   .wp-form input:focus { outline:none; border-color:rgba(0,255,0,.7); }
+  .wp-form .wp-msg { margin: -.3rem 0 .7rem; font-size: .82rem; min-height: 1rem; }
+  .wp-form .wp-msg[data-kind="err"] { color: #ff6b6b; }
+  .wp-form .wp-msg[data-kind="ok"]  { color: #0f0; }
   .wp-form button {
     width:100%; padding:.65rem; background:rgba(0,255,0,.15); border:1px solid rgba(0,255,0,.5);
     color:#0f0; font-weight:700; border-radius:8px; cursor:pointer; transition:all .2s ease; font:inherit;
@@ -72,17 +75,19 @@
   <section class="wp-forms">
     <div class="wp-form">
       <h3>🎥 Add a Video</h3>
-      <input id="vTitle" placeholder="Video title">
-      <input id="vUrl" placeholder="YouTube / video URL">
-      <input id="vThumb" placeholder="Thumbnail URL (optional)">
-      <button onclick="addListing('video')">Publish Video</button>
+      <input id="vTitle" placeholder="Video title" maxlength="120">
+      <input id="vUrl" placeholder="YouTube / video URL" inputmode="url">
+      <input id="vThumb" placeholder="Thumbnail URL (optional)" inputmode="url">
+      <p class="wp-msg" role="status"></p>
+      <button type="button" onclick="addListing('video')">Publish Video</button>
     </div>
 
     <div class="wp-form">
       <h3>🔴 Go Live</h3>
-      <input id="lTitle" placeholder="Stream title">
-      <input id="lUrl" placeholder="Stream URL">
-      <button onclick="addListing('live')">Start Stream</button>
+      <input id="lTitle" placeholder="Stream title" maxlength="120">
+      <input id="lUrl" placeholder="Stream URL" inputmode="url">
+      <p class="wp-msg" role="status"></p>
+      <button type="button" onclick="addListing('live')">Start Stream</button>
     </div>
   </section>
 
@@ -112,20 +117,74 @@ function currentFilter() {
 function renderListings() {
   grid.replaceChildren();
   const f = currentFilter();
+  const STATUS = {
+  video: { icon: "🎥", label: "Video", copy: "On demand — press play.", cta: "Watch Now" },
+  live:  { icon: "🔴", label: "Live",  copy: "Happening now — jump in.", cta: "Watch Live" }
+};
+
+function safeUrl(u) {
+  if (!u) return "";
+  try {
+    const parsed = new URL(u, location.href);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    return parsed.href;
+  } catch { return ""; }
+}
+
+function setMessage(form, text, kind) {
+  const msg = form.querySelector(".wp-msg");
+  if (!msg) return;
+  msg.textContent = text || "";
+  msg.dataset.kind = kind || "info";
+}
+
+function renderListings() {
+  grid.replaceChildren();
+  const f = currentFilter();
   listings.filter(l => f === "all" || l.type === f).forEach(l => {
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "wp-card";
-    card.innerHTML = `
-      <div class="wp-thumb">
-        ${l.thumb ? `<img src="${l.thumb}">` : (l.type === "live" ? "🔴 Live stream" : "🎥 Video")}
-        ${l.type === "live" ? '<span class="wp-live">LIVE</span>' : ""}
-      </div>
-      <div class="wp-body">
-        <h4>${l.title}</h4>
-        <p>${l.type === "live" ? "Happening now — jump in." : "On demand — press play."}</p>
-        <div class="wp-meta"><span>${l.type === "live" ? "🔴 Live" : "🎥 Video"}</span><span>Alien Tube</span></div>
-        <a class="wp-watch" href="${l.url}" target="_blank" rel="noopener">${l.type === "live" ? "Watch Live" : "Watch Now"}</a>
-      </div>`;
+
+    const thumb = document.createElement("div");
+    thumb.className = "wp-thumb";
+    if (l.thumb && safeUrl(l.thumb)) {
+      const img = document.createElement("img");
+      img.src = l.thumb; img.alt = l.title; img.loading = "lazy";
+      thumb.appendChild(img);
+    } else {
+      const placeholder = document.createElement("span");
+      placeholder.textContent = l.type === "live" ? "🔴 Live stream" : "🎥 Video";
+      thumb.appendChild(placeholder);
+    }
+    if (l.type === "live") {
+      const live = document.createElement("span");
+      live.className = "wp-live"; live.textContent = "LIVE";
+      thumb.appendChild(live);
+    }
+    card.appendChild(thumb);
+
+    const body = document.createElement("div");
+    body.className = "wp-body";
+
+    const h = document.createElement("h4"); h.textContent = l.title; body.appendChild(h);
+    const p = document.createElement("p"); p.textContent = STATUS[l.type]?.copy || ""; body.appendChild(p);
+
+    const meta = document.createElement("div"); meta.className = "wp-meta";
+    const st = document.createElement("span"); st.textContent = STATUS[l.type]?.label || ""; meta.appendChild(st);
+    const br = document.createElement("span"); br.textContent = "Alien Tube"; meta.appendChild(br);
+    body.appendChild(meta);
+
+    const watch = document.createElement("a");
+    const url = safeUrl(l.url);
+    if (url) {
+      watch.href = url; watch.target = "_blank"; watch.rel = "noopener noreferrer";
+    } else {
+      watch.setAttribute("aria-disabled", "true"); watch.tabIndex = -1;
+    }
+    watch.className = "wp-watch"; watch.textContent = STATUS[l.type]?.cta || "Watch";
+    body.appendChild(watch);
+
+    card.appendChild(body);
     grid.appendChild(card);
   });
 }
@@ -141,13 +200,19 @@ document.querySelectorAll(".wp-tab").forEach(tab => {
 
 // Add listing from forms
 function addListing(type) {
-  const title = (type === "video" ? document.getElementById("vTitle") : document.getElementById("lTitle")).value.trim();
-  const url   = (type === "video" ? document.getElementById("vUrl")   : document.getElementById("lUrl")).value.trim();
-  if (!title || !url) { alert("Fill in title and URL first."); return; }
-  const thumb = type === "video" ? document.getElementById("vThumb").value.trim() : "";
-  listings.push({ title, type, url, thumb });
+  const id = type === "video" ? "v" : "l";
+  const form = document.getElementById(id + "Form") || document.getElementById(id + "Title")?.closest(".wp-form");
+  const title = document.getElementById(id + "Title").value.trim();
+  const url   = document.getElementById(id + "Url").value.trim();
+  const thumb = type === "video" ? document.getElementById(id + "Thumb").value.trim() : "";
+  if (!title)                    { setMessage(form, "Title is required.", "err"); return; }
+  if (title.length > 120)        { setMessage(form, "Title is too long (max 120).", "err"); return; }
+  if (!safeUrl(url))             { setMessage(form, "URL must start with http:// or https://.", "err"); return; }
+  if (thumb && !safeUrl(thumb))  { setMessage(form, "Thumbnail must be a valid http(s) URL.", "err"); return; }
+  listings.push({ title, type, url: safeUrl(url), thumb: thumb ? safeUrl(thumb) : "" });
   renderListings();
-  document.querySelectorAll(".wp-form input").forEach(i => i.value = "");
+  document.querySelectorAll(".wp-form input").forEach((i) => { if (i.type !== "button") i.value = ""; });
+  setMessage(form, `Published "${title}".`, "ok");
 }
 
 renderListings();

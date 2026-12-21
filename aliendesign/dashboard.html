@@ -144,6 +144,12 @@
     }
     function save(state) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state)); }
 
+    function debounce(fn, ms) {
+      let h;
+      return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); };
+    }
+    const persist = debounce(save, 200);
+
     function renderSettings(root) {
       const state = load();
       root.replaceChildren();
@@ -166,17 +172,17 @@
         if (row.kind === "text") {
           input.type = "text";
           input.value = state[row.key] ?? "";
-          input.addEventListener("input", () => { state[row.key] = input.value; save(state); });
+          input.addEventListener("input", () => { state[row.key] = input.value; persist(state); });
         } else if (row.kind === "range") {
           input.type = "range";
           input.min = String(row.min);
           input.max = String(row.max);
           input.value = String(state[row.key]);
-          input.addEventListener("input", () => { state[row.key] = Number(input.value); save(state); });
+          input.addEventListener("input", () => { state[row.key] = Number(input.value); persist(state); });
         } else {
           input.type = "checkbox";
           input.checked = !!state[row.key];
-          input.addEventListener("change", () => { state[row.key] = input.checked; save(state); });
+          input.addEventListener("change", () => { state[row.key] = input.checked; persist(state); });
         }
         wrap.appendChild(input);
         root.appendChild(wrap);
@@ -190,20 +196,30 @@
         { id: "codex", label: "Codex" },
         { id: "settings", label: "Settings" }
       ];
-      const active = location.hash.replace("#", "") || "home";
+      const ids = tabs.map(t => t.id);
+      const initial = ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+
       tabs.forEach((tab) => {
         const b = document.createElement("button");
         b.type = "button";
         b.dataset.tab = tab.id;
         b.textContent = tab.label;
-        if (tab.id === active) b.setAttribute("aria-current", "page");
+        b.setAttribute("role", "tab");
+        if (tab.id === initial) b.setAttribute("aria-current", "page");
         b.addEventListener("click", () => {
           location.hash = tab.id;
-          document.querySelectorAll("#tabbar button").forEach((el) => {
+          for (const el of root.querySelectorAll("button")) {
             el.toggleAttribute("aria-current", el.dataset.tab === tab.id);
-          });
+          }
         });
         root.appendChild(b);
+      });
+
+      window.addEventListener("hashchange", () => {
+        const cur = ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+        for (const el of root.querySelectorAll("button")) {
+          el.toggleAttribute("aria-current", el.dataset.tab === cur);
+        }
       });
     }
 

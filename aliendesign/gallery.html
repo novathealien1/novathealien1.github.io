@@ -205,23 +205,50 @@ function visiblePics() {
 function renderGrid() {
   grid.replaceChildren();
   visiblePics().forEach(pic => {
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "g-card" + (pic.tall ? " tall" : "") + (pic.wide ? " wide" : "");
-    card.innerHTML = `
-      <img src="${pic.src}" alt="${pic.caption}">
-      <span class="g-badge">${pic.cat}</span>
-      <button class="g-desc-btn">✨ Describe</button>
-      <div class="g-overlay"><span>${pic.caption}</span></div>`;
-    card.onclick = () => openLightbox(lbIndex = galleryPics.indexOf(pic));
-    card.querySelector(".g-desc-btn").onclick = async (e) => {
+
+    const img = document.createElement("img");
+    img.src = pic.src; img.alt = pic.caption; img.loading = "lazy";
+    card.appendChild(img);
+
+    const badge = document.createElement("span");
+    badge.className = "g-badge";
+    badge.textContent = pic.cat;
+    card.appendChild(badge);
+
+    const descBtn = document.createElement("button");
+    descBtn.type = "button";
+    descBtn.className = "g-desc-btn";
+    descBtn.textContent = "✨ Describe";
+    card.appendChild(descBtn);
+
+    const overlay = document.createElement("div");
+    overlay.className = "g-overlay";
+    const caption = document.createElement("span");
+    caption.textContent = pic.caption;
+    overlay.appendChild(caption);
+    card.appendChild(overlay);
+
+    card.addEventListener("click", () => openLightbox(galleryPics.indexOf(pic)));
+    descBtn.addEventListener("click", async (e) => {
       e.stopPropagation();
-      const btn = e.currentTarget;
-      btn.textContent = "⏳ ...";
-      try { pic.desc = await alienDescribe(pic.src); }
-      catch { pic.desc = "Couldn't describe this one."; }
-      btn.textContent = "✨ Describe";
-      if (lightbox.classList.contains("open")) lbDesc.textContent = pic.desc;
-    };
+      descBtn.disabled = true;
+      descBtn.textContent = "⏳ ...";
+      try {
+        pic.desc = await alienDescribe(pic.src);
+      } catch (err) {
+        pic.desc = "Couldn't describe this one.";
+        console.warn("alienDescribe failed:", err);
+      } finally {
+        descBtn.disabled = false;
+        descBtn.textContent = "✨ Describe";
+        if (lightbox.classList.contains("open") && galleryPics[lbIndex] === pic) {
+          lbDesc.textContent = pic.desc;
+        }
+      }
+    });
+
     grid.appendChild(card);
   });
 }
@@ -235,38 +262,56 @@ document.querySelectorAll(".g-tab").forEach(tab => {
 });
 
 function openLightbox(i) {
+  if (!galleryPics[i]) return;
   lbIndex = i;
   const pic = galleryPics[i];
   lbImg.src = pic.src;
-  lbDesc.textContent = pic && pic.desc ? pic.desc : "";
-  lightbox.classList.add("open");
-}
-function showImg() {
-  const pic = visiblePics()[lbIndex];
-  if (!pic) return;
-  lbImg.src = pic.src;
+  lbImg.alt = pic.caption || "";
   lbDesc.textContent = pic.desc || "";
+  lightbox.classList.add("open");
+  lightbox.setAttribute("aria-hidden", "false");
 }
-document.querySelector(".lb-close").onclick = () => lightbox.classList.remove("open");
-document.querySelector(".lb-prev").onclick = () => {
-  lbIndex = (lbIndex - 1 + visiblePics().length) % visiblePics().length;
-  showImg();
+
+function step(delta) {
+  const visible = visiblePics();
+  if (visible.length === 0) return;
+  // Map lbIndex (index into galleryPics) onto visible position, then step.
+  const curPos = visible.indexOf(galleryPics[lbIndex]);
+  const nextPos = ((curPos < 0 ? 0 : curPos) + delta + visible.length) % visible.length;
+  openLightbox(galleryPics.indexOf(visible[nextPos]));
+}
+
+document.querySelector(".lb-close").onclick = () => {
+  lightbox.classList.remove("open");
+  lightbox.setAttribute("aria-hidden", "true");
 };
-document.querySelector(".lb-next").onclick = () => {
-  lbIndex = (lbIndex + 1) % visiblePics().length;
-  showImg();
-};
-lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); };
+document.querySelector(".lb-prev").onclick = () => step(-1);
+document.querySelector(".lb-next").onclick = () => step(+1);
+lightbox.onclick = (e) => { if (e.target === lightbox) {
+  lightbox.classList.remove("open");
+  lightbox.setAttribute("aria-hidden", "true");
+} };
+document.addEventListener("keydown", (e) => {
+  if (!lightbox.classList.contains("open")) return;
+  if (e.key === "Escape") { lightbox.classList.remove("open"); lightbox.setAttribute("aria-hidden", "true"); }
+  if (e.key === "ArrowLeft")  step(-1);
+  if (e.key === "ArrowRight") step(+1);
+});
 
 document.getElementById("fileInput").onchange = async (e) => {
-  [...e.target.files].forEach(f => {
-    const pic = { src: URL.createObjectURL(f), caption: f.name.split(".")[0], cat: "photo", desc: "" };
+  const files = [...e.target.files];
+  for (const f of files) {
+    const pic = { src: URL.createObjectURL(f), caption: f.name.replace(/\.[^.]+$/, ""), cat: "photo", desc: "" };
     galleryPics.push(pic);
-    alienDescribe(pic.src).then(d => pic.desc = d).catch(() => pic.desc = "—");
-  });
-  renderGrid();
+    renderGrid();
+    try { pic.desc = await alienDescribe(pic.src); }
+    catch { pic.desc = "—"; }
+    renderGrid();
+  }
+  e.target.value = ""; // allow re-uploading the same file
 };
 
+lightbox.setAttribute("aria-hidden", "true");
 renderGrid();
 document.getElementById("meta").textContent =
   `${galleryPics.length} entries · ${VISION_CONFIG.apiKey === "YOUR_API_KEY_HERE" ? "no AI key" : "AlienDescribe ready"}`;
