@@ -288,8 +288,8 @@
     <!-- LOGIN VIEW -->
     <div id="view-login" class="view active">
       <div class="tabs">
-        <button class="tab active" onclick="switchView('login')">Log In</button>
-        <button class="tab" onclick="switchView('signup')">Sign Up</button>
+        <button type="button" class="tab active" onclick="switchView('login')">Log In</button>
+        <button type="button" class="tab" onclick="switchView('signup')">Sign Up</button>
       </div>
       <div id="login-msg" class="msg"></div>
       <div class="field">
@@ -300,15 +300,15 @@
         <label>Password</label>
         <input type="password" id="login-password" placeholder="••••••••">
       </div>
-      <button class="btn" onclick="handleLogin()">Enter the Network</button>
-      <button class="btn btn-secondary" onclick="switchView('signup')">Create an Account</button>
+      <button type="button" class="btn" onclick="handleLogin()">Enter the Network</button>
+      <button type="button" class="btn btn-secondary" onclick="switchView('signup')">Create an Account</button>
     </div>
 
     <!-- SIGNUP VIEW -->
     <div id="view-signup" class="view">
       <div class="tabs">
-        <button class="tab" onclick="switchView('login')">Log In</button>
-        <button class="tab active" onclick="switchView('signup')">Sign Up</button>
+        <button type="button" class="tab" onclick="switchView('login')">Log In</button>
+        <button type="button" class="tab active" onclick="switchView('signup')">Sign Up</button>
       </div>
       <div id="signup-msg" class="msg"></div>
       <div class="field">
@@ -327,8 +327,8 @@
         <label>Confirm Password</label>
         <input type="password" id="signup-confirm" placeholder="••••••••">
       </div>
-      <button class="btn" onclick="handleSignup()">Beam Me Up</button>
-      <button class="btn btn-secondary" onclick="switchView('login')">Already Have an Account</button>
+      <button type="button" class="btn" onclick="handleSignup()">Beam Me Up</button>
+      <button type="button" class="btn btn-secondary" onclick="switchView('login')">Already Have an Account</button>
     </div>
 
     <!-- ACCOUNT DASHBOARD -->
@@ -366,8 +366,8 @@
 
       <div class="secure-note">🔐 Password stored as SHA-256 hash. Never plaintext. Not even the founder peeks.</div>
 
-      <button class="btn btn-secondary" onclick="handleLogout()">Sign Out</button>
-      <button class="btn btn-danger" onclick="handleDelete()">Delete Account</button>
+      <button type="button" class="btn btn-secondary" onclick="handleLogout()">Sign Out</button>
+      <button type="button" class="btn btn-danger" onclick="handleDelete()">Delete Account</button>
     </div>
   </div>
 
