@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<title>White Pages — Alien Tube</title>
+<style>
+  body { background:#05070b; color:#fff; font-family:system-ui,sans-serif; margin:0; }
+
+  /* Page chrome */
+  header.page { padding:14px 24px; border-bottom: 1px solid rgba(0,255,0,.15); display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header.page h1 { margin:0; font-size:1rem; letter-spacing:.25em; color:#0f0; }
+  header.page a { color:#0f0; text-decoration:none; border:1px solid rgba(0,255,0,.35); padding:6px 12px; border-radius:999px; font-size:.85rem; }
+
+  /* Header */
+  .wp-header { text-align:center; padding:3.5rem 1.5rem 1rem; }
+  .wp-title { font-size:2.4rem; color:#0f0; text-shadow:0 0 18px rgba(0,255,0,.6); margin:0; }
+  .wp-sub { color:#8a8f98; margin-top:.4rem; }
+
+  /* Add-form cards */
+  .wp-forms { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.2rem; max-width:1100px; margin:2rem auto; padding:0 1.5rem; }
+  .wp-form { background:#0c0f14; border:1px solid rgba(0,255,0,.2); border-radius:16px; padding:1.4rem; }
+  .wp-form h3 { color:#0f0; margin:0 0 1rem; font-size:1.1rem; }
+  .wp-form input, .wp-form select {
+    width:100%; box-sizing:border-box; margin-bottom:.7rem; padding:.6rem .8rem;
+    background:#05070b; border:1px solid rgba(0,255,0,.25); border-radius:8px; color:#fff; font-size:.9rem;
+  }
+  .wp-form input:focus { outline:none; border-color:rgba(0,255,0,.7); }
+  .wp-form button {
+    width:100%; padding:.65rem; background:rgba(0,255,0,.15); border:1px solid rgba(0,255,0,.5);
+    color:#0f0; font-weight:700; border-radius:8px; cursor:pointer; transition:all .2s ease; font:inherit;
+  }
+  .wp-form button:hover { background:rgba(0,255,0,.3); box-shadow:0 0 12px rgba(0,255,0,.3); }
+
+  /* Filter tabs */
+  .wp-tabs { display:flex; gap:.6rem; justify-content:center; margin:2.5rem 0 1.5rem; flex-wrap:wrap; }
+  .wp-tab { padding:.5rem 1.2rem; border-radius:50px; border:1px solid rgba(0,255,0,.25); background:#0c0f14; color:#8a8f98; cursor:pointer; font-weight:600; transition:all .2s ease; font:inherit; }
+  .wp-tab:hover { color:#0f0; border-color:rgba(0,255,0,.6); }
+  .wp-tab.active { background:rgba(0,255,0,.12); color:#0f0; box-shadow:0 0 12px rgba(0,255,0,.3); }
+
+  /* Directory grid */
+  .wp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; max-width:1100px; margin:0 auto; padding:0 1.5rem 4rem; }
+  .wp-card { background:#0c0f14; border:1px solid rgba(0,255,0,.15); border-radius:14px; overflow:hidden; transition:transform .25s ease, border-color .25s ease; }
+  .wp-card:hover { transform:translateY(-4px); border-color:rgba(0,255,0,.6); }
+  .wp-thumb { aspect-ratio:16/9; background:#05070b; display:flex; align-items:center; justify-content:center; color:#8a8f98; font-size:.8rem; overflow:hidden; position:relative; }
+  .wp-thumb img { width:100%; height:100%; object-fit:cover; }
+  .wp-live { position:absolute; top:.6rem; left:.6rem; background:#ff2d55; color:#fff; font-size:.7rem; font-weight:700; padding:.25rem .6rem; border-radius:50px; display:flex; align-items:center; gap:.35rem; }
+  .wp-live::before { content:""; width:8px; height:8px; border-radius:50%; background:#fff; animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .wp-body { padding:1rem; }
+  .wp-body h4 { margin:0 0 .3rem; font-size:1rem; color:#fff; }
+  .wp-body p { margin:0; color:#8a8f98; font-size:.85rem; }
+  .wp-meta { display:flex; justify-content:space-between; align-items:center; margin-top:.7rem; font-size:.75rem; color:#5f6670; }
+  .wp-watch { margin-top:.7rem; display:inline-block; padding:.4rem .9rem; border-radius:50px; border:1px solid rgba(0,255,0,.4); color:#0f0; text-decoration:none; font-size:.8rem; font-weight:600; transition:all .2s ease; }
+  .wp-watch:hover { background:rgba(0,255,0,.15); }
+</style>
+</head>
+<body>
+
+  <header class="page">
+    <h1>ALIEN TUBE</h1>
+    <a href="./">← Alien Design</a>
+  </header>
+
+  <header class="wp-header">
+    <h2 class="wp-title">White Pages</h2>
+    <p class="wp-sub">Drop your video or go live — the community finds you.</p>
+  </header>
+
+  <!-- Add forms -->
+  <section class="wp-forms">
+    <div class="wp-form">
+      <h3>🎥 Add a Video</h3>
+      <input id="vTitle" placeholder="Video title">
+      <input id="vUrl" placeholder="YouTube / video URL">
+      <input id="vThumb" placeholder="Thumbnail URL (optional)">
+      <button onclick="addListing('video')">Publish Video</button>
+    </div>
+
+    <div class="wp-form">
+      <h3>🔴 Go Live</h3>
+      <input id="lTitle" placeholder="Stream title">
+      <input id="lUrl" placeholder="Stream URL">
+      <button onclick="addListing('live')">Start Stream</button>
+    </div>
+  </section>
+
+  <!-- Filter tabs -->
+  <div class="wp-tabs">
+    <button class="wp-tab active" data-filter="all">All</button>
+    <button class="wp-tab" data-filter="video">Videos</button>
+    <button class="wp-tab" data-filter="live">Live</button>
+  </div>
+
+  <!-- Directory -->
+  <div class="wp-grid" id="wpGrid"></div>
+
+<script>
+// Seed listings
+const listings = [
+  { title: "Alien Tube Intro", type: "video", url: "#", thumb: "" },
+  { title: "Founder Q&A Live", type: "live",  url: "#", thumb: "" }
+];
+
+const grid = document.getElementById("wpGrid");
+
+function currentFilter() {
+  return document.querySelector(".wp-tab.active").dataset.filter;
+}
+
+function renderListings() {
+  grid.replaceChildren();
+  const f = currentFilter();
+  listings.filter(l => f === "all" || l.type === f).forEach(l => {
+    const card = document.createElement("div");
+    card.className = "wp-card";
+    card.innerHTML = `
+      <div class="wp-thumb">
+        ${l.thumb ? `<img src="${l.thumb}">` : (l.type === "live" ? "🔴 Live stream" : "🎥 Video")}
+        ${l.type === "live" ? '<span class="wp-live">LIVE</span>' : ""}
+      </div>
+      <div class="wp-body">
+        <h4>${l.title}</h4>
+        <p>${l.type === "live" ? "Happening now — jump in." : "On demand — press play."}</p>
+        <div class="wp-meta"><span>${l.type === "live" ? "🔴 Live" : "🎥 Video"}</span><span>Alien Tube</span></div>
+        <a class="wp-watch" href="${l.url}" target="_blank" rel="noopener">${l.type === "live" ? "Watch Live" : "Watch Now"}</a>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// Tabs
+document.querySelectorAll(".wp-tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".wp-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    renderListings();
+  };
+});
+
+// Add listing from forms
+function addListing(type) {
+  const title = (type === "video" ? document.getElementById("vTitle") : document.getElementById("lTitle")).value.trim();
+  const url   = (type === "video" ? document.getElementById("vUrl")   : document.getElementById("lUrl")).value.trim();
+  if (!title || !url) { alert("Fill in title and URL first."); return; }
+  const thumb = type === "video" ? document.getElementById("vThumb").value.trim() : "";
+  listings.push({ title, type, url, thumb });
+  renderListings();
+  document.querySelectorAll(".wp-form input").forEach(i => i.value = "");
+}
+
+renderListings();
+</script>
+</body>
+</html>
