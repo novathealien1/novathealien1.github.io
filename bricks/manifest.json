@@ -17,6 +17,24 @@
       "name": "Java Spot",
       "ico": "☕",
       "tag": "free code"
+    },
+    {
+      "file": "alien-2.html",
+      "name": "Alien 2.0 Vessel",
+      "ico": "🛸",
+      "tag": "beacon"
+    },
+    {
+      "file": "friends-network-dashboard.html",
+      "name": "Friends Network Dashboard",
+      "ico": "🛰️",
+      "tag": "auth sandbox"
+    },
+    {
+      "file": "aliendesign/index.html",
+      "name": "Alien Design",
+      "ico": "🎛️",
+      "tag": "docs"
     }
   ]
 }
