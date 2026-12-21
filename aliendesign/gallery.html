@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070b">
+<title>Vault Gallery — Alien Design</title>
+<style>
+  body { background:#05070b; color:#fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin:0; }
+
+  /* Gallery grid */
+  .gallery { padding:4rem 1.5rem; max-width:1200px; margin:0 auto; }
+  .gallery-title { font-size:2.2rem; color:#0f0; text-align:center; text-shadow:0 0 18px rgba(0,255,0,.6); margin:0 0 .4rem; }
+  .gallery-sub { text-align:center; color:#8a8f98; margin-bottom:2.5rem; }
+  .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:1rem; grid-auto-rows:220px; }
+  .g-card { position:relative; overflow:hidden; border-radius:14px; cursor:pointer; background:#0c0f14; border:1px solid rgba(0,255,0,.15); transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .g-card:hover { transform:translateY(-4px); border-color:rgba(0,255,0,.6); box-shadow:0 10px 30px rgba(0,255,0,.15); }
+  .g-card img { width:100%; height:100%; object-fit:cover; display:block; }
+  .g-card.tall { grid-row:span 2; }
+  .g-card.wide { grid-column:span 2; }
+  .g-card .g-overlay { position:absolute; inset:0; display:flex; align-items:flex-end; padding:1rem; background:linear-gradient(180deg, transparent 50%, rgba(0,0,0,.8)); opacity:0; transition:opacity .25s ease; }
+  .g-card:hover .g-overlay { opacity:1; }
+  .g-overlay span { color:#fff; font-weight:600; font-size:.95rem; }
+  /* Badge (issue #1262) */
+  .g-card .g-badge {
+    position:absolute; top:.6rem; left:.6rem; padding:.25rem .6rem;
+    background:rgba(0,255,0,.85); color:#000; font-size:.72rem; font-weight:700;
+    border-radius:50px; opacity:0; transition:opacity .25s ease;
+  }
+  .g-card:hover .g-badge { opacity:1; }
+  .g-desc-btn {
+    position:absolute; bottom:.6rem; right:.6rem; padding:.4rem .8rem;
+    background:rgba(0,0,0,.7); color:#0f0; border:1px solid rgba(0,255,0,.4);
+    border-radius:50px; font-size:.75rem; font-weight:600; cursor:pointer;
+    opacity:0; transition:opacity .25s ease; z-index:2;
+  }
+  .g-card:hover .g-desc-btn { opacity:1; }
+  .lb-desc {
+    position:absolute; bottom:1.2rem; left:50%; transform:translateX(-50%);
+    width:min(520px,80%); text-align:center; color:#cfd4db; font-size:.95rem;
+    background:rgba(0,0,0,.7); padding:.7rem 1.2rem; border-radius:10px;
+    border:1px solid rgba(0,255,0,.2);
+  }
+
+  /* Filter tabs */
+  .gallery-tabs { display:flex; gap:.6rem; justify-content:center; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .g-tab { padding:.55rem 1.3rem; border-radius:50px; border:1px solid rgba(0,255,0,.25); background:#0c0f14; color:#8a8f98; cursor:pointer; font-weight:600; transition:all .2s ease; font:inherit; }
+  .g-tab:hover { border-color:rgba(0,255,0,.6); color:#0f0; }
+  .g-tab.active { background:rgba(0,255,0,.12); color:#0f0; box-shadow:0 0 12px rgba(0,255,0,.3); }
+
+  /* Upload */
+  .g-upload { display:inline-block; margin:0 auto 1rem; padding:.7rem 1.5rem; border-radius:50px; border:1px dashed rgba(0,255,0,.5); color:#0f0; cursor:pointer; font-weight:600; text-align:center; transition:all .2s ease; }
+  .g-upload:hover { background:rgba(0,255,0,.1); }
+
+  /* Lightbox */
+  .lightbox { display:none; position:fixed; inset:0; z-index:999; background:rgba(3,5,8,.95); align-items:center; justify-content:center; }
+  .lightbox.open { display:flex; }
+  .lb-img { max-width:88%; max-height:78vh; border-radius:12px; border:1px solid rgba(0,255,0,.3); }
+  .lb-close { position:absolute; top:1.2rem; right:2rem; font-size:2.5rem; color:#fff; cursor:pointer; line-height:1; }
+  .lb-arrow { position:absolute; top:50%; transform:translateY(-50%); background:rgba(0,255,0,.1); border:1px solid rgba(0,255,0,.3); color:#0f0; font-size:1.6rem; padding:.8rem 1.1rem; border-radius:50%; cursor:pointer; }
+  .lb-prev { left:1.5rem; } .lb-next { right:1.5rem; }
+
+  header.page {
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(0,255,0,.15);
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  header.page h1 { margin:0; font-size: 1rem; letter-spacing: .25em; color:#0f0; }
+  header.page .meta { color:#8a8f98; font-size: .85rem; }
+  header.page a { color:#0f0; text-decoration:none; border:1px solid rgba(0,255,0,.35); padding:6px 12px; border-radius:999px; }
+</style>
+</head>
+<body>
+
+  <header class="page">
+    <h1>VAULT GALLERY</h1>
+    <span class="meta" id="meta">grid · lightbox · describe</span>
+    <a href="./">← Alien Design</a>
+  </header>
+
+  <section class="gallery" id="gallery">
+    <h2 class="gallery-title">The Vault Gallery</h2>
+    <p class="gallery-sub">Every shot, every moment, one wall.</p>
+
+    <div class="gallery-tabs" id="galleryTabs">
+      <button class="g-tab active" data-filter="all">All</button>
+      <button class="g-tab" data-filter="photo">Photos</button>
+      <button class="g-tab" data-filter="video">Videos</button>
+      <button class="g-tab" data-filter="drop">Drops</button>
+    </div>
+
+    <div style="text-align:center">
+      <!-- From issue #1252 -->
+      <label class="g-upload">
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        ＋ Upload Photos
+      </label>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <div class="lightbox" id="lightbox">
+    <span class="lb-close">&times;</span>
+    <button class="lb-arrow lb-prev">&#10094;</button>
+    <img class="lb-img" id="lbImg" src="" alt="">
+    <button class="lb-arrow lb-next">&#10095;</button>
+    <!-- From issue #1259 -->
+    <p class="lb-desc" id="lbDesc"></p>
+  </div>
+
+<script>
+/* ============================================================
+ * Vision config (issue #1260) — slot in your API key to enable.
+ * Calls go through your VISION_PROXY when set, or the provider
+ * directly. Endpoint stays generic; provider-specific headers
+ * are filled based on VISION_CONFIG.provider.
+ * ============================================================ */
+const VISION_CONFIG = {
+  provider: "openai",          // "openai" | "google" | "custom"
+  apiKey:   "YOUR_API_KEY_HERE", // <-- paste your key
+  model:    "gpt-4o-mini"      // openai: gpt-4o-mini / google: gemini-1.5-flash
+};
+const VISION_PROXY = "";       // optional proxy URL prefix
+
+/* ============================================================
+ * describeImage (issue #1261) — public name alienDescribe (issue #1267)
+ * ============================================================ */
+async function describeImage(src) {
+  if (!VISION_CONFIG.apiKey || VISION_CONFIG.apiKey === "YOUR_API_KEY_HERE") {
+    // No key wired yet — return a placeholder instead of failing silently.
+    return "[Add an API key in VISION_CONFIG to describe this image.]";
+  }
+  try {
+    const blob = await fetch(src).then(r => r.blob());
+    const b64 = await new Promise(res => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result.split(",")[1]);
+      fr.readAsDataURL(blob);
+    });
+    const provider = VISION_CONFIG.provider;
+    const base = VISION_PROXY || (provider === "google" ? "https://generativelanguage.googleapis.com/v1beta" : "https://api.openai.com/v1");
+    const url = provider === "google"
+      ? `${base}/models/${VISION_CONFIG.model}:generateContent?key=${VISION_CONFIG.apiKey}`
+      : `${base}/chat/completions`;
+    const headers = provider === "google"
+      ? { "Content-Type": "application/json" }
+      : { "Content-Type": "application/json", "Authorization": `Bearer ${VISION_CONFIG.apiKey}` };
+    const body = provider === "google"
+      ? {
+          contents: [{
+            parts: [
+              { text: "Describe what's in this image in one short, punchy line (under 12 words)." },
+              { inline_data: { mime_type: blob.type || "image/jpeg", data: b64 } }
+            ]
+          }]
+        }
+      : {
+          model: VISION_CONFIG.model,
+          messages: [{
+            role: "user",
+            content: [
+              { type: "text", text: "Describe what's in this image in one short, punchy line (under 12 words)." },
+              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } }
+            ]
+          }]
+        };
+    const res = await fetch(url, { method: "POST", headers, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const text = provider === "google"
+      ? data?.candidates?.[0]?.content?.parts?.[0]?.text
+      : data?.choices?.[0]?.message?.content;
+    return (text && String(text).trim()) || "No description available.";
+  } catch (err) {
+    return `Couldn't describe this one (${err.message || err}).`;
+  }
+}
+window.alienDescribe = describeImage;
+
+/* ============================================================
+ * Gallery (issue #1254 vault spec + #1253 wiring + #1262 badge/lb-desc
+ * + #1263 renderGrid with describe hook + upload auto-describe)
+ * ============================================================ */
+const galleryPics = [
+  { src: "URL_1", caption: "Day one",  cat: "photo", tall: true  },
+  { src: "URL_2", caption: "The glow", cat: "photo"             },
+  { src: "URL_3", caption: "Drops",    cat: "drop",  wide: true  }
+];
+
+const grid = document.getElementById("galleryGrid");
+const lightbox = document.getElementById("lightbox");
+const lbImg = document.getElementById("lbImg");
+const lbDesc = document.getElementById("lbDesc");
+let lbIndex = 0;
+
+function visiblePics() {
+  const active = document.querySelector(".g-tab.active");
+  const f = active ? active.dataset.filter : "all";
+  return galleryPics.filter(p => f === "all" || p.cat === f);
+}
+
+function renderGrid() {
+  grid.replaceChildren();
+  visiblePics().forEach(pic => {
+    const card = document.createElement("div");
+    card.className = "g-card" + (pic.tall ? " tall" : "") + (pic.wide ? " wide" : "");
+    card.innerHTML = `
+      <img src="${pic.src}" alt="${pic.caption}">
+      <span class="g-badge">${pic.cat}</span>
+      <button class="g-desc-btn">✨ Describe</button>
+      <div class="g-overlay"><span>${pic.caption}</span></div>`;
+    card.onclick = () => openLightbox(lbIndex = galleryPics.indexOf(pic));
+    card.querySelector(".g-desc-btn").onclick = async (e) => {
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      btn.textContent = "⏳ ...";
+      try { pic.desc = await alienDescribe(pic.src); }
+      catch { pic.desc = "Couldn't describe this one."; }
+      btn.textContent = "✨ Describe";
+      if (lightbox.classList.contains("open")) lbDesc.textContent = pic.desc;
+    };
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll(".g-tab").forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll(".g-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    renderGrid();
+  };
+});
+
+function openLightbox(i) {
+  lbIndex = i;
+  const pic = galleryPics[i];
+  lbImg.src = pic.src;
+  lbDesc.textContent = pic && pic.desc ? pic.desc : "";
+  lightbox.classList.add("open");
+}
+function showImg() {
+  const pic = visiblePics()[lbIndex];
+  if (!pic) return;
+  lbImg.src = pic.src;
+  lbDesc.textContent = pic.desc || "";
+}
+document.querySelector(".lb-close").onclick = () => lightbox.classList.remove("open");
+document.querySelector(".lb-prev").onclick = () => {
+  lbIndex = (lbIndex - 1 + visiblePics().length) % visiblePics().length;
+  showImg();
+};
+document.querySelector(".lb-next").onclick = () => {
+  lbIndex = (lbIndex + 1) % visiblePics().length;
+  showImg();
+};
+lightbox.onclick = (e) => { if (e.target === lightbox) lightbox.classList.remove("open"); };
+
+document.getElementById("fileInput").onchange = async (e) => {
+  [...e.target.files].forEach(f => {
+    const pic = { src: URL.createObjectURL(f), caption: f.name.split(".")[0], cat: "photo", desc: "" };
+    galleryPics.push(pic);
+    alienDescribe(pic.src).then(d => pic.desc = d).catch(() => pic.desc = "—");
+  });
+  renderGrid();
+};
+
+renderGrid();
+document.getElementById("meta").textContent =
+  `${galleryPics.length} entries · ${VISION_CONFIG.apiKey === "YOUR_API_KEY_HERE" ? "no AI key" : "AlienDescribe ready"}`;
+</script>
+</body>
+</html>
