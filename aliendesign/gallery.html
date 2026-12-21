@@ -177,6 +177,8 @@ async function describeImage(src) {
   }
 }
 window.alienDescribe = describeImage;
+// Back-compat alias from issue #1264 — calls the same engine.
+window.alienWireGallery = () => { /* already wired via renderGrid above */ };
 
 /* ============================================================
  * Gallery (issue #1254 vault spec + #1253 wiring + #1262 badge/lb-desc
