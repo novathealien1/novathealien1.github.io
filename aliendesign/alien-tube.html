@@ -114,10 +114,7 @@ function currentFilter() {
   return document.querySelector(".wp-tab.active").dataset.filter;
 }
 
-function renderListings() {
-  grid.replaceChildren();
-  const f = currentFilter();
-  const STATUS = {
+const STATUS = {
   video: { icon: "🎥", label: "Video", copy: "On demand — press play.", cta: "Watch Now" },
   live:  { icon: "🔴", label: "Live",  copy: "Happening now — jump in.", cta: "Watch Live" }
 };
