@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#04131a">
+  <title>Alien Dashboard</title>
+  <style>
+    :root {
+      --bg: #04131a;
+      --panel: #0a2e3a;
+      --panel-2: #06222c;
+      --text: #d9fff1;
+      --accent: #39ffb0;
+      --muted: #91bdb1;
+      --edge: rgba(57, 255, 176, 0.22);
+      --edge-strong: rgba(57, 255, 176, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--edge);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.18em; color: var(--accent); }
+    header .meta { color: var(--muted); font-size: 0.85rem; }
+    main { padding: 24px; max-width: 1000px; width: 100%; margin: 0 auto; }
+    .section {
+      padding: 8px 0 4px;
+      letter-spacing: 0.28em;
+      color: var(--muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+    .settings {
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      padding: 14px;
+      overflow: hidden;
+    }
+    .settings .row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 4px;
+      border-bottom: 1px dashed rgba(57, 255, 176, 0.12);
+    }
+    .settings .row:last-child { border-bottom: 0; }
+    .settings label { color: var(--text); }
+    .settings input[type="range"] { accent-color: var(--accent); }
+    .settings input[type="text"] {
+      background: rgba(0,0,0,0.4);
+      color: var(--text);
+      border: 1px solid var(--edge);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-width: 160px;
+    }
+    .tabbar {
+      position: sticky; bottom: 0;
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 6px;
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      padding: 8px;
+    }
+    .tabbar button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .tabbar button[aria-current="page"] {
+      color: var(--accent);
+      border-color: var(--edge-strong);
+      background: rgba(57, 255, 176, 0.08);
+    }
+    footer {
+      padding: 16px 24px; color: var(--muted); font-size: 0.78rem;
+      border-top: 1px solid var(--edge);
+      text-align: center;
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ALIEN DASHBOARD</h1>
+    <span class="meta" id="meta">prototype · shells only</span>
+  </header>
+
+  <main>
+    <!-- From issue #1241 -->
+    <div class="section">SETTINGS</div>
+    <div class="settings" id="settings"></div>
+
+    <!-- Page content guarded by the tabbar lives above the bar -->
+    <div class="section" style="margin-top: 28px;">PREVIEW</div>
+    <p style="color: var(--muted); line-height: 1.7;">
+      The two containers above come straight from issue snapshots
+      (<code>#1241</code> settings, <code>#1236</code> tabbar). The page wires
+      them to a small interactive shell so the IDs are reachable from the
+      console: <code>document.querySelector("#settings")</code> and
+      <code>document.querySelector("#tabbar")</code>.
+    </p>
+  </main>
+
+  <!-- From issue #1236 -->
+  <div class="tabbar" id="tabbar"></div>
+
+  <footer>
+    <a href="./">← Alien Design</a> · <a href="../index.html">Launchpad</a>
+  </footer>
+
+  <script>
+    // Minimum-viable wiring so the IDs carry real nodes.
+    // Replace with the production JS from the design system when ready.
+
+    const SETTINGS_KEY = "alien-dashboard-settings";
+    const defaults = {
+      displayName: "Operator",
+      energy: 78,
+      signal: 64,
+      autoSync: true
+    };
+
+    function load() {
+      try { return Object.assign({}, defaults, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); }
+      catch { return { ...defaults }; }
+    }
+    function save(state) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state)); }
+
+    function renderSettings(root) {
+      const state = load();
+      root.replaceChildren();
+      const rows = [
+        { key: "displayName", label: "Display name", kind: "text" },
+        { key: "energy", label: "Energy", kind: "range", min: 0, max: 100 },
+        { key: "signal", label: "Signal", kind: "range", min: 0, max: 100 },
+        { key: "autoSync", label: "Auto-sync", kind: "toggle" }
+      ];
+      rows.forEach((row) => {
+        const wrap = document.createElement("div");
+        wrap.className = "row";
+        const label = document.createElement("label");
+        label.textContent = row.label;
+        label.htmlFor = "set-" + row.key;
+        wrap.appendChild(label);
+
+        const input = document.createElement("input");
+        input.id = "set-" + row.key;
+        if (row.kind === "text") {
+          input.type = "text";
+          input.value = state[row.key] ?? "";
+          input.addEventListener("input", () => { state[row.key] = input.value; save(state); });
+        } else if (row.kind === "range") {
+          input.type = "range";
+          input.min = String(row.min);
+          input.max = String(row.max);
+          input.value = String(state[row.key]);
+          input.addEventListener("input", () => { state[row.key] = Number(input.value); save(state); });
+        } else {
+          input.type = "checkbox";
+          input.checked = !!state[row.key];
+          input.addEventListener("change", () => { state[row.key] = input.checked; save(state); });
+        }
+        wrap.appendChild(input);
+        root.appendChild(wrap);
+      });
+    }
+
+    function renderTabbar(root) {
+      const tabs = [
+        { id: "home", label: "Home" },
+        { id: "vault", label: "Vault" },
+        { id: "codex", label: "Codex" },
+        { id: "settings", label: "Settings" }
+      ];
+      const active = location.hash.replace("#", "") || "home";
+      tabs.forEach((tab) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.tab = tab.id;
+        b.textContent = tab.label;
+        if (tab.id === active) b.setAttribute("aria-current", "page");
+        b.addEventListener("click", () => {
+          location.hash = tab.id;
+          document.querySelectorAll("#tabbar button").forEach((el) => {
+            el.toggleAttribute("aria-current", el.dataset.tab === tab.id);
+          });
+        });
+        root.appendChild(b);
+      });
+    }
+
+    renderSettings(document.getElementById("settings"));
+    renderTabbar(document.getElementById("tabbar"));
+    document.getElementById("meta").textContent =
+      "settings + tabbar wired · " + new Date().toLocaleDateString();
+  </script>
+</body>
+</html>
