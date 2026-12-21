@@ -1,3 +1,8 @@
+# Empire Monorepo
+
+Planned layout for the Alien Friends Network empire. Each top-level folder is a brick or shared asset.
+
+```
 alien-friends-network/
 ├── README.md          ← one-pager: what AFN is, the 100K-to-payout hook
 ├── bricks/            ← each launch brick as its own folder
@@ -9,3 +14,4 @@ alien-friends-network/
 │   ├── command-center/  ← THIS file goes here
 │   └── front-door/    (the sealed entrance)
 └── assets/            (shared styles, tokens.css, images)
+```
