@@ -522,26 +522,30 @@ if __name__ == "__main__":
     engine = AlienEngine(identity=identity)
     print(f"[ENGINE] _harden ceiling = {engine._HARDEN_CAP}", flush=True)
 
-    # DISCOVERY: sniff the LAN, claim what answers our handshake.
-    try:
-        AlienDiscovery(brain).auto_dock_grid()
-    except Exception as e:
-        print(f"[DISCOVERY] Disabled ({e}). Use brain.dock() / brain.self_dock_all().",
-              flush=True)
+    discovery = AlienDiscovery(brain)   # the new sniffer
 
-    # AUTONOMY: wake up and re-dock the whole known grid through
-    # the identity-gated handshake.
+    # ---- SELF-HEAL (recovery first) --------------------------
+    # Re-dock the known grid through the identity-gated handshake
+    # before we try to discover anything new.
     brain.self_dock_all()
 
-    # Learn fresh nodes.
+    # Demo docks even when self_dock_all learned from a fresh
+    # brain — keeps the loopback-visible success path obvious.
     brain.dock("ALIEN-DESKTOP-01")
     brain.dock("ALIEN-PHONE-01")
+
+    # ---- SELF-DISCOVER (expansion second) -------------------
+    # The sniffer only finds new hosts on a live LAN; on the
+    # loopback path it falls back to "no hosts visible" cleanly.
+    try:
+        discovery.auto_dock_grid()
+    except Exception as e:
+        print(f"[DISCOVERY] Sniffer skipped ({e}).", flush=True)
 
     print("\n🏁 Engine verbs (identity-signed, _harden-gated):", flush=True)
     print(f"  mint(2_500)    -> {engine.mint(2_500)}", flush=True)
     print(f"  burn(1_200)    -> {engine.burn(1_200)}", flush=True)
     print(f"  mint(750)      -> {engine.mint(750)}", flush=True)
-    # Try to over-mint; _harden cap blocks it.
     print(f"  mint(1_000_000)-> {engine.mint(1_000_000)} (over _harden → False)", flush=True)
     print(f"  burn(10_000)   -> {engine.burn(10_000)} (over supply → False)", flush=True)
 
@@ -549,7 +553,7 @@ if __name__ == "__main__":
 
     print(brain.status(), flush=True)
     if use_real:
-        print("✅ ALIEN OS READY. MEMORY PERSISTED. NO WIRES. NO PORTS. ONLY VIBES.", flush=True)
+        print("✅ ALIEN OS READY. SELF-HEALING. SELF-DISCOVERING. NO WIRES. NO PORTS. ONLY VIBES.", flush=True)
     else:
-        print("✅ ALIEN OS READY (loopback). MEMORY PERSISTED. NO WIRES. NO PORTS. ONLY VIBES.", flush=True)
-        print("💡 Set ALIEN_BRIDGE_REAL=1 to bind a real socket on port 7788.", flush=True)
+        print("✅ ALIEN OS READY (loopback). SELF-HEALING. SELF-DISCOVERING. NO WIRES. NO PORTS. ONLY VIBES.", flush=True)
+        print("💡 Set ALIEN_BRIDGE_REAL=1 to bind a real socket on port 7788 and let AlienDiscovery sniff live.", flush=True)
