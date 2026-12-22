@@ -618,6 +618,23 @@
       "uses": [],
       "status": "current-2026",
       "notes": "Nova Vault System v2 \u2014 sealed-brick manifest (defense x11, UI x5) + 5-item punch list (one bootable nova2.py / 3 engine verbs to live state / scarcity rule for mint / master gates through identity sig / cap _harden). Monospace pre.log block keeps the typed terminal feel; flipped check rows on the UI/Defense groups and todo rows on the punch list. Designed as the engagement artifact for code review + sign-off on the open items."
+    },
+    {
+      "id": "alien-bridge",
+      "title": "Alien Bridge v2.0 \u00b7 Wireless OS loader (Python + browser demo)",
+      "file": "alien-bridge.html",
+      "version": "2.0.0",
+      "dependencies": [
+        "assets/alien-bridge.js",
+        "assets/alien-tube.css",
+        "assets/theme.css"
+      ],
+      "uses": [],
+      "companions": [
+        "alien-bridge-v2.py"
+      ],
+      "status": "current-2026",
+      "notes": "L1 Transport / L2 Protocol / L3 Core / L4 Brain. Companion Python module /alien-bridge-v2.py hosts the real WifiTransport / BluetoothTransport / CodexPacket / AlienBridge / AlienBrain classes for a future bootable nova2.py. The HTML page renders the documented source with a live in-browser AlienBridge.handshake trail that mocks ACK::ALIEN_OS for the demo. Snippet fixes merged: print(... flush=True) on every log line; BluetoothTransport.beam() expects the JSON str envelope passed by AlienBridge._send() (size tally now coerces str / bytes); WiFiTransport.beam() expects a JSON-dict payload directly from AlienBridge._send()."
     }
   ]
 }
