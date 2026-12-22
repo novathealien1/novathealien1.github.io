@@ -145,7 +145,7 @@ class LoopbackTransport(WifiTransport):
         self.port = 0
         self.running = False
 
-    def beam(self, *args, **kw):
+    def beam(self, *args, **kw):  # type: ignore[override]
         # Use self.ACK so subclass overrides can change the marker.
         return self.ACK
 
@@ -348,6 +348,9 @@ class AlienBrain:
 # ============================================================
 # L5 — ENGINE  (NLV #5: cap _harden, scoped to a closure)
 # ============================================================
+
+__all__ = ("AlienEngine",)
+_HARDEN_CAP_REFERENCE = 200_000
 
 class AlienEngine:
     """Mint / Burn / Report verbs live behind the IdentityLock
