@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Map System · Travel Tracker" />
+  <meta property="og:description" content="Live map of every tracked alien friend. Trails split green/yellow/red on travel speed. Tech Alien." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Map System · Travel Tracker" />
+  <meta name="twitter:description" content="Live map tracking every Alien Friend across the country, with red/yellow/green travel flags." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Map System — SVG travel-tracker. Plots every tracked alien friend's breadcrumb trail and flags RED impossible jumps, YELLOW travelers, GREEN normals. Tech Alien." />
+
+<title>Alien Map System — Travel Tracker</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/alien-map.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div>
+      <h1>ALIEN <span>MAP SYSTEM</span></h1>
+      <div class="sub">Travel Tracker · Alien Friends Network · v2.0</div>
+    </div>
+    <div class="badge">🛰️ 4 agents tracked</div>
+  </header>
+
+  <div id="banner">🚨 IMPOSSIBLE TRAVEL DETECTED — GPS may be spoofed</div>
+
+  <div class="grid">
+    <div id="map">
+      <svg id="svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <h3>Tracked Agents</h3>
+        <div id="userList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Travel Report</h3>
+        <div id="report"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Live Log</h3>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    Live <span class="alien">Tech Alien</span> service · powered by Nova 2.0
+  </footer>
+</div>
+<script src="/assets/alien-map.js" defer></script>
+</body>
+</html>

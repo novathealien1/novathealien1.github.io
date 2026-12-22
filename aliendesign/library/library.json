@@ -439,6 +439,23 @@
       ],
       "status": "current-2026",
       "notes": "Pure client-side travel-speed scorer. Accepts CSV upload or pasted rows of (user_id, lat, lng, city, ssid, timestamp). Bands RED>600mph, YELLOW>80mph, GREEN<=80mph, BLUE for missing data. Persists last session to localStorage under alienTravelHunt:v1."
+    },
+    {
+      "id": "alien-map",
+      "title": "Alien Map System \u00b7 SVG travel tracker",
+      "file": "alien-map.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-map.css",
+        "assets/alien-map.js",
+        "assets/theme.css"
+      ],
+      "uses": [
+        "/travel-hunt.html",
+        "/alien-shield.html"
+      ],
+      "status": "current-2026",
+      "notes": "SVG-canvas travel tracker. 4 agents, breadcrumb trails, lat/lng -> US-ish rectangle projection. Sidebar user-row selector toggles active agent. RED impossible-travel banner auto-shows when any agent crosses 600 mph between pings. Same haversine + 80/600 mph band thresholds as travel-hunt, inlined per page for portability."
     }
   ]
 }
