@@ -592,6 +592,19 @@
       "uses": [],
       "status": "current-2026",
       "notes": "Search hub. Catalog of ITEMS maps to live repo pages. Tier-1 shortcuts (memberships/coins/apps/staking/rewards/nfts) narrow by category. Free-text search ranks title + desc + category + tier overlaps. setLang(code) repaints every [data-i18n] / [data-i18n-placeholder] element across 13 locales (en/es/fr/de/pt/it/nl/ru/ar/hi/zh/ja/ko), persists under aliensign:lang:v1, and toggles dir=rtl for Arabic. openExternal pushes to DuckDuckGo for the live-web fallback."
+    },
+    {
+      "id": "signature",
+      "title": "Founder Mark \u00b7 \ud83d\udef8 NOVA ALIEN \u2014 ALIEN OS",
+      "file": "signature.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-tube.css",
+        "assets/theme.css"
+      ],
+      "uses": [],
+      "status": "current-2026",
+      "notes": "Founder-mark surface for ALIEN 2.0. Single pre.signature block hosting the canonical brand mark (\ud83d\udef8 NOVA ALIEN - ALIEN OS / \ud83d\udd8b\ufe0f CLM \u00b7 Christopher Leigh Mann / The original is alive. Copies are just echoes. / Bentleyville \u00b7 PA \u00b7 Earth). Spans rocket/accent, rapier/blue, soul/amber and earth/green color tokens to mirror the rest of the codebase. Paired with humans.txt in /humans.txt so the originator is named in both machine- and human-readable form."
     }
   ]
 }
