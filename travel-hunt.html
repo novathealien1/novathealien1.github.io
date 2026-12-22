@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Travel Hunt · Wi-Fi session mover detector" />
+  <meta property="og:description" content="Drop a Wi-Fi session log. The page scores every user-pair RED/YELLOW/GREEN on travel speed. Tech Alien." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Travel Hunt · Wi-Fi session mover detector" />
+  <meta name="twitter:description" content="Drop a Wi-Fi session log. Score each user-pair on travel speed." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Travel Hunt — drop a Wi-Fi session log and flag users who move faster than any commercial flight, plus traveler-tier yellow flags. Pure client-side. Tech Alien." />
+
+<title>Alien Travel Hunt · Wi-Fi session mover detector</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/travel-hunt.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <h1>Travel <span>Hunt</span></h1>
+    <p>Drop a Wi-Fi session log. The page scores every user-pair on travel speed — RED if they moved faster than any commercial flight.</p>
+  </header>
+
+  <section class="intake" aria-label="Intake">
+    <div class="row">
+      <label for="csvInput">Upload CSV</label>
+      <input id="csvInput" type="file" accept=".csv,text/csv,text/plain" />
+    </div>
+    <div class="row">
+      <label for="pasteInput">or Paste rows</label>
+      <textarea id="pasteInput" placeholder="user_id,lat,lng,city,ssid,timestamp
+u001,40.7128,-74.0060,New York,Starbucks_WiFi,2026-12-21T18:42:11Z
+u001,34.0522,-118.2437,Los Angeles,Airport_Free,2026-12-21T20:11:33Z"></textarea>
+    </div>
+    <div class="actions">
+      <button id="btnRun" class="btn btn-teal" type="button">▶ Hunt</button>
+      <button id="btnClear" class="btn btn-ghost" type="button">Clear</button>
+    </div>
+  </section>
+
+  <section id="summary" aria-live="polite"></section>
+  <section id="legs"></section>
+
+  <div class="legend">
+    <strong>How it scores.</strong>
+    Computes the haversine distance between a user's consecutive sightings,
+    divides by elapsed hours, then bands:
+    <span class="band band-RED">RED</span> faster than 600 mph (impossible),
+    <span class="band band-YELLOW">YELLOW</span> &gt; 80 mph (long drive), and
+    <span class="band band-GREEN">GREEN</span> &le; 80 mph (normal).
+    Missing timestamps or coords drop into
+    <span class="band band-BLUE">BLUE</span> as skipped.
+  </div>
+
+  <footer class="foot">
+    Live <span class="alien">Tech Alien</span> service · powered by Nova 2.0
+  </footer>
+</div>
+<script src="/assets/travel-hunt.js" defer></script>
+</body>
+</html>
