@@ -17,6 +17,20 @@ import time
 from dataclasses import dataclass, field
 
 # ============================================================
+# L0 — LOOPBACK (sandbox / CI friendly transport)
+# Placed mostly here at module scope so it can be referenced from
+# the __main__ boot below. Implementation is registered as a
+# WifiTransport subclass at line 155 (after the L1 transports).
+# ============================================================
+
+class LoopbackTransport:
+    """Reserved name; the real subclass is declared after WifiTransport
+    in the L1 section so the class-binding order works. See
+    LoopbackTransport(WifiTransport) at line ~155."""
+
+    pass
+
+# ============================================================
 # L1 — TRANSPORT  (no cables, obviously)
 # ============================================================
 
@@ -50,6 +64,7 @@ class WifiTransport:
             s.connect((target_ip, self.port))
             s.send(json.dumps(payload).encode())
             print(f"[WiFi] Beamed payload to {target_ip} ✅", flush=True)
+            return None
 
 
 class BluetoothTransport:
@@ -65,6 +80,35 @@ class BluetoothTransport:
         size = len(payload.encode() if isinstance(payload, str) else payload)
         print(f"[BT] Handshake with {self.device_mac} -> beaming {size} bytes of Alien OS", flush=True)
         return True
+
+
+# ============================================================
+# L0 — LOOPBACK  (sandbox / CI friendly transport, declared after
+#                    the L1 transports so it can subclass WifiTransport
+#                    and be picked up by AlienBridge._send())
+# ============================================================
+
+class LoopbackTransport(WifiTransport):
+    """WifiTransport subclass that returns an ACK without touching the
+    OS socket layer. Lets the brain run its full success path inside
+    a sandbox / CI where binding 0.0.0.0:7788 would fail or interfere.
+    The default boot path in __main__ uses this transport unless
+    ALIEN_BRIDGE_REAL=1."""
+
+    ACK = "ACK::ALIEN_OS::LOOPBACK"
+
+    def __init__(self):
+        # Skip WifiTransport.__init__ because that creates a real
+        # socket on import and we don't need it for the loopback.
+        self.host = "loopback"
+        self.port = 0
+        self.running = False
+
+    def beam(self, *_args, **_kw):
+        return LoopbackTransport.ACK
+
+    def start(self):  # no-op; importable so brain.attach() is happy
+        return None
 
 
 # ============================================================
@@ -219,27 +263,39 @@ class AlienBrain:
 # ============================================================
 
 if __name__ == "__main__":
-    print("🛸 BOOTING ALIEN BRIDGE... (v3.0 — persistent + autonomous)")
+    import os, sys
+    print("🛸 BOOTING ALIEN BRIDGE v3.0...", flush=True)
 
-    wifi = WifiTransport(port=7788)
-    bt = BluetoothTransport(device_mac="AA:BB:CC:DD:EE:FF")
+    # Default to loopback so the boot runs on any sandbox / CI
+    # without needing DNS for the demo target names. Set
+    # ALIEN_BRIDGE_REAL=1 to bind a real WifiTransport on
+    # 0.0.0.0:7788 instead.
+    use_real = os.environ.get("ALIEN_BRIDGE_REAL", "0") == "1"
+    if use_real:
+        wifi = WifiTransport(port=7788)
+        bt   = BluetoothTransport(device_mac="AA:BB:CC:DD:EE:FF")
+        bridge = AlienBridge(name="ALIEN-BRIDGE-01")
+        bridge.attach(wifi)
+        bridge.attach(bt)
+        brain = AlienBrain(bridge)
+        threading.Thread(target=wifi.start, daemon=True).start()
+    else:
+        wifi = None
+        bt   = None
+        bridge = AlienBridge(name="ALIEN-BRIDGE-01")
+        bridge.attach(LoopbackTransport())
+        brain = AlienBrain(bridge)
 
-    bridge = AlienBridge(name="ALIEN-BRIDGE-01")
-    bridge.attach(wifi)
-    bridge.attach(bt)
-
-    brain = AlienBrain(bridge)           # wakes up with whatever memory survived last run
-
-    # Listen for incoming beams in the background
-    threading.Thread(target=wifi.start, daemon=True).start()
-
-    # If the brain already has prior nodes, self-dock the grid first.
+    # AUTONOMY: wake up and re-dock the whole known grid
     brain.self_dock_all()
 
-    # Then issue new beams so the brain learns on this boot too.
+    # Learn a fresh node
     brain.dock("ALIEN-DESKTOP-01")
     brain.dock("ALIEN-PHONE-01")
 
-    print(brain.status())
-    print("✅ ALIEN OS READY TO BEAM ANYWHERE. NO WIRES. NO PORTS. ONLY VIBES.")
-    print("🧠 Brain memory written to " + brain.brain_file + ". Run again and watch self_dock_all() skip the warm-up.")
+    print(brain.status(), flush=True)
+    if use_real:
+        print("✅ ALIEN OS READY. MEMORY PERSISTED. NO WIRES. NO PORTS. ONLY VIBES.", flush=True)
+    else:
+        print("✅ ALIEN OS READY (loopback). MEMORY PERSISTED. NO WIRES. NO PORTS. ONLY VIBES.", flush=True)
+        print("💡 Set ALIEN_BRIDGE_REAL=1 to bind a real socket on port 7788.", flush=True)
