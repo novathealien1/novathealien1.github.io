@@ -371,6 +371,23 @@
       ],
       "status": "current-2026",
       "notes": "Vertical social feed for the friends network. Card with avatar/name/verified tag/follow button + media slot + body + 4 actions (like / comment / share / view-count metro). Bottom nav links to launchpad + friends surfaces. localStorage backs likes and follow state."
+    },
+    {
+      "id": "alien-market",
+      "title": "Alien Market \u00b7 Sell Space",
+      "file": "alien-market.html",
+      "version": "1.0.0",
+      "uses": [
+        "/alien-feed.html",
+        "/alien-pay.html"
+      ],
+      "dependencies": [
+        "assets/alien-market.css",
+        "assets/alien-market.js",
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Single-page market grid. 10 seeded listings across 6 categories. Live search + chip filter. Header CTAs route to feed (post a listing) and Alien Pay (checkout). empty-state copy when no listings match."
     }
   ]
 }

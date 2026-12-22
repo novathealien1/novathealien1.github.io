@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Market · Sell Space" />
+  <meta property="og:description" content="Buy, sell, and trade with the crew. Live search, chip filter, hot / new badges. Tech Alien." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Market · Sell Space" />
+  <meta name="twitter:description" content="Buy, sell, and trade with the crew. Live search, chip filter, hot / new badges." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Market — list items, browse the grid, search and chip-filter. Powered by Tech Alien / Nova 2.0." />
+
+<title>Alien Market · Sell Space</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/alien-market.css" />
+</head>
+<body>
+
+  <header role="banner">
+    <a class="logo" href="/">ALIEN<span>MARKET</span></a>
+    <div class="hdr-actions">
+      <button class="btn btn-ghost" id="btnCart" type="button">🛒 Cart</button>
+      <button class="btn btn-teal" id="btnList" type="button">+ List Item</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>The <span>Sell Market Space</span></h1>
+    <p>Buy, sell, and trade with the crew. Every sale feeds the engine.</p>
+    <div class="cta">
+      <button class="btn btn-teal" id="btnSell" type="button">Sell Something</button>
+      <button class="btn btn-ghost" id="btnBrowse" type="button">Browse Listings</button>
+    </div>
+  </section>
+
+  <div class="search-row">
+    <input class="search-bar" id="searchBar" type="text" placeholder="Search the market… try 'jersey', 'headphones', 'sneakers'" autocomplete="off">
+  </div>
+
+  <div class="chips" id="chips" aria-label="Filter listings by category">
+    <span class="chip active" data-cat="all">All</span>
+    <span class="chip" data-cat="electronics">Electronics</span>
+    <span class="chip" data-cat="fashion">Fashion</span>
+    <span class="chip" data-cat="sneakers">Sneakers</span>
+    <span class="chip" data-cat="gaming">Gaming</span>
+    <span class="chip" data-cat="art">Art</span>
+    <span class="chip" data-cat="collectibles">Collectibles</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>Alien Market · Tech Alien · powered by Nova 2.0</footer>
+
+  <script src="/assets/alien-market.js" defer></script>
+</body>
+</html>
