@@ -14,6 +14,7 @@ This is the working list every commit should move forward. Status values:
 - search.js
 - code-composer-studio
 - ai-studio
+- alien-and-friends
 - friends-network
 - bricks-manifest
 

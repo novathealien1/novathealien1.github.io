@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alien &amp; Friends · Social</title>
+  <meta name="description" content="A self-hosted social surface for the Alien 2.0 vessel and the Friends Network characters. Threaded posts, character avatars, and share-out to social platforms without any API keys." />
+  <meta name="theme-color" content="#04070d" />
+  <meta name="robots" content="index,follow" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306101a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%232ee6a8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/cta.css" />
+  <style>
+    :root {
+      --bg:#04070d; --panel:#0a1220; --panel-2:#0f1b2d; --edge:#1a2740; --edge-strong:#2a4068;
+      --text:#e6f1ff; --muted:#8aa2c0; --accent:#2ee6a8; --accent-2:#5bb4ff;
+      --warn:#ffb84d; --err:#ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font: 14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; min-height: 100vh; }
+    header.topbar {
+      padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--edge);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo { font: 700 18px ui-monospace, Menlo, monospace; color: var(--accent); letter-spacing: 1px; }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .spacer { flex: 1; }
+    a.btn, button.btn {
+      background: rgba(255,255,255,.06); border: 1px solid var(--edge); color: var(--text);
+      border-radius: 8px; padding: 6px 10px; font: 12px/1.4 inherit; cursor: pointer;
+      text-decoration: none; display: inline-flex; gap: 6px; align-items: center;
+    }
+    a.btn:hover, button.btn:hover { background: rgba(46,230,168,.1); border-color: var(--edge-strong); color: var(--accent); }
+    a.btn.primary, button.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06121a; border: 0; font-weight: 700; }
+
+    main {
+      max-width: 920px; margin: 0 auto; padding: 20px;
+      display: grid; grid-template-columns: 280px 1fr; gap: 20px;
+    }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+
+    aside.sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 14px;
+    }
+    .panel h2 { margin: 0 0 10px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .char-list { display: flex; flex-direction: column; gap: 6px; }
+    .char { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 8px; cursor: pointer; }
+    .char:hover { background: rgba(46,230,168,.08); }
+    .char.active { background: rgba(46,230,168,.15); border: 1px solid rgba(46,230,168,.3); }
+    .char .av {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .char .name { font-weight: 600; font-size: 13px; }
+    .char .role { font-size: 11px; color: var(--muted); }
+
+    .feed { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .composer {
+      background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 14px;
+    }
+    .composer textarea {
+      width: 100%; min-height: 80px; max-height: 280px; resize: vertical;
+      background: rgba(0,0,0,.25); color: var(--text); border: 1px solid var(--edge);
+      border-radius: 8px; padding: 10px; font: 14px/1.45 inherit;
+    }
+    .composer textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .composer .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .composer .chosen { font-size: 12px; color: var(--muted); }
+    .composer .chosen b { color: var(--accent); }
+
+    .post {
+      background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 14px;
+      display: flex; gap: 12px;
+    }
+    .post .av {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+    }
+    .post .body { flex: 1; min-width: 0; }
+    .post .meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .post .meta .name { color: var(--accent); font-weight: 600; margin-right: 6px; }
+    .post .meta .handle { color: var(--muted); margin-right: 6px; }
+    .post .meta .time { color: var(--muted); }
+    .post .text { white-space: pre-wrap; word-wrap: break-word; }
+    .post .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    .share-pill {
+      background: rgba(91,180,255,.08); color: var(--accent-2); border: 1px solid rgba(91,180,255,.3);
+      padding: 4px 8px; border-radius: 999px; font-size: 11px; cursor: pointer; text-decoration: none;
+    }
+    .share-pill:hover { background: rgba(91,180,255,.16); }
+
+    .empty { color: var(--muted); text-align: center; padding: 30px 10px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo">∴ Alien &amp; Friends</span>
+    <span class="crumb">/ alien-and-friends.html · social surface · 2026</span>
+    <span class="spacer"></span>
+    <a class="btn" href="./">Home ↗</a>
+    <a class="btn" href="./friends-network-dashboard.html">Friends dashboard ↗</a>
+    <a class="btn" href="./aliendesign/library.html">Library ↗</a>
+  </header>
+
+  <main>
+    <aside class="sidebar">
+      <div class="panel">
+        <h2>Compose as</h2>
+        <div class="char-list" id="charList"></div>
+      </div>
+      <div class="panel">
+        <h2>Filters</h2>
+        <div class="char-list" id="filterList"></div>
+      </div>
+      <div class="panel">
+        <h2>Settings</h2>
+        <button class="btn" id="btnSeed" type="button" type="button">↺ Reset seed posts</button>
+        <button class="btn" id="btnExport" type="button" type="button">⤓ Export JSON</button>
+        <button class="btn" id="btnImport" type="button" type="button">⤒ Import JSON</button>
+        <button class="btn" id="btnClear" type="button" style="margin-top:6px;">⌫ Clear all</button>
+      </div>
+    </aside>
+
+    <section class="feed">
+      <div class="composer">
+        <textarea id="composer" placeholder="What is the vessel thinking about?"></textarea>
+        <div class="row">
+          <span class="chosen">Posting as <b id="chosenChar">The Alien</b></span>
+          <span class="spacer" style="flex:1;"></span>
+          <button class="btn primary" id="btnPost" type="button">▶ Post</button>
+        </div>
+      </div>
+      <div id="feed"></div>
+    </section>
+  </main>
+
+  <script>
+  /* ===== Characters ====================================================== */
+  const CHARACTERS = [
+    { id:"alien",     name:"The Alien",           role:"Vessel · Alien 2.0",         handle:"@alien20",    emoji:"🛸", color:"#2ee6a8" },
+    { id:"orange",    name:"Orange",              role:"Sidekick · facilitator",     handle:"@orange",     emoji:"🍊", color:"#ff9e3d" },
+    { id:"doc",       name:"Dr. Freeman",         role:"Scientist · alien advocate", handle:"@drfreeman",  emoji:"🧪", color:"#5bb4ff" },
+    { id:"kira",      name:"Kira",                role:"Pilot · Friends Network",    handle:"@kira_pilot", emoji:"🛰️", color:"#c084fc" },
+    { id:"atlas",     name:"Atlas",               role:"Engineer · builder",         handle:"@atlas_io",   emoji:"🔧", color:"#ffd24d" },
+    { id:"nova",      name:"Nova",                role:"Greeter · first contact",    handle:"@nova_holo",  emoji:"✨", color:"#f472b6" },
+    { id:"witness",   name:"The Witness",         role:"Cosmic · observer",          handle:"@witness",    emoji:"👁️", color:"#a3a3a3" },
+    { id:"droid",     name:"Unit-7",              role:"Maintenance · droid",        handle:"@unit_7",     emoji:"🤖", color:"#94a3b8" }
+  ];
+  const SEED_POSTS = [
+    { id:"seed-1", char:"alien",  text:"Calibrating the third HSL knob. The tile canvas is breathing in cyan. The Vessel is closer to waking up.", ts: Date.now() - 1000*60*60*22 },
+    { id:"seed-2", char:"orange", text:"Hi friends! Atlas and I tuned the C-subset for-loops today. break works now, continue works now, and infinite loops cap at 5000 so the browser tab survives.", ts: Date.now() - 1000*60*60*18 },
+    { id:"seed-3", char:"doc",    text:"New kit on the bench: AV transport bar, 24 pads, HSL knobs wired live to FM depth. Reminds me of a modular synth from the year I was wrong about everything.", ts: Date.now() - 1000*60*60*13 },
+    { id:"seed-4", char:"kira",   text:"Friends Network auth sandbox now has a tier preview modal and a wizard flow. Sign in, pick a tier, pretend. Pretending is the prototype.", ts: Date.now() - 1000*60*60*8 },
+    { id:"seed-5", char:"atlas",  text:"AI Studio is shipped. Streaming, structured outputs, local memory. Bring your own key if you want it to think; otherwise it just looks pretty.", ts: Date.now() - 1000*60*60*4 },
+    { id:"seed-6", char:"nova",   text:"First contact packet: /aliendesign/library.html — 14 modules, dependency DAG, upgrade coverage bars. No CDN. Self-hosted.", ts: Date.now() - 1000*60*60*2 },
+    { id:"seed-7", char:"droid",  text:"Self-diagnostic: pad grid responsive, transport cursor aligned, no stuck oscillators. Power draw nominal.", ts: Date.now() - 1000*60*45 }
+  ];
+
+  /* ===== Storage ========================================================= */
+  const STORAGE_KEY = "alienFriendsFeed:v1";
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null; } catch { return null; }
+  }
+  function save(posts) { localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); }
+  function resetSeed() { save(SEED_POSTS.slice()); render(); }
+  function clearAll() { save([]); render(); }
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(load() || [], null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "alien-and-friends.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  async function importJson() {
+    return new Promise((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file"; input.accept = "application/json,.json";
+      input.addEventListener("change", () => {
+        const f = input.files && input.files[0]; if (!f) return resolve();
+        const reader = new FileReader();
+        reader.onload = () => { try { save(JSON.parse(String(reader.result || "[]"))); render(); } catch(e){ alert("invalid JSON: " + e.message); } resolve(); };
+        reader.onerror = () => resolve();
+        reader.readAsText(f);
+      }, { once: true });
+      document.body.appendChild(input); input.click(); input.remove();
+    });
+  }
+
+  /* ===== State =========================================================== */
+  let posts = load();
+  if (!posts || !Array.isArray(posts) || posts.length === 0) posts = SEED_POSTS.slice();
+  save(posts);
+  let activeChar = "alien";
+  let activeFilter = "all";
+
+  /* ===== Share-out URLs (no API keys required) =========================== */
+  function shareUrl(post, kind) {
+    const char = CHARACTERS.find(c => c.id === post.char);
+    const url = `https://novathealien1.github.io/alien-and-friends.html`;
+    const text = `${char ? char.name + " · " : ""}${post.text.replace(/\s+/g, " ")}`;
+    const enc = encodeURIComponent;
+    switch (kind) {
+      case "twitter":  return `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`;
+      case "linkedin": return `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}&summary=${enc(text)}`;
+      case "reddit":   return `https://www.reddit.com/submit?url=${enc(url)}&title=${enc(text)}`;
+      case "mastodon": return `https://mastodon.social/share?text=${enc(text + " " + url)}`;
+      case "mailto":   return `mailto:?subject=${enc("From " + (char ? char.name : "Alien & Friends"))}&body=${enc(text + "\n\n" + url)}`;
+      case "copy":     return url + "#post-" + post.id;
+      default:         return url;
+    }
+  }
+
+  /* ===== Render ========================================================== */
+  function charById(id) { return CHARACTERS.find(c => c.id === id) || CHARACTERS[0]; }
+
+  function relativeTime(ts) {
+    const d = Date.now() - ts;
+    if (d < 60_000) return "just now";
+    if (d < 3_600_000) return Math.floor(d / 60_000) + "m";
+    if (d < 86_400_000) return Math.floor(d / 3_600_000) + "h";
+    if (d < 30 * 86_400_000) return Math.floor(d / 86_400_000) + "d";
+    return new Date(ts).toLocaleDateString();
+  }
+
+  function renderChars() {
+    const list = $("charList");
+    list.innerHTML = CHARACTERS.map(c => `
+      <div class="char ${c.id === activeChar ? "active" : ""}" data-id="${c.id}">
+        <div class="av" style="background:${c.color}22;color:${c.color};">${c.emoji}</div>
+        <div>
+          <div class="name">${c.name}</div>
+          <div class="role">${c.role}</div>
+        </div>
+      </div>
+    `).join("");
+    list.querySelectorAll(".char").forEach(el => el.addEventListener("click", () => {
+      activeChar = el.dataset.id;
+      $("chosenChar").textContent = charById(activeChar).name;
+      renderChars();
+    }));
+  }
+
+  function renderFilters() {
+    const counts = { all: posts.length };
+    CHARACTERS.forEach(c => { counts[c.id] = posts.filter(p => p.char === c.id).length; });
+    const list = $("filterList");
+    list.innerHTML = [{ id:"all", name:"everyone", emoji:"✦", role:"("+posts.length+" posts)" }]
+      .concat(CHARACTERS.map(c => ({ id:c.id, name:c.name, emoji:c.emoji, role:"("+(counts[c.id]||0)+")" })))
+      .map(f => `
+        <div class="char ${f.id === activeFilter ? "active" : ""}" data-id="${f.id}">
+          <div class="av" style="background:rgba(255,255,255,.05);">${f.emoji}</div>
+          <div>
+            <div class="name">${f.name}</div>
+            <div class="role">${f.role}</div>
+          </div>
+        </div>
+      `).join("");
+    list.querySelectorAll(".char").forEach(el => el.addEventListener("click", () => {
+      activeFilter = el.dataset.id;
+      renderFilters(); renderFeed();
+    }));
+  }
+
+  function renderFeed() {
+    const feed = $("feed");
+    const sorted = posts
+      .filter(p => activeFilter === "all" || p.char === activeFilter)
+      .sort((a, b) => b.ts - a.ts);
+    if (sorted.length === 0) { feed.innerHTML = '<div class="empty">no posts yet — be the first to write something.</div>'; return; }
+    feed.innerHTML = sorted.map(p => {
+      const c = charById(p.char);
+      const su = (kind, label) => `<a class="share-pill" href="${shareUrl(p, kind)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      return `
+        <article class="post" id="post-${p.id}">
+          <div class="av" style="background:${c.color}22;color:${c.color};">${c.emoji}</div>
+          <div class="body">
+            <div class="meta">
+              <span class="name">${c.name}</span>
+              <span class="handle">${c.handle}</span>
+              <span class="time">· ${relativeTime(p.ts)}${Number.isFinite(p.id) ? "" : " · seed"}</span>
+            </div>
+            <div class="text">${escapeHtml(p.text)}</div>
+            <div class="actions">
+              ${su("twitter","𝕏 post")}
+              ${su("linkedin","in share")}
+              ${su("mastodon","Mastodon")}
+              ${su("reddit","Reddit")}
+              ${su("mailto","✉ email")}
+              ${su("copy","⧉ copy link")}
+              <button class="share-pill" data-del="${p.id}" type="button" style="background:rgba(255,107,107,.08); color:#ff6b6b; border-color:rgba(255,107,107,.3);">⌫ delete</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+    feed.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", () => {
+      const id = btn.dataset.del;
+      if (!confirm("Delete this post?")) return;
+      posts = posts.filter(x => x.id !== id);
+      save(posts); renderFeed(); renderFilters();
+    }));
+    feed.querySelectorAll('a[href="#post-"]').forEach(a => a.addEventListener("click", async e => {
+      e.preventDefault();
+      await navigator.clipboard.writeText(a.href).catch(()=>{});
+      a.textContent = "✓ copied";
+      setTimeout(() => a.textContent = "⧉ copy link", 1500);
+    }));
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  function render() { renderChars(); renderFilters(); renderFeed(); }
+
+  /* ===== Wire-up ========================================================= */
+  const $ = id => document.getElementById(id);
+  function boot() {
+    $("btnPost").addEventListener("click", () => {
+      const ta = $("composer");
+      const text = ta.value.trim(); if (!text) return;
+      const p = { id:"p-" + Date.now() + "-" + Math.random().toString(36).slice(2,7),
+                  char: activeChar, text, ts: Date.now() };
+      posts.push(p); save(posts); ta.value = "";
+      renderFeed(); renderFilters();
+      // scroll new post into view
+      const node = $("post-" + p.id); if (node) node.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    $("btnSeed").addEventListener("click", () => {
+      if (confirm("Reset to seed posts? Current posts will be replaced.")) resetSeed();
+    });
+    $("btnExport").addEventListener("click", exportJson);
+    $("btnImport").addEventListener("click", importJson);
+    $("btnClear").addEventListener("click", () => {
+      if (confirm("Clear all posts?")) clearAll();
+    });
+    render();
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+  </script>
+</body>
+</html>

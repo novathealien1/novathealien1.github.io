@@ -75,6 +75,16 @@
       "notes": "Auth sandbox + tier preview modal + wizard flow."
     },
     {
+      "id": "alien-and-friends",
+      "title": "Alien & Friends · Social",
+      "file": "alien-and-friends.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": ["assets/cta.css"],
+      "status": "current-2026",
+      "notes": "Self-hosted social surface. 8 characters, threaded posts, share-out to X / LinkedIn / Reddit / Mastodon / mailto. Persisted to localStorage. No API keys."
+    },
+    {
       "id": "bricks-manifest",
       "title": "Bricks catalog",
       "file": "bricks/manifest.json",

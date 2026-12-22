@@ -31,6 +31,12 @@
       "tag": "auth sandbox"
     },
     {
+      "file": "alien-and-friends.html",
+      "name": "Alien & Friends · Social",
+      "ico": "🛰️",
+      "tag": "social · 8 characters"
+    },
+    {
       "file": "aliendesign/index.html",
       "name": "Alien Design",
       "ico": "🎛️",
