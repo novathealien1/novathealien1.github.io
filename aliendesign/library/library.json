@@ -578,6 +578,20 @@
       ],
       "status": "current-2026",
       "notes": "Creator dashboard. KPI tiles (Total Views / Earnings / Videos / Subs) + goal-progress bar (target 100K views) + 4-row earnings list (Top Video / Medium / Slow / New) + Nova AI nudge strip with -1K / +1K buttons. Numbers persisted to localStorage under alienCreatorDashboard:v1. The @handle echoes from alienJoin:v1 if the user signed up before opening this page. prefers-reduced-motion guard on the progress bar transition. The top-video earnings row is driven from the top-video fields in state, so the row reads \"<title> \u00b7 <views> views \u00b7 $<earnings>\"."
+    },
+    {
+      "id": "aliensign-search",
+      "title": "Aliensign Search \u00b7 NOVA 2.0 search hub",
+      "file": "aliendesign-search.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/aliendesign-search.js",
+        "assets/aliendesign-search.css",
+        "assets/theme.css"
+      ],
+      "uses": [],
+      "status": "current-2026",
+      "notes": "Search hub. Catalog of ITEMS maps to live repo pages. Tier-1 shortcuts (memberships/coins/apps/staking/rewards/nfts) narrow by category. Free-text search ranks title + desc + category + tier overlaps. setLang(code) repaints every [data-i18n] / [data-i18n-placeholder] element across 13 locales (en/es/fr/de/pt/it/nl/ru/ar/hi/zh/ja/ko), persists under aliensign:lang:v1, and toggles dir=rtl for Arabic. openExternal pushes to DuckDuckGo for the live-web fallback."
     }
   ]
 }
