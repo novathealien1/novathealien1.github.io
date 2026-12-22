@@ -153,6 +153,87 @@ h1 span{ color:var(--teal); }
   color:var(--teal); text-transform:uppercase;
 }
 
+/* ==== nova greeting card (brick-08 join) ==== */
+.nova{
+  display:flex; gap:18px; align-items:flex-start;
+  background:rgba(15,224,181,.08);
+  border:1px solid var(--line);
+  border-radius:18px; padding:24px; margin-bottom:34px;
+}
+.avatar{
+  flex-shrink:0; width:52px; height:52px; border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #7dffdd, #0fe0b5 60%, #077a63);
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; box-shadow:0 0 22px rgba(15,224,181,.5);
+}
+.nova .hi{
+  font-size:13px; letter-spacing:2px; color:var(--teal);
+  margin-bottom:6px; text-transform:uppercase;
+}
+.nova .msg{
+  font-size:15px; line-height:1.6; opacity:.9; color:#eafff8;
+}
+.nova .msg b{ color:var(--teal); }
+
+.rules{ display:grid; gap:12px; margin-bottom:36px; }
+.rule{
+  display:flex; gap:14px; align-items:flex-start;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:14px; padding:16px 18px;
+}
+.rule .ic{ font-size:22px; flex-shrink:0; }
+.rule p{
+  font-size:14px; line-height:1.5; opacity:.85; color:#eafff8;
+}
+.rule p b{ color:var(--teal); }
+
+.form{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:18px; padding:28px;
+}
+.form label{
+  display:block; font-size:13px;
+  letter-spacing:1px; text-transform:uppercase;
+  opacity:.6; margin:16px 0 6px; color:var(--muted);
+}
+.form input{
+  width:100%; padding:13px 15px; border-radius:10px;
+  border:1px solid var(--line);
+  background:rgba(0,0,0,.25);
+  color:#eafff8; font-size:15px;
+  font-family:inherit;
+}
+.form input:focus{
+  outline:none; border-color:var(--teal);
+  box-shadow:0 0 0 3px rgba(15,224,181,.18);
+}
+.form .btn{
+  display:inline-block; width:100%;
+  margin-top:22px; text-align:center;
+  text-decoration:none; padding:15px; border-radius:12px;
+  font-weight:700; font-size:16px;
+  background:var(--teal); color:#04201c;
+  cursor:pointer; border:none;
+  font-family:inherit;
+}
+.form .btn:hover{ filter:brightness(1.07); }
+.fine{
+  margin-top:14px; font-size:12px; opacity:.5;
+  text-align:center; line-height:1.5; color:#eafff8;
+}
+
+.form-ok{
+  margin-top:18px; padding:14px 16px;
+  background:rgba(15,224,181,.12);
+  border:1px solid var(--line);
+  border-radius:12px; color:var(--teal);
+  font-size:14px; display:none;
+}
+.form-ok.show{ display:block; }
+.form-ok b{ color:#eafff8; }
+
 @media (max-width:720px){
   .pay-card{ flex-direction:column; align-items:flex-start; }
   .compare{ grid-template-columns:1fr; }
