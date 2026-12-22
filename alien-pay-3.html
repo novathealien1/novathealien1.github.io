@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Pay 2.0 · multi-card tap-to-pay" />
+  <meta property="og:description" content="Three-card carousel (CORE / STACK / 100K), merchant amount input, PIN-protected tap-to-pay hex, recent-tap history." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Pay 2.0 · multi-card tap-to-pay" />
+  <meta name="twitter:description" content="Three-card carousel (CORE / STACK / 100K), merchant amount input, PIN-protected tap-to-pay hex, recent-tap history." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Pay 2.0 · multi-card tap-to-pay. Three cards, PIN-protected hex send, recent-tap history." />
+
+<title>Alien Pay 2.0</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/alien-pay-3.css" />
+</head>
+<body>
+
+  <header class="nav" role="banner">
+    <span class="brand">∴ Alien Pay 2.0</span>
+    <span class="crumb">/alien-pay-3.html · multi-card · PIN hex send</span>
+    <span class="spacer"></span>
+    <a class="btn" href="/">Launchpad</a>
+    <a class="btn" href="/alien-pay.html">Card art ↗</a>
+    <a class="btn" href="/alien-pay-2.html">Hex basic ↗</a>
+  </header>
+
+  <main>
+    <div class="top">
+      <div class="logo"><span>◈</span> ALIEN PAY <span style="font-size:.9em">2.0</span></div>
+      <div class="live" aria-label="Tap Active">● Tap Active</div>
+    </div>
+
+    <!-- Card Carousel -->
+    <section class="carousel" aria-label="Card carousel">
+      <div class="track" id="track">
+        <div class="card">
+          <div class="head"><span class="bal-label">Available</span><span style="color:var(--neon)">◈ CORE</span></div>
+          <div class="amount" data-bal="0">$1,000.00</div>
+          <div class="cardno">◈◈◈◈  ⬡⬡  🔒 4 2 7 1</div>
+        </div>
+        <div class="card">
+          <div class="head"><span class="bal-label">Available</span><span style="color:var(--neon)">◈ STACK</span></div>
+          <div class="amount" data-bal="1">$250.00</div>
+          <div class="cardno">◈◈◈◈  ⬡⬡  🔒 8 8 0 3</div>
+        </div>
+        <div class="card">
+          <div class="head"><span class="bal-label">Available</span><span style="color:var(--neon)">◈ 100K</span></div>
+          <div class="amount" data-bal="2">$5,000.00</div>
+          <div class="cardno">◈◈◈◈  ⬡⬡  🔒 1 0 0 0</div>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <!-- Merchant Amount -->
+    <section class="amount-row" aria-label="Merchant amount">
+      <span class="cur">$</span>
+      <input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" value="25" autocomplete="off">
+    </section>
+
+    <!-- Tap Zone -->
+    <section class="payzone" aria-label="Tap to pay">
+      <div class="hex" id="payBtn" role="button" tabindex="0" aria-label="Tap to pay">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,5 92,27 92,73 50,95 8,73 8,27" fill="#33FF99"/></svg>
+        <p>Tap<br>to Pay</p>
+      </div>
+      <div class="hint">Enter amount, then tap the hex.<br><b>Alien Pay</b> verifies &amp; sends.</div>
+    </section>
+
+    <!-- History -->
+    <section class="history" aria-label="Recent activity">
+      <h3>⬡ Recent Taps</h3>
+      <div id="hisList"><div class="empty">No transactions yet — go make moves 👽</div></div>
+    </section>
+
+    <!-- Lock Overlay -->
+    <div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+      <div class="title" id="lockTitle">Verify to pay · Tech Alien</div>
+      <div class="pinbox" id="pinbox" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="keypad" id="keypad"></div>
+      <div class="err" id="err" aria-live="polite"></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <footer>Alien Pay 2.0 · Tech Alien · carriage persisted in localStorage</footer>
+  </main>
+
+<script src="/assets/alien-pay-3.js" defer></script>
+</body>
+</html>
