@@ -388,6 +388,24 @@
       ],
       "status": "current-2026",
       "notes": "Single-page market grid. 10 seeded listings across 6 categories. Live search + chip filter. Header CTAs route to feed (post a listing) and Alien Pay (checkout). empty-state copy when no listings match."
+    },
+    {
+      "id": "alien-shield",
+      "title": "Alien Shield \u00b7 Scam Buster",
+      "file": "alien-shield.html",
+      "version": "1.0.0",
+      "uses": [
+        "/alien-pay.html",
+        "/alien-market.html",
+        "/alien-tube.html"
+      ],
+      "dependencies": [
+        "assets/alien-shield.css",
+        "assets/alien-shield.js",
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Detection feed dashboard. Live count-up stats on load, Run Scan appends a new feed entry from a seeded pool. Each entry falls into BUSTED / BLOCKED / REVIEW action bands. prefers-reduced-motion disables the count-up animation."
     }
   ]
 }

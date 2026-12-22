@@ -1,0 +1,99 @@
+/* alien-shield.css — scam buster dashboard styles
+ *
+ * Mirrors the inline snippet palette: deep teal-black + accent green
+ * for ok paths + magenta-red for hot paths + amber for review.
+ */
+
+header.nav,
+nav.nav { background: var(--panel); border-color: var(--edge); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+body { background: #0b1416; color: #eafff8; }
+
+/* HEADER */
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 22px;
+  background: #0e1c1f; border-bottom: 1px solid #1d3b40;
+}
+.logo { font-size: 20px; font-weight: 800; color: var(--text); text-decoration: none; }
+.logo span { color: #35e0a1; }
+.hdr-actions { display: flex; gap: 10px; }
+
+/* STATUS BAR */
+.status {
+  padding: 12px 22px; background: #0f1f22; border-bottom: 1px solid #1e4342;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.status-left { display: flex; align-items: center; gap: 10px; }
+.pulse {
+  width: 10px; height: 10px; border-radius: 50%; background: #35e0a1;
+  box-shadow: 0 0 10px #35e0a1; animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0% { opacity: 1 } 50% { opacity: .3 } 100% { opacity: 1 } }
+.status-txt { font-size: 14px; color: #9fd8c8; }
+.status-txt strong { color: #35e0a1; }
+
+/* HERO */
+.hero {
+  padding: 26px 22px; text-align: center;
+  background: radial-gradient(circle at top, #13352f 0%, #0b1416 70%);
+}
+.hero h1 { font-size: 28px; font-weight: 800; color: var(--text); }
+.hero h1 span { color: #35e0a1; }
+.hero p { color: #9fd8c8; margin-top: 6px; font-size: 14px; }
+
+/* STAT CARDS */
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px; padding: 20px 22px;
+}
+.stat { background: #0f1f22; border: 1px solid #1e4342; border-radius: 14px; padding: 16px; }
+.stat-num { font-size: 26px; font-weight: 800; color: #35e0a1; font-variant-numeric: tabular-nums; }
+.stat-label { font-size: 12px; color: #5d8f83; margin-top: 4px; letter-spacing: .5px; text-transform: uppercase; }
+.stat.red .stat-num { color: #ff7a85; }
+
+/* BUTTONS */
+.btn {
+  padding: 9px 16px; border-radius: 10px; border: none; cursor: pointer;
+  font-weight: 700; font-size: 14px; transition: .2s; text-decoration: none; display: inline-block;
+}
+.btn-teal { background: #35e0a1; color: #06211a; }
+.btn-teal:hover { background: #5cebb8; }
+.btn-ghost { background: transparent; color: #8fe6c8; border: 1px solid #2a5a52; }
+.btn-ghost:hover { background: #132b28; }
+
+/* SCAM LOG */
+.section-title { padding: 18px 22px 6px; font-size: 16px; font-weight: 800; color: var(--text); }
+.section-title span { color: #5d8f83; font-weight: 600; }
+.log { padding: 10px 22px 30px; display: flex; flex-direction: column; gap: 12px; }
+.entry {
+  display: flex; align-items: center; gap: 14px;
+  background: #0f1f22; border: 1px solid #1e4342; border-radius: 12px; padding: 14px;
+}
+.entry.flagged { border-color: #7a2b33; background: #1a1013; }
+.entry-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; background: #132b28; flex-shrink: 0;
+}
+.entry-body { flex: 1; min-width: 0; }
+.entry-title { font-size: 14px; font-weight: 700; }
+.entry-detail { font-size: 12px; color: #5d8f83; margin-top: 3px; }
+.entry-action {
+  font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+  text-transform: uppercase; letter-spacing: 1px; white-space: nowrap;
+}
+.action-busted  { background: #7a1f2e; color: #ffd7dd; }
+.action-blocked { background: #1a3a33; color: #8fe6c8; }
+.action-review  { background: #3a331a; color: #ffe6a3; }
+
+footer {
+  text-align: center; padding: 18px; color: #3f6b62; font-size: 13px;
+  border-top: 1px solid #1d3b40; background: rgba(0,0,0,.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; }
+  .stat-num { font-variant-numeric: tabular-nums; }
+}

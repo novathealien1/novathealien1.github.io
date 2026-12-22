@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Shield · Scam Buster" />
+  <meta property="og:description" content="Live detection feed: payments, chats, listings. Auto-bust scams before they profit. Tech Alien." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Shield · Scam Buster" />
+  <meta name="twitter:description" content="Live detection feed: payments, chats, listings. Auto-bust scams before they profit." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Shield — scam-detection dashboard. Live detection feed, scrollable activity log, per-report actions." />
+
+<title>Alien Shield · Scam Buster</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/alien-shield.css" />
+</head>
+<body>
+
+  <header role="banner">
+    <a class="logo" href="/">ALIEN<span>SHIELD</span></a>
+    <div class="hdr-actions">
+      <a class="btn btn-ghost" href="/alien-pay.html">⚙️ Rules</a>
+      <button class="btn btn-teal" id="btnRunScan" type="button">Run Scan</button>
+    </div>
+  </header>
+
+  <div class="status" aria-live="polite">
+    <div class="status-left">
+      <div class="pulse" aria-hidden="true"></div>
+      <div class="status-txt"><strong>Shield Active</strong> — monitoring every listing, chat &amp; payment</div>
+    </div>
+    <div class="status-txt">Last scan: <strong id="lastScan">just now</strong></div>
+  </div>
+
+  <section class="hero">
+    <h1>Scam <span>Buster</span></h1>
+    <p>Automatic detection. No mercy. Scammers get busted before they profit.</p>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" data-target="1284">0</div><div class="stat-label">Scans today</div></div>
+    <div class="stat"><div class="stat-num" data-target="47">0</div><div class="stat-label">Flagged</div></div>
+    <div class="stat red"><div class="stat-num" data-target="9">0</div><div class="stat-label">Busted 🚨</div></div>
+    <div class="stat"><div class="stat-num" data-target="6200" data-prefix="$">$0</div><div class="stat-label">Money protected</div></div>
+  </div>
+
+  <div class="section-title">Detection Feed <span>· live</span></div>
+  <div class="log" id="log"></div>
+
+  <footer>Alien Shield · Tech Alien · powered by Nova 2.0</footer>
+
+  <script src="/assets/alien-shield.js" defer></script>
+</body>
+</html>
