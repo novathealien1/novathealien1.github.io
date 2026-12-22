@@ -45,6 +45,26 @@
       "notes": "Anonymous DuckDuckGo Instant Answer + Wikipedia REST fallback."
     },
     {
+      "id": "vkbd",
+      "title": "Virtual keyboard",
+      "file": "assets/vkbd.js",
+      "version": "1.0.0",
+      "uses": ["aliendesign/code-composer-studio.html", "alien-and-friends.html"],
+      "dependencies": ["assets/vkbd.css"],
+      "status": "current-2026",
+      "notes": "QWERTY + symbol layouts. Emits vkbd:key CustomEvent so any page can wire it to its active editor."
+    },
+    {
+      "id": "vkbd-css",
+      "title": "Virtual keyboard styles",
+      "file": "assets/vkbd.css",
+      "version": "1.0.0",
+      "uses": ["aliendesign/code-composer-studio.html", "alien-and-friends.html"],
+      "dependencies": [],
+      "status": "current-2026",
+      "notes": "Press / hover / active states, prefers-color-scheme for light mode, no raster assets."
+    },
+    {
       "id": "code-composer-studio",
       "title": "Code Composer Studio",
       "file": "aliendesign/code-composer-studio.html",

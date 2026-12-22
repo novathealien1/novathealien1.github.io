@@ -1,0 +1,43 @@
+/* assets/vkbd.css — virtual keyboard styles */
+.vkbd {
+  position: relative;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 6px;
+  background: linear-gradient(180deg, rgba(46,230,168,.04), rgba(0,0,0,.4));
+  border: 1px solid var(--edge, #1a2740);
+  border-radius: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: ui-monospace, Menlo, monospace;
+  color: var(--text, #e6f1ff);
+}
+.vkbd[data-vkbd-state="ready"]::before {
+  content: "∴ virtual keyboard · click to type";
+  position: absolute; top: -22px; left: 0;
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted, #8aa2c0);
+}
+.vkbd-row { display: flex; gap: 4px; justify-content: center; }
+.vkbd-key {
+  flex: 1; min-width: 28px; height: 36px; min-height: 36px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.06);
+  border-radius: 6px;
+  font: 700 13px ui-monospace, Menlo, monospace;
+  color: inherit; cursor: pointer;
+  transition: background .08s ease, transform .04s ease, border-color .08s ease;
+  display: flex; align-items: center; justify-content: center;
+}
+.vkbd-key:hover  { background: rgba(46,230,168,.15); border-color: rgba(46,230,168,.4); }
+.vkbd-key:active { transform: scale(0.93); background: rgba(46,230,168,.25); }
+.vkbd-key.on     { background: rgba(46,230,168,.4); border-color: rgba(46,230,168,.6); }
+.vkbd-shift { flex: 1.4; }
+.vkbd-back  { flex: 1.4; color: #ff8b8b; }
+.vkbd-enter { flex: 1.8; background: linear-gradient(135deg, var(--accent, #2ee6a8), var(--accent-2, #5bb4ff)); color: #06121a; border: 0; }
+.vkbd-space { flex: 5; max-width: 320px; text-transform: lowercase; letter-spacing: 1px; font-weight: 500; }
+.vkbd-tab   { flex: 1.4; }
+.vkbd-layer { flex: 1.4; }
+
+@media (prefers-color-scheme: light) {
+  .vkbd { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.18); }
+  .vkbd-key { background: rgba(255,255,255,.9); border-color: rgba(0,0,0,.08); color: #06121a; }
+}

@@ -221,7 +221,9 @@
   </style>
   <link rel="stylesheet" href="../assets/cta.css">
   <link rel="stylesheet" href="../assets/transport.css">
+  <link rel="stylesheet" href="../assets/vkbd.css">
   <script src="../assets/av-audio.js" defer></script>
+  <script src="../assets/vkbd.js" defer></script>
 </head>
 <body>
   <header class="ccs" role="banner">
@@ -265,6 +267,8 @@
           <textarea class="code" id="editor" spellcheck="false" autocorrect="off" autocapitalize="off" aria-label="C source editor"></textarea>
         </div>
       </div>
+      <div class="bar" id="resizer" aria-hidden="true"></div>
+      <div id="vkbd" data-vkbd style="margin:6px 12px 0 12px;"></div>
       <div class="bar" id="resizer" aria-hidden="true"></div>
       <section class="console" id="console" aria-label="Output console" aria-live="polite"></section>
       <footer class="statusbar" role="status">
@@ -1260,6 +1264,27 @@ document.getElementById("btnShare")?.addEventListener("click", () => {
 document.getElementById("btnDocs")?.addEventListener("click", () => {
   log("Code Composer Studio · Browser edition. C-subset supports int/void/char, printf with %d/%s/%c/%%/+-*/%, for/while/if/return, struct typedef.", "meta");
 });
+
+/* ===== Virtual keyboard wiring ============================================ *
+ * The CSS vkbd is mounted in #vkbd (between editor and console). Keys fire a
+ * `vkbd:key` CustomEvent which we route to the editor at the caret.        */
+(function setupVkbd() {
+  const host = document.getElementById("vkbd");
+  if (!host || !window.VKbd) return;
+  window.VKbd.build(host, { layout: "ext" });
+  const ta = document.getElementById("editor");
+  document.addEventListener("vkbd:key", (e) => {
+    const k = e.detail.key;
+    if (!ta) return;
+    ta.focus();
+    const s = ta.selectionStart, end = ta.selectionEnd;
+    if (k === "Backspace") { ta.value = ta.value.slice(0, s - 1) + ta.value.slice(end); ta.selectionStart = ta.selectionEnd = s - 1; }
+    else if (k === "Enter")  { ta.value = ta.value.slice(0, s) + "\n" + ta.value.slice(end); ta.selectionStart = ta.selectionEnd = s + 1; }
+    else if (k === "Tab")    { ta.value = ta.value.slice(0, s) + "  " + ta.value.slice(end); ta.selectionStart = ta.selectionEnd = s + 2; }
+    else { ta.value = ta.value.slice(0, s) + k + ta.value.slice(end); ta.selectionStart = ta.selectionEnd = s + k.length; }
+    updateGutter(); updateCursor(); saveFiles();
+  });
+})();
 
 /**
  * Export / Import the project as a single JSON document:
