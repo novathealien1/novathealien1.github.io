@@ -253,7 +253,9 @@
       "title": "StackLayer utility",
       "file": "assets/stack-layer.ts",
       "version": "1.1.0",
-      "uses": [],
+      "uses": [
+        "stacklayer.html"
+      ],
       "dependencies": [
         "assets/stack-layer.js"
       ],

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#04070d" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Live demo of StackLayer utility — try hard mode and soft mode in the browser." />
+  <title>StackLayer · Live demo</title>
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien 2.0" />
+  <meta property="og:description" content="The Alien 2.0 launchpad — single-page apps, social surfaces, and the Codex Empire." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien 2.0" />
+  <meta name="twitter:description" content="The Alien 2.0 launchpad — single-page apps, social surfaces, and the Codex Empire." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <style>
+    body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+           font: var(--type-md)/1.5 var(--sans); display: grid; place-items: start center; min-height: 100vh; }
+    main { max-width: 760px; width: 100%; padding: 24px; }
+    header.topbar { padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--edge);
+                    display: flex; align-items: center; gap: 12px; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+    header .logo { font: 700 18px var(--mono); color: var(--accent); letter-spacing: 1px; }
+    header .crumb { color: var(--muted); font-size: var(--type-sm); }
+    header .spacer { flex: 1; }
+    header a.btn { padding: 6px 12px; font: 12px/1.4 inherit;
+                   background: rgba(255,255,255,.06); border: 1px solid var(--edge);
+                   color: var(--text); text-decoration: none; border-radius: var(--r-md); }
+    header a.btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    h1 { font: 700 22px var(--mono); color: var(--accent); margin: 14px 0 4px; letter-spacing: 1px; }
+    p.sub { margin: 0 0 20px; color: var(--muted); }
+    pre.api { padding: 14px 16px; border-radius: var(--r-md); background: var(--panel-2);
+              border: 1px solid var(--edge); color: var(--text); overflow: auto; font-size: 13px; }
+    .panel { padding: 16px; background: var(--panel); border: 1px solid var(--edge);
+             border-radius: var(--r-md); margin-bottom: 14px; }
+    .panel h2 { margin: 0 0 10px; font: 700 13px var(--mono); letter-spacing: 1px;
+                color: var(--accent); text-transform: uppercase; }
+    label.row { display: block; margin: 6px 0; color: var(--muted); font-size: var(--type-sm); cursor: pointer; }
+    label.row b { color: var(--accent); }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button.tbtn {
+      padding: 8px 14px; border-radius: var(--r-md); border: 1px solid var(--edge-strong);
+      background: rgba(255,255,255,.06); color: var(--text); cursor: pointer;
+      font: 13px/1.4 var(--mono);
+    }
+    button.tbtn.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2));
+                         color: #06121a; border: 0; font-weight: 700; }
+    button.tbtn:hover         { background: rgba(46,230,168,.12); }
+    button.tbtn.primary:hover  { filter: brightness(1.08); }
+    .log { padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--edge);
+           border-radius: var(--r-md); color: var(--muted); font-size: 12px;
+           font-family: var(--mono); max-height: 220px; overflow: auto; }
+    .log .line { padding: 2px 0; }
+    .log .ok       { color: var(--accent); }
+    .log .warn     { color: var(--warn); }
+    .log .err      { color: var(--err); }
+    code { background: rgba(255,255,255,.04); padding: 2px 6px; border-radius: 4px; font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo">∴ StackLayer</span>
+    <span class="crumb">/stacklayer.html · live · v1.1</span>
+    <span class="spacer"></span>
+    <a class="btn" href="/">Launchpad</a>
+    <a class="btn" href="/aliendesign/library.html">Library ↗</a>
+    <a class="btn" href="https://github.com/novathealien1/novathealien1.github.io/blob/main/assets/stack-layer.ts" target="_blank" rel="noopener noreferrer">ts source ↗</a>
+  </header>
+
+  <main>
+    <h1>StackLayer · live demo</h1>
+    <p class="sub">Bounded generic stack from <code>assets/stack-layer.js</code>. Hard mode throws <code>RangeError</code>; soft mode warns + returns boolean / null.</p>
+
+    <div class="panel">
+      <h2>Mode</h2>
+      <label class="row"><input type="radio" name="mode" value="hard" checked> hard · throws <code>RangeError</code></label>
+      <label class="row"><input type="radio" name="mode" value="soft"> soft · <code>console.warn</code> + return <code>false | null</code></label>
+      <label class="row">maxDepth <input type="number" id="maxDepth" min="1" max="32" value="3" style="margin-left:8px; padding:4px 8px; background: var(--panel-2); color: var(--text); border: 1px solid var(--edge-strong); border-radius: 4px; font-family: var(--mono); font-size: 13px;"></label>
+    </div>
+
+    <div class="panel">
+      <h2>Trial</h2>
+      <div class="btns">
+        <button class="tbtn primary" id="btnPush" type="button">push()</button>
+        <button class="tbtn"          id="btnPop"  type="button">pop()</button>
+        <button class="tbtn"          id="btnPeek" type="button">peek()</button>
+        <button class="tbtn"          id="btnClear" type="button">clear()</button>
+        <button class="tbtn"          id="btnBurst" type="button">burst +5</button>
+      </div>
+      <p class="sub" style="margin-top:10px;">depth = <span id="depth">0</span> · isEmpty = <span id="isEmpty">true</span></p>
+    </div>
+
+    <div class="panel">
+      <h2>Event log</h2>
+      <div class="log" id="log"></div>
+      <button class="tbtn" id="btnClearLog" type="button" style="margin-top:8px;">clear log</button>
+    </div>
+  </main>
+
+  <script type="module">
+  import { StackLayer } from "/assets/stack-layer.js";
+
+  const logEl     = document.getElementById("log");
+  const depthEl   = document.getElementById("depth");
+  const isEmptyEl = document.getElementById("isEmpty");
+  const modeRadios = [...document.querySelectorAll('input[name="mode"]')];
+  const maxDepthEl = document.getElementById("maxDepth");
+
+  let layer;
+  function rebuild() {
+    const soft = modeRadios.find(r => r.checked && r.value === "soft");
+    layer = new StackLayer(Number(maxDepthEl.value) || 3, !!soft);
+    log("rebuilt stack: maxDepth=" + (Number(maxDepthEl.value) || 3) + " mode=" + (soft ? "soft" : "hard"));
+    renderState();
+  }
+  function log(text, kind) {
+    const div = document.createElement("div");
+    div.className = "line " + (kind || "");
+    div.textContent = "[" + new Date().toISOString().slice(11, 19) + "] " + text;
+    logEl.appendChild(div);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function renderState() {
+    depthEl.textContent   = layer.depth;
+    isEmptyEl.textContent = layer.isEmpty ? "true" : "false";
+  }
+
+  // intercept console.warn so the demo shows softMode warnings in the panel
+  const origWarn = console.warn;
+  console.warn = (...args) => { log(args.join(" "), "warn"); origWarn.apply(console, args); };
+
+  document.getElementById("btnPush").addEventListener("click", () => {
+    try {
+      const v = "L" + (layer.depth + 1);
+      const ok = layer.push(v);
+      log("push(" + v + ") -> " + (ok ? "true" : "false"), ok ? "ok" : "warn");
+    } catch (e) { log("push threw: " + e.message, "err"); }
+    renderState();
+  });
+  document.getElementById("btnPop").addEventListener("click", () => {
+    try {
+      const v = layer.pop();
+      log("pop() -> " + JSON.stringify(v), v === null ? "warn" : "ok");
+    } catch (e) { log("pop threw: " + e.message, "err"); }
+    renderState();
+  });
+  document.getElementById("btnPeek").addEventListener("click", () => {
+    const v = layer.peek();
+    log("peek() -> " + JSON.stringify(v), v === null ? "warn" : "ok");
+    renderState();
+  });
+  document.getElementById("btnClear").addEventListener("click", () => {
+    layer.clear();
+    log("clear()", "ok");
+    renderState();
+  });
+  document.getElementById("btnBurst").addEventListener("click", () => {
+    for (let i = 0; i < 5; i++) {
+      try {
+        const v = "B" + (layer.depth + 1);
+        const ok = layer.push(v);
+        log("push(" + v + ") -> " + (ok ? "true" : "false"), ok ? "ok" : "warn");
+      } catch (e) { log("push threw: " + e.message, "err"); break; }
+    }
+    renderState();
+  });
+  document.getElementById("btnClearLog").addEventListener("click", () => { logEl.innerHTML = ""; });
+  for (const r of modeRadios) r.addEventListener("change", rebuild);
+  maxDepthEl.addEventListener("change", rebuild);
+
+  rebuild();
+  </script>
+</body>
+</html>
