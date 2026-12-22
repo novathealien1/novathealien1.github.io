@@ -15,6 +15,9 @@
 set -euo pipefail
 
 newline=$'\n'
+ok_list=""
+bad_list=""
+bad_upper=""
 
 # Resolve the repo root regardless of where the script is invoked.
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
@@ -68,7 +71,7 @@ done < <(find . -type f \
 
 newline=$'\n'
 ok_cnt=$(echo -n "$ok_list" | grep -c . || true)
-bad_lower_cnt=$(echo -n "$bad_lower" | grep -c . || true)
+bad_lower_cnt=$(echo -n "$bad_list" | grep -c . || true)
 bad_upper_cnt=$(echo -n "$bad_upper" | grep -c . || true)
 
 echo "Tech Alien (correct)    : $ok_cnt location(s)"
