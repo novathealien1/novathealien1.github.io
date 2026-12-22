@@ -132,34 +132,57 @@
   }
 
   function worstBand(a) {
-    var worst = "g";
-    for (var i = 1; i < a.trail.length; i++) {
-      var b = classify(a.trail[i - 1], a.trail[i]).band;
-      if (b === "RED") return "r";
-      if (b === "YELLOW") worst = "y";
+    // matches the user's renderFleet semantics:
+    //   any p.status === "red"        -> "r"
+    //   agent.color === "yellow"      -> "y"
+    //                                 -> "g"
+    var hasRed = false;
+    for (var i = 0; i < a.trail.length; i++) {
+      if (a.trail[i].status === "red") { hasRed = true; break; }
     }
-    return worst;
+    if (hasRed) return "r";
+    if (a.color === "yellow") return "y";
+    return "g";
   }
 
+  // direct (great-circle) distance between first and last point
+  function dist(lat1, lng1, lat2, lng2) {
+    return hav(lat1, lng1, lat2, lng2);
+  }
+
+  // cumulative miles for the whole trail (matches what the
+  // user's renderFleet *would* compute if their snippet used it).
   function totalMiles(a) {
     var sum = 0;
     for (var i = 1; i < a.trail.length; i++) {
-      sum += mph(a.trail[i - 1], a.trail[i]).dist;
+      sum += hav(a.trail[i - 1].lat, a.trail[i - 1].lng,
+                 a.trail[i].lat,     a.trail[i].lng);
     }
     return sum;
   }
 
-  function paintFleet(root) {
+  // stub the user references but never defined; no-op for now
+  function evaluateTrail(/* trail */) {}
+
+  function paintFleet(root, activeKey) {
     var keys = Object.keys(AGENTS);
     var html = keys.map(function (k) {
       var a = AGENTS[k];
-      var last = a.trail[a.trail.length - 1];
-      var dot = worstBand(a);
-      var miles = Math.round(totalMiles(a));
-      return '<div class="card" data-id="' + safeId(k) + '">' +
+      var trail = a.trail;
+      var first = trail[0];
+      var last  = trail[trail.length - 1];
+      var hasRed = false;
+      for (var i = 0; i < trail.length; i++) if (trail[i].status === "red") { hasRed = true; break; }
+      var miles = trail.length >= 2 ? dist(first.lat, first.lng, last.lat, last.lng) : 0;
+      var dot = hasRed ? "r" : (a.color === "yellow" ? "y" : "g");
+      var label = hasRed ? "🚨 spoofed"
+                : (a.color === "yellow" ? "⚠️ traveling" : "steady");
+
+      return '<div class="card ' + (k === activeKey ? 'active' : '') + '" data-id="' + safeId(k) + '">' +
         '<div class="f-name">' + escapeHtml(a.name) + ' <span class="dot ' + dot + '"></span></div>' +
-        '<div class="f-miles">' + miles.toLocaleString() + '</div>' +
-        '<div class="f-sub">miles · last: ' + escapeHtml(last.city) + '</div>' +
+        '<div class="f-miles">' + Math.round(miles).toLocaleString() +
+          '<span style="font-size:12px;color:#7fb5aa;"> mi</span></div>' +
+        '<div class="f-sub">' + label + ' · ' + trail.length + ' pts</div>' +
       '</div>';
     }).join("");
     root.innerHTML = html;
@@ -266,8 +289,7 @@
     var b = document.querySelector("header.hdr .badge");
     if (b) b.innerHTML = banner;
 
-    paintFleet(document.getElementById("fleet"));
-    applyActiveHighlight(ACTIVE);
+    paintFleet(document.getElementById("fleet"), ACTIVE);
     paintUsers(document.getElementById("userList"));
     paint(ACTIVE);
     paintLog();
@@ -276,6 +298,7 @@
       var card = e.target.closest(".card");
       if (!card) return;
       ACTIVE = card.getAttribute("data-id");
+      paintFleet(document.getElementById("fleet"), ACTIVE);
       applyActiveHighlight(ACTIVE);
       paint(ACTIVE);
     });
