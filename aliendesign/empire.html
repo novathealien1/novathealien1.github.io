@@ -127,6 +127,52 @@ a{color:var(--alt2)}
   <div class="roadmap-item"><span>White Pages directory</span><span class="status">Locked</span></div>
   <div class="roadmap-item"><span>Full empire rollout</span><span class="status">Locked</span></div>
 </section>
+<script>
+  // Type filter on Layer 2 — All / Members / Creators
+  (function wireSegmentedFilter() {
+    const buttons = document.querySelectorAll('.seg[data-filter]');
+    const list = document.querySelector('[data-list]');
+    if (!buttons.length || !list) return;
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        buttons.forEach(b => {
+          const active = b === button;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        list.querySelectorAll('[data-type]').forEach(entry => {
+          entry.hidden = filter !== 'all' && entry.dataset.type !== filter;
+        });
+      });
+    });
+  })();
+
+  // Front door reveal: clicking "Sealed" unlocks the roadmap layer.
+  (function wireSealedDoor() {
+    const trigger = document.querySelector('#layer-4 .btn');
+    const target = document.getElementById('layer-5');
+    if (!trigger || !target) return;
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      target.hidden = false;
+      trigger.textContent = '🔓 Unsealed';
+      trigger.setAttribute('aria-disabled', 'true');
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  })();
+
+  // Counter: bumps every time the layer-3 card is clicked. Pure demo sugar.
+  (function wireViewCounter() {
+    const counter = document.querySelector('#layer-3 .counter');
+    const card = document.querySelector('#layer-3 .video-card');
+    if (!counter || !card) return;
+    card.addEventListener('click', () => {
+      const next = (Number(counter.textContent.replace(/\D/g, '')) || 0) + 1;
+      counter.textContent = next.toLocaleString();
+    });
+  })();
+</script>
 <a class="call-next" href="../index.html" aria-label="Go to launchpad">🚀 Launchpad</a>
 </body>
 </html>

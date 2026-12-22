@@ -98,6 +98,22 @@
     .phone{padding:16px}
     .grid{gap:18px 6px}
   }
+  /* Theme picker styling */
+  .variants{
+    width:min(380px,100%);
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:10px;
+  }
+  .variant{
+    padding:12px 14px;border-radius:14px;
+    background:var(--surface);border:1px solid #1b2e24;
+    color:var(--fg);font:inherit;cursor:pointer;text-align:left;
+  }
+  .variant:hover{border-color:var(--glyph)}
+  .variant .swatch{display:flex;gap:4px;margin-bottom:8px}
+  .variant .swatch span{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .variant .name{font-weight:700;color:var(--glyph)}
+  .variant.active{outline:2px solid var(--glyph)}
 </style>
   <link rel="stylesheet" href="../assets/cta.css">
 </head>
@@ -141,7 +157,59 @@
     <div class="sw"><span class="dot" style="background:#A9FFC8"></span>#A9FFC8 alt</div>
     <div class="sw"><span class="dot" style="background:#06200F"></span>#06200F badge-fg</div>
   </div>
-<aside class="call-bar" aria-label="Continue exploring">
+
+  <div class="variants" id="variants" aria-label="Theme variants">
+    <button class="variant active" type="button" data-theme="nova">
+      <span class="swatch"><span style="background:#39FF6B"></span><span style="background:#0B1210"></span></span>
+      <span class="name">Nova (current)</span>
+    </button>
+    <button class="variant" type="button" data-theme="codex">
+      <span class="swatch"><span style="background:#00e5a0"></span><span style="background:#0a0f0d"></span></span>
+      <span class="name">Codex</span>
+    </button>
+    <button class="variant" type="button" data-theme="signal">
+      <span class="swatch"><span style="background:#00d4ff"></span><span style="background:#0a0f1e"></span></span>
+      <span class="name">Signal</span>
+    </button>
+    <button class="variant" type="button" data-theme="forge">
+      <span class="swatch"><span style="background:#ff8b5a"></span><span style="background:#1a0d05"></span></span>
+      <span class="name">Forge</span>
+    </button>
+    <button class="variant" type="button" data-theme="violet">
+      <span class="swatch"><span style="background:#a78bfa"></span><span style="background:#1a1130"></span></span>
+      <span class="name">Violet</span>
+    </button>
+    <button class="variant" type="button" data-theme="alientube">
+      <span class="swatch"><span style="background:#0f0"></span><span style="background:#05070b"></span></span>
+      <span class="name">Alien Tube</span>
+    </button>
+  </div>
+<script>
+  // Theme picker: swap CSS variables on :root to recolor the preview.
+  const themes = {
+    nova:      { bg:'#0B1210', surface:'#121E18', folder:'#1B2E24', glyph:'#39FF6B', fg:'#D8FFE8', alt:'#A9FFC8', body:'#050806' },
+    codex:     { bg:'#0a0f0d', surface:'#101713', folder:'#1d2a24', glyph:'#00e5a0', fg:'#d8ffe9', alt:'#7fa894', body:'#050706' },
+    signal:    { bg:'#0a0f1e', surface:'#101729', folder:'#22304f', glyph:'#00d4ff', fg:'#e8eefc', alt:'#2ee6a8', body:'#06080f' },
+    forge:     { bg:'#1a0d05', surface:'#2a1810', folder:'#3a2218', glyph:'#ff8b5a', fg:'#ffe2c8', alt:'#ffc88b', body:'#0c0703' },
+    violet:    { bg:'#1a1130', surface:'#241845', folder:'#322256', glyph:'#a78bfa', fg:'#ece4ff', alt:'#c5b0fd', body:'#0b0820' },
+    alientube: { bg:'#05070b', surface:'#0c0f14', folder:'#1a2030', glyph:'#0f0',     fg:'#cfd4db', alt:'#8a8f98', body:'#030406' }
+  };
+  const root = document.documentElement;
+  document.querySelectorAll('#variants .variant').forEach(button => {
+    button.addEventListener('click', () => {
+      const t = themes[button.dataset.theme];
+      if (!t) return;
+      root.style.setProperty('--bg', t.bg);
+      root.style.setProperty('--surface', t.surface);
+      root.style.setProperty('--folder', t.folder);
+      root.style.setProperty('--glyph', t.glyph);
+      root.style.setProperty('--fg', t.fg);
+      root.style.setProperty('--alt', t.alt);
+      document.body.style.background = t.body;
+      document.querySelectorAll('#variants .variant').forEach(b => b.classList.toggle('active', b === button));
+    });
+  });
+</script>
       <span class="label">Continue →</span>
       <a class="call-btn primary" href="index.html">← Alien Design</a>
       <a class="call-btn" href="../index.html">🚀 Launchpad</a>

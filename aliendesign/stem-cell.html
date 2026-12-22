@@ -132,12 +132,15 @@
   <section id="glossary">
     <div class="kicker">Quick Glossary</div>
     <h2 class="h2">Talk the Talk</h2>
+    <label class="sr-only" for="glossarySearch">Filter glossary terms</label>
+    <input id="glossarySearch" type="search" placeholder="🔎 Filter terms (e.g. iPSC, transplant)" autocomplete="off"
+      style="display:block;width:100%;padding:12px 14px;margin:0 auto 18px;background:var(--deep);color:var(--white);border:1px solid var(--border);border-radius:12px;font:inherit;">
     <div class="card">
-      <div class="term"><span class="lab">Regenerative</span><p>Repairing or replacing damaged cells, tissues, and organs.</p></div>
-      <div class="term"><span class="lab">Differentiation</span><p>The process of a stem cell becoming a specialized cell.</p></div>
-      <div class="term"><span class="lab">iPSC</span><p>Induced Pluripotent Stem Cell — an adult cell rewound to a stem-like state.</p></div>
-      <div class="term"><span class="lab">Cord Blood</span><p>Blood from the umbilical cord, rich in blood-forming stem cells.</p></div>
-      <div class="term"><span class="lab">Transplant</span><p>Introducing healthy cells/stem cells into a patient's body.</p></div>
+      <div class="term" data-term="Regenerative"><span class="lab">Regenerative</span><p>Repairing or replacing damaged cells, tissues, and organs.</p></div>
+      <div class="term" data-term="Differentiation"><span class="lab">Differentiation</span><p>The process of a stem cell becoming a specialized cell.</p></div>
+      <div class="term" data-term="iPSC"><span class="lab">iPSC</span><p>Induced Pluripotent Stem Cell — an adult cell rewound to a stem-like state.</p></div>
+      <div class="term" data-term="Cord Blood"><span class="lab">Cord Blood</span><p>Blood from the umbilical cord, rich in blood-forming stem cells.</p></div>
+      <div class="term" data-term="Transplant"><span class="lab">Transplant</span><p>Introducing healthy cells/stem cells into a patient's body.</p></div>
     </div>
   </section>
 
@@ -151,7 +154,30 @@
   <div class="disclaimer">⚠️ Educational overview only — not medical advice. Always consult licensed medical professionals for health decisions.</div>
   <div class="foot">Alien 2.0 · Stem Cell Research Lane 🧬</div>
 
-<nav class="site-foot" aria-label="Site map">
+<script>
+  // In-page glossary search: filter terms by the visitor's query (no server).
+  (function wireGlossarySearch() {
+    const input = document.getElementById('glossarySearch');
+    const terms = Array.from(document.querySelectorAll('#glossary .term'));
+    if (!input || !terms.length) return;
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      terms.forEach(term => {
+        const hay = term.textContent.toLowerCase();
+        term.hidden = q && !hay.includes(q);
+      });
+    });
+  })();
+
+  // Highlighted terms become clickable: tapping one shows a short bio bubble.
+  const blurb = {
+    'Regenerative': 'Treatments aimed at restoring function by replacing or repairing damaged cells.',
+    'Differentiation': 'Cells become a particular type — muscle, nerve, blood — based on chemical cues.',
+    'iPSC': 'Adult cells engineered back into a pluripotent state, opening patient-matched therapies.',
+    'Cord Blood': 'Harvested at birth; a ready source of hematopoietic stem cells for transplant.',
+    'Transplant': 'Delivery of healthy cells into a patient to replace or support damaged tissue.'
+  };
+  <nav class="site-foot" aria-label="Site map">
   <a href="./index.html">← Alien Design</a>
   <a href="../index.html">Launchpad</a>
   <a href="../codex.html">Alien 2.0 Codex</a>
