@@ -53,6 +53,12 @@
       <span class="summary">Filter selected files</span>
       <input id="filter" type="search" placeholder="Search by filename or file type" autocomplete="off">
     </label>
+    <details class="web-search">
+      <summary>🔎 Search the web for a missing asset</summary>
+      <label for="webQuery" class="sr-only">Web search query</label>
+      <input id="webQuery" type="search" placeholder="e.g. alien glow square png" autocomplete="off">
+      <div id="webOut" aria-live="polite"></div>
+    </details>
     <p class="summary" id="summary" aria-live="polite">No files selected.</p>
   </section>
   <section class="grid" id="grid" aria-label="Scanned files">
@@ -65,6 +71,7 @@
       <a class="call-btn" href="../codex.html">📖 Codex</a>
     </aside>
 </main>
+<script src="../assets/search.js"></script>
 <script>
   const fileInputs = [document.getElementById('files'), document.getElementById('folder')];
   const grid = document.getElementById('grid');
@@ -149,7 +156,31 @@
     render();
   }));
   filter.addEventListener('input', render);
+
+  // Web search for finding an asset that's not in the local pick.
+  (function wireWebSearch() {
+    const input = document.getElementById('webQuery');
+    const out = document.getElementById('webOut');
+    if (!input || !out || !window.WebSearch) return;
+    const run = WebSearch.debounce(async () => {
+      const q = input.value.trim();
+      out.innerHTML = `<p class="srch-empty">${q ? "Searching…" : "Type to search."}</p>`;
+      if (!q) return;
+      const payload = await WebSearch.results(q);
+      WebSearch.renderOutbox(out, payload);
+    }, 350);
+    input.addEventListener('input', run);
+    input.form && input.form.addEventListener('submit', e => { e.preventDefault(); run(); });
+  })();
 </script>
+<style>
+  /* Web search box styles (use shared module's SEARCH_STYLES rule) */
+  .srch-empty{font-size:.85rem;margin:.5rem 0;color:var(--muted);opacity:.7}
+  .web-search{margin-top:14px;border:1px solid var(--edge);border-radius:14px;padding:14px;background:var(--panel,rgba(0,0,0,.18))}
+  .web-search summary{cursor:pointer;font-weight:700;color:var(--green)}
+  .web-search input[type=search]{margin-top:10px}
+  .web-search details[open] summary{margin-bottom:6px}
+</style>
 <a class="call-next" href="../index.html" aria-label="Go to launchpad">🚀 Launchpad</a>
 </body>
 </html>

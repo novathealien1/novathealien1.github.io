@@ -231,6 +231,29 @@ function renderGrid() {
     descBtn.textContent = "✨ Describe";
     card.appendChild(descBtn);
 
+    const webBtn = document.createElement("button");
+    webBtn.type = "button";
+    webBtn.className = "g-web-btn";
+    webBtn.textContent = "🌐 Find similar";
+    card.appendChild(webBtn);
+    webBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      webBtn.disabled = true;
+      webBtn.textContent = "⏳ ...";
+      const slot = document.getElementById("webSlot");
+      const out = slot || (() => {
+        const d = document.createElement("div"); d.id = "webSlot";
+        d.style.gridColumn = "1 / -1"; d.className = "web-slot srch-empty";
+        grid.after(d); return d;
+      })();
+      out.innerHTML = `Searching the web for "${pic.caption}"…`;
+      out.style.color = "var(--muted)";
+      const payload = await (window.WebSearch ? window.WebSearch.results(pic.caption) : Promise.resolve({ ddg: null, wiki: null }));
+      if (window.WebSearch) window.WebSearch.renderOutbox(out, payload);
+      webBtn.disabled = false;
+      webBtn.textContent = "🌐 Find similar";
+    });
+
     const overlay = document.createElement("div");
     overlay.className = "g-overlay";
     const caption = document.createElement("span");

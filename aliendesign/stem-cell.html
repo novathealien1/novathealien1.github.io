@@ -154,7 +154,14 @@
   <div class="disclaimer">⚠️ Educational overview only — not medical advice. Always consult licensed medical professionals for health decisions.</div>
   <div class="foot">Alien 2.0 · Stem Cell Research Lane 🧬</div>
 
-<script>
+  <details class="brain-search">
+    <summary>🧠 Search the web for a topic</summary>
+    <label for="brainQuery" class="sr-only">Web query</label>
+    <input id="brainQuery" type="search" placeholder="e.g. induced pluripotent stem cells, ipiPSC, cord blood" autocomplete="off">
+    <div id="brainOut" aria-live="polite"></div>
+  </details>
+
+<script src="../assets/search.js"></script>
   // In-page glossary search: filter terms by the visitor's query (no server).
   (function wireGlossarySearch() {
     const input = document.getElementById('glossarySearch');
@@ -169,7 +176,7 @@
     });
   })();
 
-  // Highlighted terms become clickable: tapping one shows a short bio bubble.
+  // Highlighted terms become clickable: tapping one puts a copyable blurb on screen.
   const blurb = {
     'Regenerative': 'Treatments aimed at restoring function by replacing or repairing damaged cells.',
     'Differentiation': 'Cells become a particular type — muscle, nerve, blood — based on chemical cues.',
@@ -177,12 +184,50 @@
     'Cord Blood': 'Harvested at birth; a ready source of hematopoietic stem cells for transplant.',
     'Transplant': 'Delivery of healthy cells into a patient to replace or support damaged tissue.'
   };
-  <nav class="site-foot" aria-label="Site map">
+
+  // Web search from the brain-search panel.
+  (function wireBrainSearch() {
+    const input = document.getElementById('brainQuery');
+    const out = document.getElementById('brainOut');
+    if (!input || !out || !window.WebSearch) return;
+    const run = WebSearch.debounce(async () => {
+      const q = input.value.trim();
+      out.innerHTML = `<p class="srch-empty">${q ? "Searching…" : "Type a stem-cell topic."}</p>`;
+      if (!q) return;
+      const payload = await WebSearch.results(q);
+      WebSearch.renderOutbox(out, payload);
+    }, 350);
+    input.addEventListener('input', run);
+  })();
+
+  // Click a glossary term to surface its blurb.
+  document.querySelectorAll('#glossary .term[data-term]').forEach(term => {
+    term.addEventListener('click', () => {
+      const key = term.dataset.term;
+      const text = blurb[key];
+      if (!text) return;
+      const node = document.createElement('p');
+      node.className = 'srch-empty';
+      node.style.color = '#7dffd4';
+      node.textContent = text;
+      out = document.getElementById('brainOut');
+      if (!out) return;
+      out.replaceChildren(node);
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  });
+  <style>
+  .brain-search{margin-top:18px;border:1px solid var(--border);border-radius:14px;padding:14px;background:rgba(11,26,21,.6)}
+  .brain-search summary{cursor:pointer;font-weight:800;color:var(--teal);letter-spacing:.5px}
+  .brain-search input[type=search]{margin-top:10px;width:100%}
+  .brain-search details[open] summary{margin-bottom:6px}
+  .srch-empty{margin:.6rem 0 .2rem;font-size:.9rem;color:var(--muted)}
+</style>
+ <nav class="site-foot" aria-label="Site map">
   <a href="./index.html">← Alien Design</a>
   <a href="../index.html">Launchpad</a>
   <a href="../codex.html">Alien 2.0 Codex</a>
 </nav>
 </div>
-<a class="call-next" href="../index.html" aria-label="Go to launchpad">🚀 Launchpad</a>
 </body>
 </html>
