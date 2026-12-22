@@ -133,16 +133,18 @@
       <div class="l-desc">Ties transport + protocol together. Docks nodes, transmits payloads, re-instantiates.</div>
     </div>
     <div class="layer-card">
-      <div class="l-id">L4 · Brain</div>
-      <div class="l-name">AlienBrain</div>
-      <div class="l-desc">Decides where to send, what to send, when to retry. Learns which nodes dock cleanly.</div>
+      <div class="l-id">L4 · Brain v3.0</div>
+      <div class="l-name">Persistent + Autonomous</div>
+      <div class="l-desc">Remembers across runs (JSON file or localStorage). Self-dock the recorded grid on boot.</div>
     </div>
   </div>
 
   <div class="run">
     <input id="runInput" type="text" placeholder="dock target name (e.g. ALIEN-DESKTOP-01)" />
     <button id="runBtn" type="button">Beam Handshake</button>
-    <span class="status">Bridge: <b id="bridgeName">ALIEN-BRIDGE-01</b> · protocol <b id="protoVer">2.0</b></span>
+    <button id="gridBtn" type="button" style="background:transparent;color:var(--accent);border:1px solid var(--edge);">🐚 Self-dock Grid</button>
+    <button id="forgetBtn" type="button" style="background:transparent;color:#ff7a85;border:1px solid rgba(255,122,133,.5);">Forget Target</button>
+    <span class="status">Bridge: <b id="bridgeName">ALIEN-BRIDGE-01</b> · protocol <b id="protoVer">2.0</b> · <b style="color:#7dff8a;">Brain v3.0</b> persistent</span>
   </div>
   <div id="log" aria-live="polite"></div>
 

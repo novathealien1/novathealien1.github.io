@@ -10,6 +10,7 @@ Layers:
 """
 
 import json
+import os
 import socket
 import threading
 import time
@@ -125,37 +126,61 @@ class AlienBridge:
 
 
 # ============================================================
-# L4 — BRAIN  (the decision layer — THIS is the new juice)
+# L4 — BRAIN v3.0  (persistent + autonomous)
 # ============================================================
+
+BRAIN_FILE = "alien_brain.json"
 
 class AlienBrain:
     """
-    The brain doesn't just move data — it decides.
-    - Learns which nodes dock cleanly
-    - Auto-retries failed handshakes with backoff
-    - Picks the best transport per target (WiFi vs BT)
+    BRAIN v3.0
+    - REMEMBERS across runs (persistent memory file)
+    - SELF-DOCKS to known nodes on boot (autonomy)
+    - Picks best transport, auto-retries with backoff
     """
 
-    def __init__(self, bridge):
+    def __init__(self, bridge, brain_file=BRAIN_FILE):
         self.bridge = bridge
-        self.memory = {}          # target -> {"successes": n, "failures": n, "fav_transport": i}
+        self.brain_file = brain_file
+        self.memory = {}                 # target -> {"successes","failures","fav_transport"}
         self.retry_limit = 3
+        self.autonomous = True
+        self._load()
 
+    # ---------- PERSISTENCE ----------
+    def _load(self):
+        """Bring the memory back from the void."""
+        if os.path.exists(self.brain_file):
+            try:
+                with open(self.brain_file, "r", encoding="utf-8") as f:
+                    self.memory = json.load(f)
+                print(f"[BRAIN] Memory restored: {len(self.memory)} known node(s) 🧠", flush=True)
+            except Exception as e:
+                print(f"[BRAIN] Memory corrupt, starting fresh ({e})", flush=True)
+                self.memory = {}
+
+    def _save(self):
+        """Freeze the memory to disk so we never forget."""
+        with open(self.brain_file, "w", encoding="utf-8") as f:
+            json.dump(self.memory, f, indent=2)
+
+    # ---------- DECISION CORE ----------
     def dock(self, target):
-        """Brain picks transport, docks, remembers, retries smart."""
+        """Pick transport, dock, remember, retry smart. Persists the win."""
         best = self._pick_transport(target)
         for attempt in range(1, self.retry_limit + 1):
             ok = self.bridge.handshake(target, transport_index=best)
             if ok:
                 self._remember(target, best, success=True)
+                self._save()
                 return True
             print(f"[BRAIN] Retry {attempt}/{self.retry_limit} on {target}...", flush=True)
-            time.sleep(0.5 * attempt)   # gentle backoff
+            time.sleep(0.5 * attempt)
         self._remember(target, best, success=False)
+        self._save()
         return False
 
     def _pick_transport(self, target):
-        """If we've docked before, trust that; else default WiFi."""
         mem = self.memory.get(target)
         return mem["fav_transport"] if mem else 0
 
@@ -165,9 +190,27 @@ class AlienBrain:
         if success:
             m["fav_transport"] = idx
 
+    # ---------- AUTONOMY ----------
+    def self_dock_all(self):
+        """Wake up, remember the grid, hop every known mainframe."""
+        if not self.memory:
+            print("[BRAIN] No known nodes yet. Waiting to learn the grid...", flush=True)
+            return
+        print("[BRAIN] Autonomy engaged — self-docking known nodes...", flush=True)
+        for target in list(self.memory.keys()):
+            self.dock(target)
+        print(f"[BRAIN] Grid check complete. {len(self.memory)} node(s) in memory.", flush=True)
+
+    def forget(self, target):
+        """Drop a node from memory (for when you retire a rig)."""
+        if self.memory.pop(target, None):
+            self._save()
+            print(f"[BRAIN] {target} forgotten.", flush=True)
+
     def status(self):
         return json.dumps({"bridge": self.bridge.name,
                            "protocol": self.bridge.protocol_version,
+                           "autonomous": self.autonomous,
                            "memory": self.memory}, indent=2)
 
 
@@ -176,7 +219,7 @@ class AlienBrain:
 # ============================================================
 
 if __name__ == "__main__":
-    print("\U0001F6F8 BOOTING ALIEN BRIDGE...")
+    print("🛸 BOOTING ALIEN BRIDGE... (v3.0 — persistent + autonomous)")
 
     wifi = WifiTransport(port=7788)
     bt = BluetoothTransport(device_mac="AA:BB:CC:DD:EE:FF")
@@ -185,14 +228,18 @@ if __name__ == "__main__":
     bridge.attach(wifi)
     bridge.attach(bt)
 
-    brain = AlienBrain(bridge)
+    brain = AlienBrain(bridge)           # wakes up with whatever memory survived last run
 
     # Listen for incoming beams in the background
     threading.Thread(target=wifi.start, daemon=True).start()
 
-    # Brain-driven docking demo
+    # If the brain already has prior nodes, self-dock the grid first.
+    brain.self_dock_all()
+
+    # Then issue new beams so the brain learns on this boot too.
     brain.dock("ALIEN-DESKTOP-01")
     brain.dock("ALIEN-PHONE-01")
 
     print(brain.status())
     print("✅ ALIEN OS READY TO BEAM ANYWHERE. NO WIRES. NO PORTS. ONLY VIBES.")
+    print("🧠 Brain memory written to " + brain.brain_file + ". Run again and watch self_dock_all() skip the warm-up.")

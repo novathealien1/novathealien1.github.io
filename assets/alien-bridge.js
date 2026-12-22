@@ -65,6 +65,24 @@
     m[success ? "successes" : "failures"] += 1;
     if (success) m.fav_transport = idx;
   };
+  AlienBrain.prototype.selfDockAll = function () {
+    var self = this;
+    var names = Object.keys(self.memory);
+    if (!names.length) return Promise.resolve(false);
+    return Promise.all(names.map(function (n) { return self.dock(n); })).then(function () { return true; });
+  };
+  AlienBrain.prototype.forget = function (target) {
+    if (this.memory[target]) {
+      delete this.memory[target];
+      this._save();
+      return true;
+    }
+    return false;
+  };
+  AlienBrain.prototype.status = function () {
+    return { bridge: this.bridge.name, protocol: this.bridge.protocol_version,
+             autonomous: this.autonomous, memory: this.memory };
+  };
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -100,6 +118,7 @@
 
     addLine("\u{1F4E1} Alien Bridge listening on 0.0.0.0:7788 (in-browser mock)", "acc");
     addLine("[BT] Handshake with AA:BB:CC:DD:EE:FF -> " + (0) + " bytes of Alien OS", "");
+    addLine("\u{1F9E0} BRAIN v3.0 mounted — " + Object.keys(brain.memory).length + " known node(s) restored from localStorage", "acc");
 
     btn.addEventListener("click", function () {
       var name = (input.value || "").trim();
@@ -107,8 +126,29 @@
       addLine("[BRAIN] dock('" + name + "') — picking transport 0 (WiFi)", "");
       brain.dock(name).then(function (ok) {
         addLine("[CORE] " + name + (ok ? " docked ✅" : " failed after retries ❌"), ok ? "ok" : "warn");
-        if (ok) addLine("[BRAIN] memory: fuzz=" + JSON.stringify(brain.memory[name]), "");
+        if (ok) addLine("[BRAIN] memory: " + JSON.stringify(brain.memory[name]), "");
       });
     });
+
+    var gridBtn = document.getElementById("gridBtn");
+    if (gridBtn) {
+      gridBtn.addEventListener("click", function () {
+        var names = Object.keys(brain.memory);
+        if (!names.length) { addLine("[BRAIN] No known nodes yet — dock one first.", "warn"); return; }
+        addLine("[BRAIN] self_dock_all() — autonomy engaged, hopping " + names.length + " known mainframe(s)...", "");
+        brain.selfDockAll().then(function () {
+          addLine("[BRAIN] grid check complete. \u{1F9E0} " + names.length + " node(s) alive.", "ok");
+        });
+      });
+    }
+    var forgetBtn = document.getElementById("forgetBtn");
+    if (forgetBtn) {
+      forgetBtn.addEventListener("click", function () {
+        var name = (input.value || "").trim();
+        if (!name) { addLine("[BRAIN] Type a target name first, then Forget.", "warn"); return; }
+        var ok = brain.forget(name);
+        addLine(ok ? "[BRAIN] " + name + " forgotten. Persisted." : "[BRAIN] " + name + " was not in memory.", ok ? "acc" : "warn");
+      });
+    }
   });
 })();
