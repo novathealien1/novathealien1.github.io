@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova 2.0™© — Aliendesign Search</title>
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien 2.0" />
+  <meta property="og:description" content="The Alien 2.0 launchpad — single-page apps, social surfaces, and the Codex Empire." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien 2.0" />
+  <meta name="twitter:description" content="The Alien 2.0 launchpad — single-page apps, social surfaces, and the Codex Empire." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://api.duckduckgo.com https://en.wikipedia.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="stylesheet" href="../assets/theme.css" />
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .top-bar {
+      width: 100%;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.1rem 2rem; border-bottom: 1px solid var(--edge);
+      flex-wrap: wrap; gap: .5rem;
+      background: var(--panel);
+    }
+    .top-bar .brand { color: var(--accent); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .top-bar .right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .top-bar .nova { color: var(--muted); font-size: .8rem; letter-spacing: 1px; }
+    .top-bar .nova b { color: var(--accent); }
+    select.lang {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--edge-strong);
+      border-radius: 8px; padding: .45rem .7rem; font-size: .9rem; cursor: pointer;
+    }
+    select.lang:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .search-wrap { width: 100%; max-width: 720px; padding: 4rem 1.5rem 1.5rem; text-align: center; }
+    .search-wrap h1 { font-size: 2.2rem; margin-bottom: .5rem; letter-spacing: .02em; }
+    .search-wrap h1 .neon { color: var(--accent); }
+    .search-wrap p { color: var(--muted); margin-bottom: 2rem; }
+    .search-box {
+      display: flex; align-items: center;
+      background: var(--panel-2); border: 2px solid var(--edge-strong); border-radius: 40px;
+      padding: .4rem .6rem .4rem 1.4rem;
+      box-shadow: 0 0 20px rgba(46,230,168,.06);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 25px rgba(46,230,168,.30); }
+    .search-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-size: 1.05rem; padding: .6rem 0;
+    }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-box button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06121a; font-weight: 800; border: none;
+      border-radius: 32px; padding: .7rem 1.8rem; cursor: pointer; font-size: 1rem;
+      transition: transform .15s, filter .2s;
+    }
+    .search-box button:hover  { filter: brightness(1.08); transform: scale(1.04); }
+    .search-box button:active { transform: scale(0.96); }
+
+    .quick-links { margin-top: 2rem; }
+    .quick-links span {
+      display: inline-block; background: var(--panel-2); border: 1px solid var(--edge-strong);
+      border-radius: 20px; padding: .45rem 1.1rem; margin: .3rem;
+      color: var(--muted); font-size: .85rem; cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .quick-links span:hover { border-color: var(--accent); color: var(--accent); }
+    .results { width: 100%; max-width: 720px; padding: 0 1.5rem 3rem; text-align: left; }
+    .result-card {
+      background: var(--panel-2); border: 1px solid var(--edge-strong); border-radius: 10px;
+      padding: 1rem 1.25rem; margin-bottom: .8rem;
+    }
+    .result-card .r-title { color: var(--accent); font-weight: 700; margin-bottom: .2rem; }
+    .result-card .r-desc { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    .result-card .r-url { color: var(--accent-2); font-size: .85rem; margin-top: .4rem; word-break: break-all; }
+    .result-card.hidden { display: none; }
+    .no-results { color: var(--muted); text-align: center; padding: 2rem; display: none; }
+    .err-card { border: 1px solid rgba(255,107,107,.4); color: var(--err); padding: 10px 14px; border-radius: 8px; margin-top: 12px; display: none; }
+    footer { width: 100%; text-align: center; color: var(--muted); padding: 2rem; font-size: .85rem; margin-top: auto; }
+    code { background: rgba(255,255,255,.04); padding: 2px 6px; border-radius: 4px; font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand">AllyDesign</div>
+    <div class="right">
+      <div class="nova">Powered by <b>Nova 2.0™©</b></div>
+      <select id="langSelect" class="lang" onchange="setLang(this.value)">
+        <option value="en">🌍 English</option><option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="nl">🇳🇱 Nederlands</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option>
+        <option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+      </select>
+      <a class="lang" href="../index.html" style="text-decoration:none;">← Launchpad</a>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <h1>Nova <span class="neon">2.0™©</span> <span data-i18n="titleSearch">Search</span></h1>
+    <p data-i18n="subtitle">Search the AllyDesign universe — apps, coins, memberships, and more.</p>
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Search AllyDesign…" autocomplete="off" />
+      <button id="searchBtn" type="button">Search</button>
+    </div>
+    <div class="quick-links">
+      <span data-key="memberships">Memberships</span>
+      <span data-key="coin">Coin</span>
+      <span data-key="app">Apps</span>
+      <span data-key="vault">Vault</span>
+      <span data-key="friend">Friend</span>
+      <span data-key="alien">Alien</span>
+      <span data-key="docs">Docs</span>
+      <span data-key="home">Home</span>
+    </div>
+  </div>
+
+  <div class="results">
+    <div id="resultList"></div>
+    <p class="no-results" id="noResults">No results yet — try searching above.</p>
+    <p class="err-card" id="errCard"></p>
+  </div>
+
+  <footer>
+    Powered by Nova 2.0 · live anonymous search via DuckDuckGo + Wikipedia ·
+    no API keys · ships with the rest of the visit in <code>localStorage</code>.
+  </footer>
+
+  <script>
+  // -------- Translation table (12 locales, minimal for search) -------------
+  const i18n = {
+    en: { searchBtn: "Search", titleSearch: "Search", subtitle: "Search the AllyDesign universe — apps, coins, memberships, and more.",
+          pills: { memberships:"Memberships", coin:"Coin", app:"Apps", vault:"Vault", friend:"Friend", alien:"Alien", docs:"Docs", home:"Home" },
+          placeholder: "Search AllyDesign…", noResults: "No results yet — type above and hit Enter." },
+    es: { searchBtn: "Buscar",  titleSearch: "Buscar", subtitle: "Busca en el universo AllyDesign: apps, monedas, membresías y más.",
+          pills: { memberships:"Membresías", coin:"Moneda", app:"Apps", vault:"Bóveda", friend:"Amigo", alien:"Alien", docs:"Docs", home:"Inicio" },
+          placeholder: "Buscar en AllyDesign…", noResults: "Aún no hay resultados — escribe arriba y pulsa Enter." },
+    fr: { searchBtn: "Rechercher", titleSearch: "Recherche", subtitle: "Explorez l'univers AllyDesign — applis, jetons, abonnements, et plus.",
+          pills: { memberships:"Abonnements", coin:"Jeton", app:"Applis", vault:"Coffre", friend:"Ami", alien:"Alien", docs:"Docs", home:"Accueil" },
+          placeholder: "Rechercher dans AllyDesign…", noResults: "Aucun résultat pour l'instant — saisissez ci-dessus puis Entrée." },
+    de: { searchBtn: "Suchen", titleSearch: "Suche", subtitle: "Durchsuche das AllyDesign-Universum — Apps, Coins, Mitgliedschaften und mehr.",
+          pills: { memberships:"Mitgliedschaften", coin:"Coin", app:"Apps", vault:"Tresor", friend:"Freund", alien:"Alien", docs:"Docs", home:"Start" },
+          placeholder: "In AllyDesign suchen…", noResults: "Noch keine Ergebnisse — oben eintippen und Enter drücken." },
+    pt: { searchBtn: "Buscar", titleSearch: "Busca", subtitle: "Procure no universo AllyDesign — apps, moedas, assinaturas e mais.",
+          pills: { memberships:"Assinaturas", coin:"Moeda", app:"Apps", vault:"Cofre", friend:"Amigo", alien:"Alien", docs:"Docs", home:"Início" },
+          placeholder: "Buscar em AllyDesign…", noResults: "Sem resultados ainda — digite acima e pressione Enter." },
+    it: { searchBtn: "Cerca", titleSearch: "Cerca", subtitle: "Cerca nell'universo AllyDesign — app, monete, abbonamenti e altro.",
+          pills: { memberships:"Abbonamenti", coin:"Moneta", app:"App", vault:"Caveau", friend:"Amico", alien:"Alien", docs:"Docs", home:"Home" },
+          placeholder: "Cerca in AllyDesign…", noResults: "Nessun risultato — digita sopra e premi Invio." },
+    nl: { searchBtn: "Zoeken", titleSearch: "Zoeken", subtitle: "Doorzoek het AllyDesign-universum — apps, munten, lidmaatschappen en meer.",
+          pills: { memberships:"Lidmaatschappen", coin:"Munt", app:"Apps", vault:"Kluis", friend:"Vriend", alien:"Alien", docs:"Docs", home:"Start" },
+          placeholder: "Zoek in AllyDesign…", noResults: "Nog geen resultaten — typ hierboven en druk op Enter." },
+    ru: { searchBtn: "Найти", titleSearch: "Поиск", subtitle: "Ищите во вселенной AllyDesign — приложения, монеты, членства и многое другое.",
+          pills: { memberships:"Членства", coin:"Монета", app:"Приложения", vault:"Хранилище", friend:"Друг", alien:"Инопланетянин", docs:"Документы", home:"Главная" },
+          placeholder: "Поиск в AllyDesign…", noResults: "Пока нет результатов — введите запрос выше и нажмите Enter." },
+    ar: { searchBtn: "بحث", titleSearch: "بحث", subtitle: "ابحث في عالم AllyDesign — تطبيقات وعملات وعضويات والمزيد.",
+          pills: { memberships:"العضويات", coin:"العملة", app:"التطبيقات", vault:"الخزنة", friend:"صديق", alien:"كائن فضائي", docs:"وثائق", home:"الرئيسية" },
+          placeholder: "ابحث في AllyDesign…", noResults: "لا توجد نتائج بعد — اكتب أعلاه واضغط Enter." },
+    hi: { searchBtn: "खोजें", titleSearch: "खोज", subtitle: "AllyDesign ब्रह्मांड में खोजें — ऐप्स, सिक्के, सदस्यताएँ और बहुत कुछ।",
+          pills: { memberships:"सदस्यताएँ", coin:"सिक्का", app:"ऐप्स", vault:"वॉल्ट", friend:"मित्र", alien:"एलियन", docs:"दस्तावेज़", home:"मुखपृष्ठ" },
+          placeholder: "AllyDesign में खोजें…", noResults: "अभी कोई परिणाम नहीं — ऊपर टाइप करें और Enter दबाएँ।" },
+    zh: { searchBtn: "搜索", titleSearch: "搜索", subtitle: "搜索 AllyDesign 世界 — 应用、代币、会员等。",
+          pills: { memberships:"会员", coin:"代币", app:"应用", vault:"保险库", friend:"好友", alien:"外星人", docs:"文档", home:"主页" },
+          placeholder: "在 AllyDesign 中搜索…", noResults: "暂无结果 — 在上方输入后按回车。" },
+    ja: { searchBtn: "検索", titleSearch: "検索", subtitle: "AllyDesign ユニバースを検索 — アプリ、コイン、メンバーシップなど。",
+          pills: { memberships:"メンバーシップ", coin:"コイン", app:"アプリ", vault:"ボールト", friend:"フレンド", alien:"エイリアン", docs:"ドキュメント", home:"ホーム" },
+          placeholder: "AllyDesign を検索…", noResults: "結果はまだありません — 上で入力して Enter を押してください。" },
+    ko: { searchBtn: "검색", titleSearch: "검색", subtitle: "AllyDesign 세계를 검색하세요 — 앱, 코인, 멤버십 등.",
+          pills: { memberships:"멤버십", coin:"코인", app:"앱", vault:"볼트", friend:"친구", alien:"외계인", docs:"문서", home:"홈" },
+          placeholder: "AllyDesign에서 검색…", noResults: "결과가 아직 없습니다 — 위에 입력하고 Enter를 누르세요." }
+  };
+
+  // -------- Persistent UI language (no localStorage rewrites needed) --------
+  function setLang(code) {
+    const t = i18n[code] || i18n.en;
+    document.getElementById("searchBtn").textContent  = t.searchBtn;
+    document.querySelector('[data-i18n="titleSearch"]').textContent = t.titleSearch;
+    document.querySelector('[data-i18n="subtitle"]').textContent    = t.subtitle;
+    document.getElementById("searchInput").placeholder = t.placeholder;
+    document.getElementById("noResults").textContent   = t.noResults;
+    document.querySelectorAll('.quick-links span').forEach(el => {
+      const k = el.dataset.key; if (!k) return;
+      el.textContent = t.pills[k] || el.textContent;
+    });
+    try { localStorage.setItem("allydesign:lang", code); } catch {}
+  }
+
+  // -------- Anonymous search via the existing assets/search.js ------------
+  // We dynamically import the asset's WebSearch namespace so this page
+  // doesn't ship its own embed, then dispatch on user input.
+  function loadSearchEngine(callback) {
+    if (window.WebSearch) return callback(window.WebSearch);
+    const s = document.createElement("script");
+    s.src = "../assets/search.js"; s.async = true;
+    s.onload = () => callback(window.WebSearch);
+    document.body.appendChild(s);
+  }
+
+  // Cache results in localStorage so repeat visits are silent.
+  const CACHE = "allysearch:v1";
+  function cacheGet(q) { try { const raw = localStorage.getItem(CACHE); if (!raw) return null; const o = JSON.parse(raw); return o[q]; } catch { return null; } }
+  function cachePut(q, results) {
+    try {
+      const raw = localStorage.getItem(CACHE) || "{}";
+      const o = JSON.parse(raw);
+      o[q] = { results, at: Date.now() };
+      localStorage.setItem(CACHE, JSON.stringify(o));
+    } catch {}
+  }
+
+  // -------- Render + run ---------------------------------------------------
+  const resultList  = document.getElementById("resultList");
+  const noResultsEl = document.getElementById("noResults");
+  const errCard     = document.getElementById("errCard");
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function paint(results, query) {
+    resultList.innerHTML = "";
+    if (!results || results.length === 0) {
+      noResultsEl.style.display = "block";
+      return;
+    }
+    noResultsEl.style.display = "none";
+    for (const r of results) {
+      const card = document.createElement("div");
+      card.className = "result-card";
+      card.innerHTML = `
+        <div class="r-title">${escapeHtml(r.title || query)}</div>
+        <div class="r-desc">${escapeHtml(r.snippet || "")}</div>
+        ${r.url ? `<a class="r-url" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.url)}</a>` : ""}
+      `;
+      resultList.appendChild(card);
+    }
+  }
+
+  async function runQuery(q) {
+    q = (q || "").trim();
+    errCard.style.display = "none";
+    if (!q) {
+      noResultsEl.style.display = "block";
+      noResultsEl.textContent = (i18n[document.getElementById("langSelect").value] || i18n.en).noResults;
+      resultList.innerHTML = "";
+      return;
+    }
+    const cached = cacheGet(q);
+    if (cached) { paint(cached.results, q); return; }
+
+    loadSearchEngine(async (Engine) => {
+      try {
+        const out = await Engine.results(q);
+        const list = (out && out.results) || [];
+        cachePut(q, list);
+        paint(list, q);
+      } catch (e) {
+        errCard.textContent = "search failed: " + (e.message || e);
+        errCard.style.display = "block";
+        noResultsEl.style.display = "none";
+        resultList.innerHTML = "";
+      }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const input = document.getElementById("searchInput");
+    const btn   = document.getElementById("searchBtn");
+    input.addEventListener("input", () => runQuery(input.value));
+    input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); runQuery(input.value); } });
+    btn.addEventListener("click", () => runQuery(input.value));
+    document.querySelectorAll(".quick-links span").forEach(el => {
+      el.addEventListener("click", () => { input.value = el.textContent.trim(); runQuery(input.value); });
+    });
+    const saved = (function(){ try { return localStorage.getItem("allydesign:lang"); } catch { return null; } })();
+    if (saved && i18n[saved]) {
+      document.getElementById("langSelect").value = saved;
+      setLang(saved);
+    } else {
+      setLang("en");
+    }
+  });
+  </script>
+</body>
+</html>

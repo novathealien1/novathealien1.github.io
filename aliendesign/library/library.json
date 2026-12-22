@@ -234,6 +234,19 @@
       "dependencies": [],
       "status": "current-2026",
       "notes": "Paginates up to 5,000 issues, filter / sort / search, 50 per page, with graceful rate-limit handling."
+    },
+    {
+      "id": "aliendesign-search",
+      "Title": "AllyDesign Search",
+      "file": "aliendesign/search.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/search.js",
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Multilingual search hub. 12 locales, q&d chip pills, anonymous DuckDuckGo + Wikipedia backing (assets/search.js), localStorage cache, no API keys."
     }
   ]
 }
