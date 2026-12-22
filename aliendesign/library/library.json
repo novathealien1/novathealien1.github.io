@@ -489,6 +489,23 @@
       ],
       "status": "current-2026",
       "notes": "Brick 6 of the Alien 2.0 codex (the snippet filed it as Brick 5, but that slot is already the Anti-Scam Engine). Two-up compare against the Big Platforms and a 4-tier per-view payout ladder (25/K/50/K/100/K/250K). Snippet <style> extended assets/alien-tube.css so tube + payouts share one stylesheet. CTAs wired: Claim Your Share -> /nova-pay.html, Full Rate Sheet -> /alien-tube.html. Footer caption Tech Alien \u00b7 powered by Nova 2.0."
+    },
+    {
+      "id": "brick-07-our-story",
+      "title": "Our Story \u00b7 Brick 07 founding lore",
+      "file": "brick-07-our-story.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-tube.css",
+        "assets/theme.css"
+      ],
+      "uses": [
+        "/codex-bricks/04-alaska-data-center.html",
+        "/alien-payouts.html",
+        "/alien-tube.html"
+      ],
+      "status": "current-2026",
+      "notes": "Brick 7 of the Alien 2.0 codex (the snippet filed it as Brick 6, but that slot is the Payouts rate sheet). 4 founding-chapter cards + the founder-pull-quote. Inline <style> extended assets/alien-tube.css (.chap / .chap .n / .chap .card / .quote). Built-in-PA / Cooled-in-Alaska line + Tech Alien \u00b7 powered by Nova 2.0 footer. No product CTAs \u2014 chapter-only."
     }
   ]
 }

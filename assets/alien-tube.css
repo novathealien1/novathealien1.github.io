@@ -118,6 +118,41 @@ h1 span{ color:var(--teal); }
   font-size:12px; opacity:.4; letter-spacing:1px;
 }
 
+/* ==== story (brick-07 / brick-chapter rows + pull-quote) ==== */
+.chap{
+  display:flex; gap:22px; margin-bottom:28px;
+}
+.chap .n{
+  font-size:13px; letter-spacing:2px; color:var(--teal);
+  min-width:60px; padding-top:4px;
+  font-variant-numeric:tabular-nums;
+}
+.chap .card{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:16px; padding:22px;
+}
+.chap h3{
+  font-size:18px; color:var(--teal); margin-bottom:8px;
+}
+.chap p{
+  font-size:15px; opacity:.8; line-height:1.6; color:#eafff8;
+}
+.quote{
+  background:rgba(15,224,181,.08);
+  border:1px solid var(--line);
+  border-radius:16px; padding:26px; margin:36px 0;
+  text-align:center;
+}
+.quote .q{
+  font-size:20px; font-style:italic; line-height:1.5; color:#eafff8;
+}
+.quote .who{
+  margin-top:12px;
+  font-size:13px; letter-spacing:2px;
+  color:var(--teal); text-transform:uppercase;
+}
+
 @media (max-width:720px){
   .pay-card{ flex-direction:column; align-items:flex-start; }
   .compare{ grid-template-columns:1fr; }
