@@ -35,6 +35,12 @@
       "name": "Alien Design",
       "ico": "🎛️",
       "tag": "docs"
+    },
+    {
+      "file": "aliendesign/code-composer-studio.html",
+      "name": "Code Composer Studio",
+      "ico": "🧪",
+      "tag": "ide · c compiler · av"
     }
   ]
 }
