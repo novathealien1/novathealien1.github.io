@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien 2.0 · NLV Build Log · 2026-12-18" />
+  <meta property="og:description" content="16 bricks sealed — 11 defense modules + 5 UI surfaces. Punch list below. Tech Alien." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien 2.0 · NLV Build Log" />
+  <meta name="twitter:description" content="Nova Vault System v2 — 16 bricks reviewed & sealed." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien 2.0 · NLV Build Log — 2026-12-18. Nova Vault System v2 — 16 bricks reviewed & sealed; 11 defense modules + 5 UI surfaces. Punch list of the 5 items still to weld. Tech Alien." />
+
+<title>Alien 2.0 · NLV Build Log · 2026-12-18</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/alien-tube.css" />
+<style>
+  /* page-specific layout: a build-log, not a landing */
+  .log-wrap{ max-width: 920px; }
+  pre.log{
+    font-family: 'Courier New', ui-monospace, monospace;
+    background: var(--panel);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    padding: 22px 20px;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre;
+    overflow-x: auto;
+    margin: 16px 0 30px;
+  }
+  pre.log b{ color: var(--accent); }
+  pre.log .done{ color: #7dff8a; }
+  pre.log .grip{ color: #ffb84d; }
+  pre.log .head{ color: #5bb4ff; }
+  .stat-row{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+  .pill{
+    background: var(--glass);
+    border:1px solid var(--edge);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .pill .k{
+    font-size: 12px;
+    letter-spacing: 2px; text-transform: uppercase;
+    opacity: .65;
+  }
+  .pill .v{
+    font-size: 24px;
+    color: var(--accent);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin-top: 6px;
+  }
+  .pill.danger .v{ color: #ff7a85; }
+  .group{
+    background: var(--glass);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+  }
+  .group h3{
+    font-size: 14px; letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .group ul{ list-style: none; }
+  .group li{
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--edge);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .group li:last-child{ border-bottom: none; }
+  .group li .check{
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display:inline-grid; place-items:center;
+    background: rgba(125,255,138,.16);
+    color: #7dff8a;
+    border: 1px solid rgba(125,255,138,.5);
+    font-size: 13px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .group li .check.todo{
+    background: rgba(255,184,77,.12);
+    color: #ffb84d;
+    border-color: rgba(255,184,77,.5);
+  }
+  .punch h2{ margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="at-aurora"></div>
+<div class="wrap log-wrap">
+  <span class="tag">ALIEN 2.0 · NLV BUILD LOG · 2026-12-18</span>
+
+  <h1>NOVA VAULT <span>SYSTEM v2</span></h1>
+  <p class="sub">16 bricks reviewed &amp; sealed — defense modules (11) + UI surfaces (5). Punch list below keeps the seam honest.</p>
+
+  <div class="stat-row">
+    <div class="pill"><div class="k">Bricks sealed</div><div class="v">16 / 16</div></div>
+    <div class="pill"><div class="k">Defense modules</div><div class="v">11</div></div>
+    <div class="pill"><div class="k">UI surfaces</div><div class="v">5</div></div>
+    <div class="pill danger"><div class="k">Open items</div><div class="v">5</div></div>
+  </div>
+
+<pre class="log">📦 <b>NLV BUILD LOG</b> — <span class="head">2026-12-18</span> (GitHub app)
+Build: Nova Vault System v2 — <span class="done">16 bricks reviewed &amp; sealed</span>
+
+<span class="head">DEFENSE MODULES (11):</span>
+- Config / identity lock (HMAC, constant-time verify) <span class="done">✅</span>
+- Watchdog &amp; health-probe                                              <span class="done">✅</span>
+- Advisor / NovaGuard / containment                                     <span class="done">✅</span>
+- Signal vault / shield cabinet                                         <span class="done">✅</span>
+- Router (master gate)                                                  <span class="done">✅</span>
+- Gearbox (casefiles, persistence)                                      <span class="done">✅</span>
+- Key primitive                                                         <span class="done">✅</span>
+- Heartbeat (rhythm / size health check)                                <span class="done">✅</span>
+- Shield (default-deny, human override, quarantine)                    <span class="done">✅</span>
+
+<span class="head">UI (5):</span>
+- Vault progress bar (shell + tiers)                                    <span class="done">✅</span>
+- feedNLV paint engine                                                  <span class="done">✅</span>
+- loadNLV / renderNLV loader+renderer                                   <span class="done">✅</span>
+- Boot sequence                                                         <span class="done">✅</span>
+- Engine console (KPI cards, Mint / Burn / Report)                      <span class="done">✅</span>
+
+<span class="head">OPEN ITEMS TO WELD:</span>
+- one bootable nova2.py                                                 <span class="grip">⏳</span>
+- wire the 3 engine verbs to live state                                <span class="grip">⏳</span>
+- scarcity rule for mint                                                <span class="grip">⏳</span>
+- route every master gate through the identity signature               <span class="grip">⏳</span>
+- cap _harden                                                           <span class="grip">⏳</span></pre>
+
+  <div class="group">
+    <h3>Defense · 11 sealed</h3>
+    <ul>
+      <li><span class="check">✓</span>Config / identity lock (HMAC, constant-time verify)</li>
+      <li><span class="check">✓</span>Watchdog &amp; health-probe</li>
+      <li><span class="check">✓</span>Advisor / NovaGuard / containment</li>
+      <li><span class="check">✓</span>Signal vault / shield cabinet</li>
+      <li><span class="check">✓</span>Router (master gate)</li>
+      <li><span class="check">✓</span>Gearbox (casefiles, persistence)</li>
+      <li><span class="check">✓</span>Key primitive</li>
+      <li><span class="check">✓</span>Heartbeat (rhythm / size health check)</li>
+      <li><span class="check">✓</span>Shield (default-deny, human override, quarantine)</li>
+    </ul>
+  </div>
+
+  <div class="group">
+    <h3>UI · 5 sealed</h3>
+    <ul>
+      <li><span class="check">✓</span>Vault progress bar (shell + tiers)</li>
+      <li><span class="check">✓</span>feedNLV paint engine</li>
+      <li><span class="check">✓</span>loadNLV / renderNLV loader + renderer</li>
+      <li><span class="check">✓</span>Boot sequence</li>
+      <li><span class="check">✓</span>Engine console (KPI cards, Mint / Burn / Report)</li>
+    </ul>
+  </div>
+
+  <div class="punch">
+    <h2>OPEN ITEMS <span>TO WELD</span></h2>
+    <p class="sub">Five stitches still open from the 16-brick seal. Each one is a named seam on the engine; closing all five moves NLV from "sealed" to "running".</p>
+    <div class="group">
+      <ul>
+        <li><span class="check todo">1</span>One bootable <code>nova2.py</code> — single entrypoint that owns the boot ritual so the modules stop fighting over who starts first.</li>
+        <li><span class="check todo">2</span>Wire the 3 engine verbs (Mint / Burn / Report) to live state instead of stub inputs.</li>
+        <li><span class="check todo">3</span>Scarcity rule for mint — cap and decay so issuance stops being a function of clock-tick.</li>
+        <li><span class="check todo">4</span>Route every master gate through the identity signature — Router, Shield, Gearbox must HMAC-verify before they act.</li>
+        <li><span class="check todo">5</span>Cap <code>_harden</code> — lock the upper bound so no module can quietly widen its own permissions at runtime.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot">ALIEN 2.0 · BUILT IN PA · COOLED IN ALASKA · Tech Alien · powered by Nova 2.0</div>
+</div>
+</body>
+</html>

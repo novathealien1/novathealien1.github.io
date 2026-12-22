@@ -605,6 +605,19 @@
       "uses": [],
       "status": "current-2026",
       "notes": "Founder-mark surface for ALIEN 2.0. Single pre.signature block hosting the canonical brand mark (\ud83d\udef8 NOVA ALIEN - ALIEN OS / \ud83d\udd8b\ufe0f CLM \u00b7 Christopher Leigh Mann / The original is alive. Copies are just echoes. / Bentleyville \u00b7 PA \u00b7 Earth). Spans rocket/accent, rapier/blue, soul/amber and earth/green color tokens to mirror the rest of the codebase. Paired with humans.txt in /humans.txt so the originator is named in both machine- and human-readable form."
+    },
+    {
+      "id": "novavault-build-log-2026-12-18",
+      "title": "NLV Build Log \u00b7 2026-12-18 (16 bricks sealed)",
+      "file": "build-log-2026-12-18.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-tube.css",
+        "assets/theme.css"
+      ],
+      "uses": [],
+      "status": "current-2026",
+      "notes": "Nova Vault System v2 \u2014 sealed-brick manifest (defense x11, UI x5) + 5-item punch list (one bootable nova2.py / 3 engine verbs to live state / scarcity rule for mint / master gates through identity sig / cap _harden). Monospace pre.log block keeps the typed terminal feel; flipped check rows on the UI/Defense groups and todo rows on the punch list. Designed as the engagement artifact for code review + sign-off on the open items."
     }
   ]
 }
