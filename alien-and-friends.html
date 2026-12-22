@@ -10,6 +10,26 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306101a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%232ee6a8'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="assets/cta.css" />
   <style>
+    .sticker-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      padding-top: 8px; border-top: 1px dashed var(--edge);
+    }
+    .sticker-bar .label { font-size: 11px; color: var(--muted); margin-right: 4px; align-self: center; }
+    .sticker {
+      width: 24px; height: 24px; cursor: pointer;
+      background: rgba(255,255,255,.04); border-radius: 6px; padding: 2px;
+      transition: transform .08s ease, background .12s ease;
+    }
+    .sticker:hover { background: rgba(46,230,168,.12); transform: scale(1.18); }
+    .sticker:active { transform: scale(0.95); }
+    .sticker-chip {
+      display: inline-flex; vertical-align: -6px; width: 22px; height: 22px;
+      margin: 0 2px;
+    }
+    .post .sticker-strip {
+      display: flex; gap: 4px; margin-top: 8px;
+      opacity: 0.65;
+    }
     :root {
       --bg:#04070d; --panel:#0a1220; --panel-2:#0f1b2d; --edge:#1a2740; --edge-strong:#2a4068;
       --text:#e6f1ff; --muted:#8aa2c0; --accent:#2ee6a8; --accent-2:#5bb4ff;
@@ -125,6 +145,9 @@
     <section class="feed">
       <div class="composer">
         <textarea id="composer" placeholder="What is the vessel thinking about?"></textarea>
+        <div class="sticker-bar" id="stickerBar">
+          <span class="label">stickers</span>
+        </div>
         <div class="row">
           <span class="chosen">Posting as <b id="chosenChar">The Alien</b></span>
           <span class="spacer" style="flex:1;"></span>
@@ -157,14 +180,96 @@
     { id:"seed-7", char:"droid",  text:"Self-diagnostic: pad grid responsive, transport cursor aligned, no stuck oscillators. Power draw nominal.", ts: Date.now() - 1000*60*45 }
   ];
 
+  /* ===== Alien sticker module ============================================== *
+   * Custom alien-headed emoji set. Pair a regular expression emoji face with
+   * an alien head silhouette so every "alien:" tile reads at a glance. The
+   * underlying expression emoji stays in the SVG so the face reads the same
+   * in plain-text fallback paths. Inline SVG keeps everything self-hosted
+   * with zero CDN / font dependencies.                                   */
+  const ALIEN_FACE_PALETTE = {
+    head:  "#a78bfa",       // violet alien head ring
+    hair:  "#7c3aed",
+    skin:  "#a78bfa",
+    eyes:  "#1a0f33"
+  };
+  const BIRD_PALETTE = {
+    body:  "#fbbf24",
+    wing:  "#f59e0b",
+    beak:  "#ea580c",
+    eye:   "#1a0f33"
+  };
+  function alienSticker(exprEmoji, alt) {
+    const a = ALIEN_FACE_PALETTE;
+    // Head, eyes, antennae, plus the expression glyph floating in front.
+    return `
+      <svg class="sticker ${alt}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-label="alien ${alt} sticker" role="img">
+        <defs>
+          <radialGradient id="g-${alt}" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="${a.head}" stop-opacity="1"/>
+            <stop offset="100%" stop-color="${a.hair}" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="12" cy="4" rx="1.2" ry="2.4" fill="${a.hair}"/>
+        <circle cx="11.5" cy="3.7" r="0.6" fill="${a.head}"/>
+        <circle cx="12.5" cy="3.7" r="0.6" fill="${a.head}"/>
+        <ellipse cx="12" cy="12" rx="7" ry="8.5" fill="url(#g-${alt})" stroke="${a.hair}" stroke-width="0.6"/>
+        <ellipse cx="9"  cy="10.5" rx="1.4" ry="1.9" fill="${a.eyes}" transform="rotate(-12 9 10.5)"/>
+        <ellipse cx="15" cy="10.5" rx="1.4" ry="1.9" fill="${a.eyes}" transform="rotate(12 15 10.5)"/>
+        <circle cx="9"  cy="10.2" r="0.45" fill="#ffffff"/>
+        <circle cx="15" cy="10.2" r="0.45" fill="#ffffff"/>
+        <text x="12" y="17" font-size="9" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, sans-serif">${exprEmoji}</text>
+      </svg>
+    `;
+  }
+  function birdSticker(exprEmoji, alt) {
+    const b = BIRD_PALETTE;
+    return `
+      <svg class="sticker ${alt}" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-label="chick ${alt} sticker" role="img">
+        <circle cx="10" cy="12" r="6.5" fill="${b.body}" stroke="${b.wing}" stroke-width="0.6"/>
+        <path d="M4 12 q-3 -2 0 -4 q2 1 0 4 z" fill="${b.wing}"/>
+        <path d="M16 13 l3 -1 l-3 2 z" fill="${b.beak}"/>
+        <circle cx="12" cy="10" r="0.7" fill="${b.eye}"/>
+        <text x="10" y="16" font-size="8" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, sans-serif">${exprEmoji}</text>
+      </svg>
+    `;
+  }
+  // The sticker roster mirrors the user's request: alien-headed expressions
+  // plus a chick variant for the bird faces, all custom SVG so the page
+  // renders without a font install.
+  const STICKERS = [
+    { id:"alien-laugh",   emoji:"😂", head:"alien" },
+    { id:"alien-kiss",    emoji:"😘", head:"alien" },
+    { id:"alien-shy",     emoji:"🥰", head:"alien" },
+    { id:"alien-love",    emoji:"😍", head:"alien" },
+    { id:"alien-mind",    emoji:"🤯", head:"alien" },
+    { id:"alien-exhale",  emoji:"😮‍💨", head:"alien" },
+    { id:"alien-cry",     emoji:"🥹", head:"alien" },
+    { id:"alien-wink",    emoji:"😜", head:"alien" },
+    { id:"alien-sob",     emoji:"😭", head:"alien" },
+    { id:"alien-huff",    emoji:"😤", head:"alien" },
+    { id:"alien-laugh2",  emoji:"😆", head:"alien" },
+    { id:"alien-happy",   emoji:"😄", head:"alien" },
+    { id:"alien-grin",    emoji:"😀", head:"alien" },
+    { id:"alien-bird",    emoji:"🐤", head:"alien" },
+    { id:"alien-beam",    emoji:"😁", head:"alien" },
+    { id:"alien-drool",   emoji:"🤤", head:"alien" },
+    { id:"alien-blush",   emoji:"😃", head:"alien" },
+    { id:"bird-laugh",    emoji:"😂", head:"bird" },
+    { id:"bird-rofl",     emoji:"🤣", head:"bird" },
+    { id:"bird-tears",    emoji:"😅", head:"bird" },
+    { id:"bird-smile",    emoji:"😁", head:"bird" }
+  ];
+
   /* ===== Storage ========================================================= */
   const STORAGE_KEY = "alienFriendsFeed:v1";
   function load() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null; } catch { return null; }
   }
   function save(posts) { localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); }
-  function resetSeed() { save(SEED_POSTS.slice()); render(); }
-  function clearAll() { save([]); render(); }
+  function resetSeed() { save(SEED_POSTS.slice()); render();
+    renderStickers(); }
+  function clearAll() { save([]); render();
+    renderStickers(); }
   function exportJson() {
     const blob = new Blob([JSON.stringify(load() || [], null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -179,7 +284,8 @@
       input.addEventListener("change", () => {
         const f = input.files && input.files[0]; if (!f) return resolve();
         const reader = new FileReader();
-        reader.onload = () => { try { save(JSON.parse(String(reader.result || "[]"))); render(); } catch(e){ alert("invalid JSON: " + e.message); } resolve(); };
+        reader.onload = () => { try { save(JSON.parse(String(reader.result || "[]"))); render();
+    renderStickers(); } catch(e){ alert("invalid JSON: " + e.message); } resolve(); };
         reader.onerror = () => resolve();
         reader.readAsText(f);
       }, { once: true });
@@ -262,6 +368,34 @@
     }));
   }
 
+  function renderStickers() {
+    const bar = $("stickerBar");
+    if (!bar) return;
+    bar.innerHTML = '<span class="label">stickers</span>' + STICKERS.map(s =>
+      `<button class="sticker" type="button" data-sticker="${s.id}" title="${s.id}">
+        ${s.head === "alien" ? alienSticker(s.emoji, s.id) : birdSticker(s.emoji, s.id)}
+       </button>`
+    ).join("");
+    bar.querySelectorAll("[data-sticker]").forEach(btn => btn.addEventListener("click", () => {
+      const id = btn.dataset.sticker;
+      const ta = $("composer");
+      const tok = `  :${id}:  `;
+      ta.value = (ta.value || "") + tok;
+      ta.focus();
+      ta.selectionStart = ta.selectionEnd = ta.value.length;
+    }));
+  }
+  function inlineStickerChip(id) {
+    const s = STICKERS.find(x => x.id === id);
+    if (!s) return `:${id}:`;
+    return `<span class="sticker-chip">${s.head === "alien" ? alienSticker(s.emoji, s.id) : birdSticker(s.emoji, s.id)}</span>`;
+  }
+  function stickerify(text) {
+    return escapeHtml(text).replace(/:([a-z0-9\-]+):/g, (m, id) => {
+      return STICKERS.find(s => s.id === id) ? `\u0001${id}\u0002` : m;
+    }).replace(/\u0001([a-z0-9\-]+)\u0002/g, (_, id) => inlineStickerChip(id));
+  }
+
   function renderFeed() {
     const feed = $("feed");
     const sorted = posts
@@ -280,7 +414,7 @@
               <span class="handle">${c.handle}</span>
               <span class="time">· ${relativeTime(p.ts)}${Number.isFinite(p.id) ? "" : " · seed"}</span>
             </div>
-            <div class="text">${escapeHtml(p.text)}</div>
+            <div class="text">${stickerify(p.text)}</div>
             <div class="actions">
               ${su("twitter","𝕏 post")}
               ${su("linkedin","in share")}
@@ -333,6 +467,7 @@
       if (confirm("Clear all posts?")) clearAll();
     });
     render();
+    renderStickers();
   }
   document.addEventListener("DOMContentLoaded", boot);
   </script>
