@@ -57,6 +57,10 @@
 
     .empty, .err { color: var(--muted); text-align: center; padding: 24px; font-size: var(--type-sm); }
     .err { color: var(--err); }
+    .pager { padding: 10px 14px; text-align: center; color: var(--muted); font-size: var(--type-sm); list-style: none; }
+    .pager a { color: var(--accent); text-decoration: none; cursor: pointer; padding: 4px 8px; border: 1px solid var(--edge); border-radius: var(--r-md); margin: 0 6px; }
+    .pager a:hover { border-color: var(--accent); }
+    .pager a.disabled { color: var(--muted); pointer-events: none; opacity: .5; }
 
     .noscript { padding: 24px; color: var(--warn); border: 1px dashed rgba(255,184,77,.4); border-radius: var(--r-md); margin: 24px 0; }
   </style>
@@ -99,101 +103,22 @@
   </main>
 
   <script>
-  // Fetches from the public, unauthenticated REST API.
-  // MAX_PAGES stays low so GitHub's 60-req-per-hour IP cap is not exhausted
-  // by a refresh spam. 5 pages x 100 issues = 500 issues per visit.
-  const REPO  = "novathealien1/novathealien1.github.io";
-  const MAX_PAGES = 5;
-  const PER_PAGE  = 100;
-
-  const list   = document.getElementById("list");
-  const empty  = document.getElementById("empty");
-  const totals = document.getElementById("totals");
-  const q      = document.getElementById("q");
-  const state  = document.getElementById("state");
-  const sort   = document.getElementById("sort");
-
-  let issues = [];
-
-  async function fetchAll() {
-    list.innerHTML = '<li class="empty">loading issues…</li>';
-    totals.textContent = "fetched 0";
-    const out = [];
-    for (let page = 1; page <= MAX_PAGES; page++) {
-      const url = `https://api.github.com/repos/${REPO}/issues?state=all&per_page=${PER_PAGE}&page=${page}`;
-      try {
-        const r = await fetch(url, { headers: { "Accept": "application/vnd.github+json" } });
-        if (!r.ok) {
-          if (r.status === 403) {
-            list.innerHTML = '<li class="err">GitHub rate-limit hit. Try again in a few minutes.</li>';
-            return [];
-          }
-          throw new Error(`HTTP ${r.status}`);
-        }
-        const batch = await r.json();
-        if (!Array.isArray(batch) || batch.length === 0) break;
-        // Issues only (no PRs in this repo, but filter anyway).
-        out.push(...batch.filter(x => !x.pull_request));
-        if (batch.length < PER_PAGE) break;
-      } catch (e) {
-        list.innerHTML = `<li class="err">failed to load: ${String(e.message || e)}</li>`;
-        return [];
-      }
-    }
-    issues = out;
-    totals.textContent = `fetched ${issues.length} issue(s)`;
-    return issues;
-  }
-
-  function filtered() {
-    const term = (q.value || "").trim().toLowerCase();
-    const wantState = state.value;
-    let rows = issues.filter(x => {
-      if (wantState === "open"   && x.state !== "open")   return false;
-      if (wantState === "closed" && x.state !== "closed") return false;
-      if (!term) return true;
-      if (String(x.number).includes(term)) return true;
-      return (x.title || "").toLowerCase().includes(term);
+  // Live issues board lifted from inline script into assets/issues-board.js
+  // so the page is just a host. Cap is now 5_000 issues (was 500), with a
+  // pagination of 50 per page, plus number-asc/desc and a real pager.
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!window.Alien2Board) return;
+    window.Alien2Board.mount({
+      list:   document.getElementById("list"),
+      empty:  document.getElementById("empty"),
+      totals: document.getElementById("totals"),
+      q:      document.getElementById("q"),
+      state:  document.getElementById("state"),
+      sort:   document.getElementById("sort"),
+      button: document.getElementById("btnRefresh")
     });
-    if (sort.value === "created-desc") rows.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-    if (sort.value === "created-asc")  rows.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
-    if (sort.value === "comments-desc") rows.sort((a,b) => (b.comments||0) - (a.comments||0));
-    return rows;
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-  }
-
-  function render() {
-    const rows = filtered();
-    list.innerHTML = "";
-    if (rows.length === 0) { empty.hidden = false; return; }
-    empty.hidden = true;
-    for (const x of rows) {
-      const li = document.createElement("li");
-      li.className = "issue";
-      const when = new Date(x.created_at).toISOString().slice(0,10);
-      li.innerHTML = `
-        <span class="badge ${x.state}">${x.state}</span>
-        <span>
-          <div class="title">#${x.number} ${escapeHtml((x.title || "").slice(0, 140))}</div>
-          <div class="meta">opened ${when} · ${x.comments || 0} comment(s) · by ${escapeHtml((x.user && x.user.login) || "?")}</div>
-        </span>
-        <a class="open" target="_blank" rel="noopener noreferrer" href="${x.html_url}">open ↗</a>
-      `;
-      list.appendChild(li);
-    }
-  }
-
-  async function refresh() { await fetchAll(); render(); }
-
-  q.addEventListener("input", render);
-  state.addEventListener("change", render);
-  sort.addEventListener("change", render);
-  document.getElementById("btnRefresh").addEventListener("click", refresh);
-
-  document.addEventListener("DOMContentLoaded", refresh);
+  });
   </script>
+  <script src="assets/issues-board.js" defer></script>
 </body>
 </html>
