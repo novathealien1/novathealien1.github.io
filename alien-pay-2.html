@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Pay 2.0 · tap to pay" />
+  <meta property="og:description" content="Tap the hex. Pay $25. Balance updates live. Tap Active indicator. Glassy contact-less widget." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Pay 2.0 · tap to pay" />
+  <meta name="twitter:description" content="Tap the hex. Pay $25. Balance updates live. Tap Active indicator. Glassy contact-less widget." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Pay 2.0 — tap-to-pay hex widget. Pure single-file interface, updated live balance on tap." />
+
+<title>Alien Pay 2.0</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<style>
+  :root{
+    --bg:#0B1210; --bg2:#0E1A16; --glass:rgba(255,255,255,0.04);
+    --neon:#33FF99; --neon-dim:#1FBF73; --txt:#C8F7DC; --dim:#6FA98A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif;}
+  body{background:radial-gradient(1200px 700px at 80% -10%,#123A2A 0%,var(--bg) 55%);color:var(--txt);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px;user-select:none;}
+  header.nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px;
+    background: rgba(11,18,16,.7); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    color: var(--text); font-family: var(--sans); font-size: 12px; z-index: 10;
+  }
+  header .brand { font: 700 13px var(--mono); color: var(--neon); letter-spacing: 1px; }
+  header .crumb { color: var(--muted); }
+  header .spacer { flex: 1; }
+  header a.btn { padding: 6px 12px; font: 12px/1.4 inherit;
+                   background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+                   color: var(--text); text-decoration: none; border-radius: var(--r-md); }
+  header a.btn:hover { border-color: var(--neon); color: var(--neon); }
+  main { margin-top: 56px; }    /* leave room for sticky nav */
+
+  .top{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:1px;}
+  .logo span{color:var(--neon);font-size:1.3em;}
+  .live{font-size:.7em;color:var(--neon);border:1px solid var(--neon);padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:1px;animation:pulse 1.6s infinite;}
+  @keyframes pulse{50%{opacity:.35;}}
+
+  .card{width:100%;max-width:420px;background:var(--glass);border:1px solid rgba(51,255,153,.18);border-radius:22px;padding:22px;backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 30px rgba(51,255,153,.06);}
+  .balance{font-size:.75em;color:var(--dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;}
+  .amount{font-size:2.4em;font-weight:800;color:var(--neon);text-shadow:0 0 20px rgba(51,255,153,.45);}
+  .meta{display:flex;justify-content:space-between;margin-top:14px;color:var(--dim);font-size:.8em;}
+
+  .payzone{width:100%;max-width:420px;margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .payzone-hex{
+    position: relative;
+    display: grid; place-items: center;
+    width: 130px; height: 130px;
+    cursor: pointer;
+    transition: transform .2s;
+    filter: drop-shadow(0 0 18px rgba(51,255,153,.35));
+  }
+  .payzone-hex:active{transform:scale(.92);}
+  .payzone-hex svg{position:absolute;inset:0;width:100%;height:100%;}
+  .payzone-hex p{position:relative;font-size:.7em;font-weight:700;letter-spacing:1px;color:#06251A;text-transform:uppercase;text-align:center;}
+
+  .hint{color:var(--dim);font-size:.85em;text-align:center;line-height:1.5;}
+  .hint b{color:var(--neon);}
+
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:#0E2A1E;border:1px solid var(--neon);color:var(--neon);padding:12px 22px;border-radius:30px;font-weight:700;transition:transform .3s;opacity:0;}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+  footer { width: 100%; max-width: 420px; margin-top: 24px; color: var(--muted); font-size: 11px; text-align: center; }
+</style>
+</head>
+<body>
+
+  <header class="nav" role="banner">
+    <span class="brand">∴ Alien Pay 2.0</span>
+    <span class="crumb">/alien-pay-2.html · tap-to-pay hex widget</span>
+    <span class="spacer"></span>
+    <a class="btn" href="/">Launchpad</a>
+    <a class="btn" href="/alien-pay.html">Card ↗</a>
+    <a class="btn" href="/nova-pay.html">Phone ↗</a>
+  </header>
+
+  <main>
+    <div class="top">
+      <div class="logo"><span>◈</span> ALIEN PAY <span style="font-size:.9em">2.0</span></div>
+      <div class="live" aria-label="Tap Active">● Tap Active</div>
+    </div>
+
+    <div class="card">
+      <div class="balance">Available</div>
+      <div class="amount" id="balance">$1,000.00</div>
+      <div class="meta">
+        <span>◈ ALIEN · DIGITAL CARD</span>
+        <span>100K READY</span>
+      </div>
+    </div>
+
+    <div class="payzone">
+      <div class="payzone-hex" id="payBtn" role="button" tabindex="0" aria-label="Tap to pay 25 dollars">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon points="50,5 92,27 92,73 50,95 8,73 8,27" fill="#33FF99"/>
+        </svg>
+        <p>Tap<br>to Pay</p>
+      </div>
+      <div class="hint">Hold your device near the terminal.<br><b>Alien Pay</b> handles the rest.</div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Payment sent · $25.00 ✓</div>
+
+    <footer>Alien Pay 2.0 · single-file widget · Tech Alien</footer>
+  </main>
+
+<script>
+  const payBtn   = document.getElementById('payBtn');
+  const toast    = document.getElementById('toast');
+  const balance  = document.getElementById('balance');
+  let bal        = 1000;
+
+  function pay(amount){
+    if (bal < amount) { showToast("Insufficient funds 👽"); return; }
+    bal = Math.round((bal - amount) * 100) / 100;
+    balance.textContent = '$' + bal.toFixed(2);
+    showToast('Payment sent · $' + amount.toFixed(2) + ' ✓');
+  }
+
+  function activatePay(event){
+    if (event && event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+    pay(25);
+  }
+
+  payBtn.addEventListener('click',     activatePay);
+  payBtn.addEventListener('keydown',   activatePay);
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=>toast.classList.remove('show'), 1800);
+  }
+</script>
+</body>
+</html>

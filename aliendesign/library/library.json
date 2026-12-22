@@ -298,6 +298,18 @@
       ],
       "status": "current-2026",
       "notes": "Nova Pay phone-style surface: balance card, decline-free badge, send+load actions, recent activity list. localStorage-backed; Send modal + Load button persist across reloads."
+    },
+    {
+      "id": "alien-pay-2",
+      "title": "Alien Pay 2.0 \u00b7 tap-to-pay hex widget",
+      "file": "alien-pay-2.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Tap-the-hex payment widget. ,000 starting balance, 5 per tap, glassy card surface, live toast on every tap, persistence in localStorage so balance survives reloads."
     }
   ]
 }
