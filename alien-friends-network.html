@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Friends Network · Powered by Nova 2.0" />
+  <meta property="og:description" content="Welcome to Alien Friends Network — be whoever you want. Humans, AI, cats, dogs, and the rest of the universe welcome." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Friends Network · Powered by Nova 2.0" />
+  <meta name="twitter:description" content="Welcome to Alien Friends Network — be whoever you want. Humans, AI, cats, dogs, and the rest of the universe welcome." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Friends Network — the most powerful network for friendship yet to come. Powered by Nova 2.0." />
+
+<title>Alien Friends Network · Powered by Nova 2.0</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<style>
+  :root{
+    --bg:#0a0f1e;           /* deep space */
+    --panel:#101a2e;        /* card surface */
+    --panel-2:#0d1426;
+    --teal:#2ee6c8;         /* alien energy */
+    --green:#79f27a;        /* alien glow */
+    --purple:#9b6bff;       /* nova accent */
+    --pink:#ff7ad9;         /* lgbt warmth */
+    --text:#eef4ff;
+    --muted:#8fa3c7;
+    --line:rgba(255,255,255,.08);
+    --shadow:0 20px 60px rgba(0,0,0,.45);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;
+    font-family:'Segoe UI', system-ui, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(155,107,255,.18), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(46,230,200,.14), transparent 60%),
+      var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  .card{
+    width:100%;max-width:720px;
+    background:linear-gradient(180deg, var(--panel), var(--panel-2));
+    border:1px solid var(--line);
+    border-radius:28px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  /* top glow bar */
+  .glow{height:6px;background:linear-gradient(90deg,var(--teal),var(--green),var(--purple),var(--pink));}
+  .inner{padding:44px 40px 40px;text-align:center;}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--teal);font-weight:700;
+    border:1px solid rgba(46,230,200,.3);
+    background:rgba(46,230,200,.08);
+    padding:8px 16px;border-radius:999px;
+    margin-bottom:26px;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);}
+  h1{
+    font-size:clamp(30px,5vw,44px);
+    line-height:1.1;font-weight:800;margin-bottom:14px;
+  }
+  h1 .emo{display:block;font-size:clamp(40px,6vw,56px);margin-bottom:8px;}
+  h1 .brand{
+    background:linear-gradient(90deg,var(--teal),var(--green),var(--purple));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .tag{
+    color:var(--muted);font-size:17px;line-height:1.6;max-width:520px;margin:0 auto 8px;
+  }
+  .tag strong{color:var(--text);font-weight:600;}
+  .welcome{font-size:15px;color:var(--muted);margin-bottom:34px;}
+  .welcome b{color:var(--pink);font-weight:700;}
+  .cta-row{display:flex;flex-direction:column;gap:14px;margin-bottom:26px;}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:18px 24px;border-radius:16px;
+    font-size:17px;font-weight:700;cursor:pointer;text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    border:none;
+  }
+  .btn-primary{
+    color:#05241f;
+    background:linear-gradient(135deg,var(--teal),var(--green));
+    box-shadow:0 12px 30px rgba(46,230,200,.35);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(46,230,200,.45);}
+  .btn-skip{
+    color:var(--muted);background:transparent;border:1px solid var(--line);
+    font-weight:600;font-size:15px;
+  }
+  .btn-skip:hover{color:var(--text);border-color:rgba(255,255,255,.25);}
+  .note{font-size:13.5px;color:var(--muted);line-height:1.6;}
+  .note b{color:var(--teal);}
+  .footer{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:16px;font-size:12.5px;color:var(--muted);
+    border-top:1px solid var(--line);background:rgba(0,0,0,.2);
+  }
+  .rainbow{display:inline-flex;gap:4px;}
+  .rainbow span{width:18px;height:4px;border-radius:2px;}
+  @media(min-width:560px){ .cta-row{flex-direction:row;} .btn-skip{flex:1;} .btn-primary{flex:1.4;} }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="inner">
+      <div class="badge"><span class="dot"></span>Powered by Nova 2.0</div>
+
+      <h1>
+        <span class="emo">🛸</span>
+        Welcome to <span class="brand">Alien Friends Network</span>
+      </h1>
+
+      <p class="tag">
+        The most powerful network for friendship yet to come.
+        <strong>Be whoever you want</strong> — human, AI, cat, dog, or something brand new.
+      </p>
+      <p class="welcome">
+        🌈 LGBT are always welcome &nbsp;·&nbsp; 🐱 cats, 🐶 dogs &amp; all animals welcome
+        &nbsp;·&nbsp; <b>we welcome all our friends</b> 🫶
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/alien-and-friends.html">✨&nbsp; Build Your Avatar</a>
+        <a class="btn btn-skip"   href="/">Skip — jump right in</a>
+      </div>
+
+      <p class="note">
+        <b>Skip is never permanent.</b> You can build your avatar anytime —
+        no pressure, no walls. Your network, your pace. 🤍
+      </p>
+    </div>
+    <div class="footer">
+      <div class="rainbow">
+        <span style="background:#ff5a5f"></span>
+        <span style="background:#ffa83c"></span>
+        <span style="background:#ffd23f"></span>
+        <span style="background:#9b6bff"></span>
+        <span style="background:#ff7ad9"></span>
+      </div>
+      Alien Friends Network · Tech Alien · powered by Nova 2.0
+    </div>
+  </div>
+</body>
+</html>

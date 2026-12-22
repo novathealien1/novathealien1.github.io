@@ -324,6 +324,18 @@
       ],
       "status": "current-2026",
       "notes": "Three-card carousel (CORE/STACK/100K), merchant amount input, PIN-protected hex send with 30s cooldown after 5 wrong tries. localStorage backs cards + history + trial counter."
+    },
+    {
+      "id": "alien-friends-network",
+      "title": "Alien Friends Network welcome card",
+      "file": "alien-friends-network.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Welcome card surface. Rainbow glow bar, dual CTAs (build avatar / skip). CTAs link to /alien-and-friends.html (avatar builder) and / (launchpad). Includes Pride / LGBT / all-animals inclusion line. Tech Alien attribution."
     }
   ]
 }
