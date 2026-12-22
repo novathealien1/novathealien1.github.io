@@ -1,0 +1,74 @@
+/* Shared site-wide CTA styles — keep in one file so every page matches */
+
+.call-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.8rem;
+  justify-content: center;
+  align-items: center;
+  padding: 14px 18px;
+  margin: 28px auto 0;
+  border-top: 1px solid rgba(125, 255, 212, 0.18);
+  border-bottom: 1px solid rgba(125, 255, 212, 0.18);
+  font: inherit;
+}
+
+.call-bar .label {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-right: 0.4rem;
+}
+
+.call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.call-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(125, 255, 212, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.call-btn.primary {
+  background: linear-gradient(135deg, #2ee6a8, #00d4ff);
+  color: #06121a;
+  border: 0;
+}
+
+.call-btn.primary:hover {
+  filter: brightness(1.05);
+  background: linear-gradient(135deg, #2ee6a8, #00d4ff);
+}
+
+.call-next {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 4;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2ee6a8, #00d4ff);
+  color: #06121a;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call-btn, .call-next { transition: none; }
+}

@@ -44,6 +44,7 @@
     .empty{padding:18px;border:1px dashed var(--edge);border-radius:12px;text-align:center}
     @media(max-width:600px){body{padding:16px}.fields{grid-template-columns:1fr}}
   </style>
+  <link rel="stylesheet" href="../assets/cta.css">
 </head>
 <body>
 <main>
@@ -97,6 +98,12 @@
     </form>
     <div class="entries" id="library-list"></div>
   </section>
+<aside class="call-bar" aria-label="Continue exploring">
+      <span class="label">Continue →</span>
+      <a class="call-btn primary" href="index.html">← Alien Design</a>
+      <a class="call-btn" href="../index.html">🚀 Launchpad</a>
+      <a class="call-btn" href="../codex.html">📖 Codex</a>
+    </aside>
 </main>
 <script>
   const KEYS = {notes:'mv_notes', diary:'mv_diary', library:'mv_library'};
@@ -279,5 +286,6 @@
 
   renderAll();
 </script>
+<a class="call-next" href="../index.html" aria-label="Go to launchpad">🚀 Launchpad</a>
 </body>
 </html>

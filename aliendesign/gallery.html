@@ -70,6 +70,7 @@
   header.page .meta { color:#8a8f98; font-size: .85rem; }
   header.page a { color:#0f0; text-decoration:none; border:1px solid rgba(0,255,0,.35); padding:6px 12px; border-radius:999px; }
 </style>
+  <link rel="stylesheet" href="../assets/cta.css">
 </head>
 <body>
 
@@ -99,7 +100,13 @@
     </div>
 
     <div class="gallery-grid" id="galleryGrid"></div>
-  </section>
+  <aside class="call-bar" aria-label="Continue exploring">
+      <span class="label">Continue →</span>
+      <a class="call-btn primary" href="index.html">← Alien Design</a>
+      <a class="call-btn" href="../index.html">🚀 Launchpad</a>
+      <a class="call-btn" href="../codex.html">📖 Codex</a>
+    </aside>
+</section>
 
   <div class="lightbox" id="lightbox">
     <span class="lb-close">&times;</span>
@@ -317,5 +324,6 @@ renderGrid();
 document.getElementById("meta").textContent =
   `${galleryPics.length} entries · ${VISION_CONFIG.apiKey === "YOUR_API_KEY_HERE" ? "no AI key" : "AlienDescribe ready"}`;
 </script>
+<a class="call-next" href="../index.html" aria-label="Go to launchpad">🚀 Launchpad</a>
 </body>
 </html>

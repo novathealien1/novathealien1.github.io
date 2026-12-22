@@ -97,6 +97,7 @@
     }
     footer a { color: var(--accent); }
   </style>
+  <link rel="stylesheet" href="../assets/cta.css">
 </head>
 <body>
   <header>
@@ -118,7 +119,13 @@
       console: <code>document.querySelector("#settings")</code> and
       <code>document.querySelector("#tabbar")</code>.
     </p>
-  </main>
+  <aside class="call-bar" aria-label="Continue exploring">
+      <span class="label">Continue →</span>
+      <a class="call-btn primary" href="index.html">← Alien Design</a>
+      <a class="call-btn" href="../index.html">🚀 Launchpad</a>
+      <a class="call-btn" href="../codex.html">📖 Codex</a>
+    </aside>
+</main>
 
   <!-- From issue #1236 -->
   <div class="tabbar" id="tabbar"></div>
@@ -229,5 +236,6 @@
     document.getElementById("meta").textContent =
       "settings + tabbar wired · " + new Date().toLocaleDateString();
   </script>
+<a class="call-next" href="../index.html" aria-label="Go to launchpad">🚀 Launchpad</a>
 </body>
 </html>

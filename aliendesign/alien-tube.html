@@ -59,6 +59,7 @@
   .wp-watch { margin-top:.7rem; display:inline-block; padding:.4rem .9rem; border-radius:50px; border:1px solid rgba(0,255,0,.4); color:#0f0; text-decoration:none; font-size:.8rem; font-weight:600; transition:all .2s ease; }
   .wp-watch:hover { background:rgba(0,255,0,.15); }
 </style>
+  <link rel="stylesheet" href="../assets/cta.css">
 </head>
 <body>
 
@@ -90,7 +91,13 @@
       <p class="wp-msg" role="status"></p>
       <button type="button" onclick="addListing('live')">Start Stream</button>
     </div>
-  </section>
+  <aside class="call-bar" aria-label="Continue exploring">
+      <span class="label">Continue →</span>
+      <a class="call-btn primary" href="index.html">← Alien Design</a>
+      <a class="call-btn" href="../index.html">🚀 Launchpad</a>
+      <a class="call-btn" href="../codex.html">📖 Codex</a>
+    </aside>
+</section>
 
   <!-- Filter tabs -->
   <div class="wp-tabs">
@@ -215,5 +222,6 @@ function addListing(type) {
 
 renderListings();
 </script>
+<a class="call-next" href="../index.html" aria-label="Go to launchpad">🚀 Launchpad</a>
 </body>
 </html>
