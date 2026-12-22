@@ -17,20 +17,6 @@ import time
 from dataclasses import dataclass, field
 
 # ============================================================
-# L0 — LOOPBACK (sandbox / CI friendly transport)
-# Placed mostly here at module scope so it can be referenced from
-# the __main__ boot below. Implementation is registered as a
-# WifiTransport subclass at line 155 (after the L1 transports).
-# ============================================================
-
-class LoopbackTransport:
-    """Reserved name; the real subclass is declared after WifiTransport
-    in the L1 section so the class-binding order works. See
-    LoopbackTransport(WifiTransport) at line ~155."""
-
-    pass
-
-# ============================================================
 # L1 — TRANSPORT  (no cables, obviously)
 # ============================================================
 
@@ -64,7 +50,7 @@ class WifiTransport:
             s.connect((target_ip, self.port))
             s.send(json.dumps(payload).encode())
             print(f"[WiFi] Beamed payload to {target_ip} ✅", flush=True)
-            return None
+        return "ACK::ALIEN_OS"
 
 
 class BluetoothTransport:
