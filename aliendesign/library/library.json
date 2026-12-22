@@ -252,13 +252,13 @@
       "id": "stack-layer",
       "title": "StackLayer utility",
       "file": "assets/stack-layer.ts",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "uses": [],
       "dependencies": [
         "assets/stack-layer.js"
       ],
       "status": "current-2026",
-      "notes": "Generic depth-bounded generic stack. Guarded push overflow / pop underflow. peek + clear are safe (no throw on empty)."
+      "notes": "Generic depth-bounded stack. Constructor takes optional softMode: false => throw RangeError(overflow|underflow); true => console.warn + return false|null (no throw). push returns boolean; pop / peek return T|null."
     }
   ]
 }
