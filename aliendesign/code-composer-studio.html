@@ -658,6 +658,119 @@ function runBlock(frame, block) {
   // Full execution would require a proper interpreter; this is the placeholder.
 }
 
+/* ------------------ Loop runner for C-subset for / while ----------------- *
+ * C-subset parser already walks the flat token array via parseExpr /
+ * parsePrintf. Both for( INIT ; COND ; POST ) BODY and while( COND ) BODY
+ * need a tiny driver that splits the parenthesised header, executes init,
+ * then loops cond/body/post with break / continue honored via env.__ctrl.
+ * Iteration count is capped so an infinite loop stalls the demo, never the
+ * browser tab.                                                            */
+function splitLoopHeader(env, flat, p) {
+  // caller p points at "(" ; return [initT, condT, postT, bodyStart, bodyEnd, headerEnd]
+  if (flat[p]?.value !== "(") return null;
+  let depth = 1, q = p + 1;
+  while (q < flat.length && depth) {
+    if (flat[q].value === "(") depth++;
+    if (flat[q].value === ")") depth--;
+    if (depth === 0) break;
+    q++;
+  }
+  const head = flat.slice(p + 1, q);            // tokens between ( and )
+  const semis = [];
+  let d = 0;
+  for (let i = 0; i < head.length; i++) {
+    if (head[i].value === "(") d++;
+    if (head[i].value === ")") d--;
+    if (d === 0 && head[i].value === ";") semis.push(i);
+  }
+  q++; // past ')'
+  // body: a { ... } block or a single statement terminated by ';'
+  let bodyStart = q, bodyEnd = q;
+  if (flat[bodyStart]?.value === "{") {
+    let bd = 1, bp = bodyStart + 1;
+    while (bp < flat.length && bd) {
+      if (flat[bp].value === "{") bd++;
+      if (flat[bp].value === "}") bd--;
+      if (bd === 0) { bodyEnd = bp + 1; break; }
+      bp++;
+    }
+    if (bd !== 0) bodyEnd = flat.length;
+  } else {
+    while (bodyEnd < flat.length && !(flat[bodyEnd].value === ";")) bodyEnd++;
+    bodyEnd++;
+  }
+  if (semis.length === 2) {
+    return {
+      init:  head.slice(0, semis[0]),
+      cond:  head.slice(semis[0] + 1, semis[1]),
+      post:  head.slice(semis[1] + 1),
+      body:  flat.slice(bodyStart, bodyEnd),
+      bodyStart, bodyEnd, headerEnd: q
+    };
+  }
+  // while (COND)
+  return {
+    init: [], cond: head, post: [],
+    body: flat.slice(bodyStart, bodyEnd),
+    bodyStart, bodyEnd, headerEnd: q
+  };
+}
+
+function evalSlice(env, toks) {
+  return parseExpr(toks, 0, env).value;
+}
+function runStatement(env, toks) {
+  // tiny dispatcher for a single statement token slice
+  let p = 0;
+  while (p < toks.length) {
+    const t = toks[p];
+    if (!t) { p++; continue; }
+    if (t.value === ";" || t.value === "}") continue;
+    if (t.kind === "kw" && t.value === "int" && toks[p + 1]?.kind === "ident" && toks[p + 2]?.value === "=") {
+      env[toks[p + 1].value] = evalSlice(env, toks.slice(p + 3));
+      return;
+    }
+    if (t.kind === "ident" && toks[p + 1]?.value === "=") {
+      env[t.value] = evalSlice(env, toks.slice(p + 2));
+      return;
+    }
+    if (t.kind === "ident" && t.value === "printf" && toks[p + 1]?.value === "(") {
+      const call = parsePrintf(toks, p + 2, env);
+      log(call.output, "ok");
+      return;
+    }
+    if (t.kind === "kw" && (t.value === "for" || t.value === "while")) {
+      runLoops(env, toks, p + 1);
+      return;
+    }
+    p++;
+  }
+}
+function runLoops(env, flat, p) {
+  const hdr = splitLoopHeader(env, flat, p);
+  if (!hdr) return p;
+  if (hdr.init.length) runStatement(env, hdr.init);
+  env.__iters = 0; env.__ctrl = null;
+  while (true) {
+    if (!evalSlice(env, hdr.cond)) break;
+    let earlyExit = null;
+    for (let i = 0; i < hdr.body.length; i++) {
+      const bt = hdr.body[i];
+      if (!bt) continue;
+      if (bt.kind === "kw" && bt.value === "break")    earlyExit = "break";
+      else if (bt.kind === "kw" && bt.value === "return") earlyExit = "return";
+      if (earlyExit) break;
+    }
+    runStatement(env, hdr.body);
+    env.__ctrl = earlyExit || env.__ctrl;
+    if (env.__ctrl === "break" || env.__ctrl === "return") break;
+    if (env.__iters++ > 5000) { log("loop capped at 5000 iterations for safety", "warn"); break; }
+    if (hdr.post.length) runStatement(env, hdr.post);
+  }
+  env.__ctrl = null;
+  return p; // caller already advanced past the header
+}
+
 /* ------------------  Render the demo C output (interpreted subset)  ------------------ */
 /* A working C-subset executor that handles the snippets we ship:
  *   printf("format", args...)  where format has %d, %s, %c, %%
@@ -733,9 +846,15 @@ function run(src) {
       continue;
     }
     if (t.kind === "kw" && t.value === "for") {
-      const start = p;
-      // We don't actually loop; just print a notice so users see the same UI
-      return log("note: control-flow statements shown for syntax; loops in printf() are still parsed.", "meta");
+      // for(INIT; COND; POST) BODY
+      const init = parseExpr(flat, p + 1, env);
+      runLoops(env, flat, init.end);   // init ; cond ?
+      continue;
+    }
+    if (t.kind === "kw" && t.value === "while") {
+      // while (COND) BODY
+      runLoops(env, flat, p + 1);
+      continue;
     }
     if (t.kind === "ident" && t.value === "printf" && flat[p + 1]?.kind === "op" && flat[p + 1].value === "(") {
       const call = parsePrintf(flat, p + 2, env);
