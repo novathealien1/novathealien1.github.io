@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien 2.0 · Creator Dashboard" />
+  <meta property="og:description" content="Views are real. Money is moving. Nobody's taking 45%. Tech Alien." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien 2.0 · Creator Dashboard" />
+  <meta name="twitter:description" content="What your empire looks like today — KPIs, goal, earnings." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien 2.0 · Creator Dashboard — KPI cards, 100K goal bar with progress, currency-formatted earnings. State persists under alienCreatorDashboard:v1. Tech Alien." />
+
+<title>Alien 2.0 — Creator Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/alien-tube.css" />
+</head>
+<body>
+<div class="at-aurora"></div>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">ALIEN 2.0 · DASHBOARD</div>
+    <div class="user"><div class="ava">👽</div> @your-alien-name</div>
+  </div>
+
+  <h1>WHAT'S GOOD, <span>CREATOR?</span></h1>
+  <p class="greet">Here's how your empire is doing today. Views are real, the money's moving, and nobody's taking a 45% cut. 🚀</p>
+
+  <div class="kpis">
+    <div class="kpi" data-kpi="views"><div class="lab">Total Views</div><div class="val">63,240</div><div class="sub">+8% today</div></div>
+    <div class="kpi pulse" data-kpi="earnings"><div class="lab">Earnings</div><div class="val">$312.80</div><div class="sub">You keep ~85%</div></div>
+    <div class="kpi" data-kpi="videos"><div class="lab">Videos</div><div class="val">24</div><div class="sub">2 in review</div></div>
+    <div class="kpi" data-kpi="subs"><div class="lab">Subs</div><div class="val">1,820</div><div class="sub">+47 this week</div></div>
+  </div>
+
+  <div class="goal">
+    <div class="num">63.2K</div>
+    <p><b>Almost to your money moment!</b> Hit 100K views and the payout unlocks. You're 63% of the way there — keep posting, alien. 💸</p>
+    <div class="bar"><i></i></div>
+    <div class="soon">36.8K TO GO</div>
+  </div>
+
+  <div class="earn" id="earn">
+    <div class="row">
+      <div class="t"><b>🔥 Top Video</b> · "The Shut Down Story"</div>
+      <div class="m">48,110 views · $240.55</div>
+    </div>
+    <div class="row">
+      <div class="t"><b>📺 Medium</b> · "Brick 04 — Alaska Data Center Tour"</div>
+      <div class="m">9,540 views · $47.70</div>
+    </div>
+    <div class="row">
+      <div class="t"><b>🐢 Slow Burn</b> · "Why 100K = money"</div>
+      <div class="m">4,180 views · $20.90</div>
+    </div>
+    <div class="row">
+      <div class="t"><b>✨ New</b> · "We just shipped Travel Hunt"</div>
+      <div class="m">1,410 views · $7.05</div>
+    </div>
+  </div>
+
+  <div class="nova">
+    <div class="avatar">👽</div>
+    <div class="msg">
+      <b>Nova AI:</b> "63K is good. 100K is better. Nudge your numbers with the buttons below to feel the wallet grow — that's your empire compounding, alien. 🚀"
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button id="btnDown" type="button" class="btn" style="background:transparent;color:var(--teal);border:1px solid var(--line);padding:9px 16px;font-size:13px;cursor:pointer;">−1K views</button>
+        <button id="btnUp"   type="button" class="btn" style="background:var(--teal);color:#04201c;border:none;padding:9px 16px;font-size:13px;cursor:pointer;font-weight:700;">+1K views</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">ALIEN 2.0 — WE TAKE LESS, YOU KEEP MORE · Tech Alien · powered by Nova 2.0</div>
+</div>
+<script src="/assets/creator-dashboard.js" defer></script>
+</body>
+</html>
