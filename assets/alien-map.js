@@ -307,6 +307,63 @@
     renderFleet();
   }
 
+  // ---- toasts ----
+  // Two flavors:
+  //   ask(title, msg, {onYes, onNo})   -> confirmation (red border)
+  //   info(title, msg, autohideMs?)    -> informational (.auto class)
+  // Auto-stack at top-right; both APIs return a remove() fn.
+  function makeToast(html, opts) {
+    opts = opts || {};
+    var root = document.getElementById("toasts");
+    if (!root) return function () {};
+    var node = document.createElement("div");
+    node.className = "toast" + (opts.auto ? " auto" : "");
+    node.innerHTML = html;
+    root.appendChild(node);
+    return function remove() { if (node.parentNode) node.parentNode.removeChild(node); };
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c];
+    });
+  }
+
+  function ask(title, msg, opts) {
+    opts = opts || {};
+    var html =
+      '<div class="t-head"><div class="t-title">' + esc(title) + '</div></div>' +
+      '<div class="t-msg">' + esc(msg) + '</div>' +
+      '<div class="t-actions">' +
+        '<button class="btn yes"   data-act="y">Yes</button>' +
+        '<button class="btn no"    data-act="n">No</button>' +
+        '<button class="btn close" data-act="c">Close</button>' +
+      '</div>';
+    var remove = makeToast(html, { auto: false });
+    function on(e) {
+      var act = e.target.getAttribute("data-act");
+      if (act === "y") { try { opts.onYes && opts.onYes(); } catch(_) {} remove(); }
+      else if (act === "n") { try { opts.onNo && opts.onNo(); } catch(_) {} remove(); }
+      else if (act === "c") { remove(); }
+    }
+    var node = root().lastChild;
+    node.addEventListener("click", on);
+    return remove;
+  }
+
+  function root() { return document.getElementById("toasts"); }
+
+  function info(title, msg, autohideMs) {
+    var html =
+      '<div class="t-head"><div class="t-title">' + esc(title) + '</div></div>' +
+      '<div class="t-msg">' + esc(msg) + '</div>';
+    var remove = makeToast(html, { auto: true });
+    if (autohideMs && autohideMs > 0) {
+      setTimeout(remove, autohideMs);
+    }
+    return remove;
+  }
+
   // ---- entry ----
   document.addEventListener("DOMContentLoaded", function () {
     SELECTED = Object.keys(AGENTS)[0];
@@ -323,6 +380,30 @@
     paint(SELECTED);
     renderReport();
     select(SELECTED);
+
+    // demo / signal: drop a confirmation toast when ALN-9's red pin is hit
+    document.querySelectorAll(".pin-grp[data-id='aln9'] .pin").forEach(function (p) {
+      p.addEventListener("click", function () {
+        ask("Spoofed GPS?", "ALN-9 said it was in Miami but the timing math says no. Lock the agent?",
+          {
+            onYes: function () { info("Locked", "ALN-9 account frozen pending review.", 3500); },
+            onNo:  function () { info("Released", "ALN-9 allowed to keep moving.", 3500); }
+          }
+        );
+      });
+    });
+    // info toast on every selection (auto-class, keeps panel alive)
+    var _lastSelectedNote = null;
+    var _origSelect = select;
+    select = function (id) {
+      _origSelect(id);
+      var a = AGENTS[id];
+      if (a) {
+        if (_lastSelectedNote) _lastSelectedNote();
+        _lastSelectedNote = info("Selected " + a.name,
+          "Last seen " + a.trail[a.trail.length - 1].city + " · " + a.trail.length + " pts", 2400);
+      }
+    };
 
     document.getElementById("fleet").addEventListener("click", function (e) {
       var card = e.target.closest(".card");
