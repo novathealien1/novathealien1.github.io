@@ -247,6 +247,18 @@
       ],
       "status": "current-2026",
       "notes": "Multilingual search hub. 12 locales, q&d chip pills, anonymous DuckDuckGo + Wikipedia backing (assets/search.js), localStorage cache, no API keys."
+    },
+    {
+      "id": "stack-layer",
+      "title": "StackLayer utility",
+      "file": "assets/stack-layer.ts",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/stack-layer.js"
+      ],
+      "status": "current-2026",
+      "notes": "Generic depth-bounded generic stack. Guarded push overflow / pop underflow. peek + clear are safe (no throw on empty)."
     }
   ]
 }
