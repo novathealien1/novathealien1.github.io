@@ -14,6 +14,8 @@
 
 set -euo pipefail
 
+newline=$'\n'
+
 # Resolve the repo root regardless of where the script is invoked.
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"
