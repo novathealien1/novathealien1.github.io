@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alien Pay · Nova Inc.</title>
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Alien Pay · Nova Inc." />
+  <meta property="og:description" content="Alien Pay — the Nova Inc. card art surface for the Alien 2.0 launchpad." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Alien Pay · Nova Inc." />
+  <meta name="twitter:description" content="Alien Pay — the Nova Inc. card art surface for the Alien 2.0 launchpad." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Alien Pay — Nova Inc. card art (front + back) for the Alien 2.0 launchpad." />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/theme.css" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    background:
+      radial-gradient(ellipse at top, rgba(46,255,190,.06), transparent 60%),
+      radial-gradient(circle at 30% 20%, #0a0a18, #05050a 70%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    padding: 32px 16px;
+  }
+  header.nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 20px;
+    background: rgba(13,17,28,.7); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    font-family: var(--sans); z-index: 10;
+  }
+  header .brand { font: 700 14px var(--mono); color: var(--accent); letter-spacing: 1px; }
+  header .crumb { color: var(--muted); font-size: 12px; }
+  header .spacer { flex: 1; }
+  header a.btn { padding: 6px 12px; font: 12px/1.4 inherit;
+                   background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+                   color: var(--text); text-decoration: none; border-radius: var(--r-md); }
+  header a.btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .card {
+    width: 360px;
+    height: 220px;
+    border-radius: 18px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    box-shadow: 0 20px 50px rgba(0,0,0,.6), 0 0 30px rgba(46,255,190,.15);
+    border: 1px solid rgba(46,255,190,.25);
+  }
+  .card.front {
+    background: linear-gradient(135deg, #05050a 0%, #0b0b1f 40%, #12213a 70%, #0f3d33 100%);
+  }
+  .card.front::before { /* nebula glow */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(46,255,190,.35), transparent 45%),
+      radial-gradient(circle at 15% 85%, rgba(110,60,255,.3), transparent 50%);
+    pointer-events: none;
+  }
+  .card.back {
+    background: linear-gradient(135deg, #030308 0%, #090916 60%, #0b2b24 100%);
+  }
+  .header {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #9fb6b0;
+    text-transform: uppercase;
+  }
+  .ufo { font-size: 16px; }
+  .hero {
+    position: relative;
+    margin-top: 26px;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #2effbe, #6df0ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 25px rgba(46,255,190,.4);
+  }
+  .chip {
+    position: relative;
+    margin-top: 18px;
+    width: 46px;
+    height: 34px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #2effbe, #1fbf92);
+    box-shadow: 0 0 18px rgba(46,255,190,.8);
+    border: 1px solid rgba(255,255,255,.4);
+  }
+  .chip::after {
+    content: '';
+    position: absolute;
+    left: 22px; top: 4px; bottom: 4px;
+    width: 2px;
+    background: rgba(0,0,0,.25);
+  }
+  .sig {
+    position: absolute;
+    bottom: 18px; right: 22px;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: #6d8a82;
+    text-transform: uppercase;
+  }
+
+  /* back */
+  .stripe {
+    position: absolute;
+    left: 0; right: 0; top: 40px;
+    height: 38px;
+    background: #000;
+  }
+  .sig-strip {
+    position: relative;
+    margin-top: 100px;
+    height: 32px;
+    background: repeating-linear-gradient(90deg, #ddd 0 8px, #fff 8px 16px);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 12px;
+    color: #222;
+    font-style: italic;
+    font-size: 13px;
+  }
+  .promise {
+    position: absolute;
+    bottom: 22px; left: 22px; right: 22px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-align: center;
+    color: #8fb8ad;
+  }
+  .label {
+    margin-bottom: 8px;
+    margin-top: 80px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #8fb8ad;
+    text-align: center;
+  }
+
+  @media (max-width: 420px) {
+    .card { transform: scale(.9); }
+  }
+</style>
+</head>
+<body>
+
+  <header class="nav" role="banner">
+    <span class="brand">∴ Alien Pay</span>
+    <span class="crumb">/alien-pay.html · Nova Inc. × Alien Pay</span>
+    <span class="spacer"></span>
+    <a class="btn" href="/">Launchpad</a>
+    <a class="btn" href="/noba-bank.html">NobaBank ↗</a>
+    <a class="btn" href="/alien-and-friends.html">Alien &amp; Friends ↗</a>
+  </header>
+
+  <div class="label">Nova Inc. × Alien Pay</div>
+
+  <!-- FRONT -->
+  <div class="card front" aria-label="Alien Pay card front">
+    <div class="header">
+      <span>Powered by Nova Inc.</span>
+      <span class="ufo">🛸</span>
+    </div>
+    <div class="hero">Alien Pay</div>
+    <div class="chip" aria-hidden="true"></div>
+    <div class="sig">Alien Tech</div>
+  </div>
+
+  <!-- BACK -->
+  <div class="card back" aria-label="Alien Pay card back">
+    <div class="stripe"></div>
+    <div class="sig-strip">••• ••• ••• 042</div>
+    <div class="promise">&ldquo;Your money just goes through.&rdquo;</div>
+  </div>
+
+</body>
+</html>

@@ -274,6 +274,18 @@
       ],
       "status": "current-2026",
       "notes": "Daily-deposit brick tracker. 4 bricks (Codex / Pitch / Foundation / Alien Tube). Drops persisted to localStorage. Export / Import JSON, erase vault."
+    },
+    {
+      "id": "alien-pay",
+      "title": "Alien Pay card art",
+      "file": "alien-pay.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Card art surface (front + back) showing Nova Inc. \u00d7 Alien Pay. Glow gradients, magnetic stripe, signature panel."
     }
   ]
 }
