@@ -406,6 +406,23 @@
       ],
       "status": "current-2026",
       "notes": "Detection feed dashboard. Live count-up stats on load, Run Scan appends a new feed entry from a seeded pool. Each entry falls into BUSTED / BLOCKED / REVIEW action bands. prefers-reduced-motion disables the count-up animation."
+    },
+    {
+      "id": "codex-brick-05-anti-scam",
+      "title": "Codex Brick 05 \u00b7 Anti-Scam Engine",
+      "file": "codex-bricks/05-anti-scam.html",
+      "version": "1.0.0",
+      "uses": [
+        "/alien-tube.html",
+        "/alien-shield.html",
+        "/alien-pay.html"
+      ],
+      "dependencies": [
+        "assets/codex-bricks.css",
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Five-layer defense: Verified Creator Badge, Payout Protection, DM/Comment Shield, Listings Forensics, Dispute + Recovery. Cards, rule callout, and Signal -> Score -> Hold -> Review -> Busted pipeline. Live under /codex-bricks/."
     }
   ]
 }

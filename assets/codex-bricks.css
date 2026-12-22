@@ -1,0 +1,101 @@
+/* codex-bricks.css — long-form reference chapter styles shared by
+   /codex-bricks/0N-*.html
+   Page-level CSS so each brick page stays clean. Earth-greenish
+   palette + Alien teal accents tracked across the codex series.
+ */
+
+header.nav, nav.nav { background: var(--panel); border-color: var(--edge); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  background-image:
+    radial-gradient(circle at 20% -10%, rgba(46,230,168,.18), transparent 40%),
+    radial-gradient(circle at 90% 110%, rgba(91,180,255,.12), transparent 40%);
+  min-height: 100vh;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 40px 24px; }
+
+header { text-align: center; margin-bottom: 48px; }
+.badge {
+  display: inline-block;
+  font-size: .75rem; letter-spacing: .2em; color: var(--tertiary, #1fb8c4);
+  border: 1px solid var(--tertiary, #1fb8c4);
+  padding: 6px 14px; border-radius: 999px; margin-bottom: 20px;
+}
+h1 { font-size: 2.4rem; letter-spacing: .02em; margin-bottom: 8px; }
+h1 span { color: var(--accent); }
+.tagline { color: var(--muted); font-size: 1.05rem; }
+.shield { font-size: 3rem; margin-bottom: 10px; }
+
+.intro {
+  background: linear-gradient(135deg, var(--panel-2, #0c1d19), #0e241f);
+  border: 1px solid rgba(46,230,168,.25);
+  border-radius: 16px; padding: 24px; margin-bottom: 40px;
+}
+.intro p { color: var(--muted); }
+.intro strong { color: var(--accent); }
+
+h2 { font-size: 1.4rem; margin: 36px 0 18px; color: var(--accent); }
+h2 .num {
+  color: var(--tertiary, #1fb8c4); margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.layer {
+  background: var(--panel, #0c1d19);
+  border: 1px solid rgba(46,230,168,.15);
+  border-radius: 14px; padding: 20px 22px; margin-bottom: 16px;
+  border-left: 4px solid var(--accent);
+}
+.layer h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+.layer p { color: var(--muted); font-size: .97rem; }
+.layer ul { margin: 10px 0 0 20px; color: var(--muted); font-size: .94rem; }
+.layer li { margin-bottom: 6px; }
+.layer .tag {
+  display: inline-block;
+  background: rgba(46,230,168,.12); color: var(--accent);
+  font-size: .72rem; letter-spacing: .08em;
+  padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+}
+
+.rule {
+  background: linear-gradient(135deg, var(--warn, #ffb84d), #e89a2d);
+  color: #1a1205; border-radius: 14px; padding: 20px 24px;
+  text-align: center; margin: 36px 0;
+}
+.rule h3 { font-size: 1.15rem; margin-bottom: 6px; }
+.rule p  { font-size: .98rem; font-weight: 500; }
+
+.pipeline {
+  background: var(--panel, #0c1d19);
+  border: 1px solid rgba(255,184,77,.30);
+  border-radius: 14px; padding: 20px 22px; margin: 16px 0;
+}
+.pipeline h3 {
+  color: var(--warn, #ffb84d); margin-bottom: 12px; font-size: 1.05rem;
+}
+.steps { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.step {
+  background: rgba(255,184,77,.10);
+  border: 1px solid rgba(255,184,77,.35);
+  padding: 10px 14px; border-radius: 10px;
+  font-size: .88rem; color: var(--text);
+}
+.step b {
+  display: block; font-size: .7rem; letter-spacing: .1em;
+  color: var(--warn, #ffb84d);
+}
+.arrow { color: var(--warn, #ffb84d); font-size: 1.2rem; }
+
+.footer {
+  text-align: center; margin-top: 48px;
+  color: var(--muted); font-size: .85rem;
+}
+.footer .alien { color: var(--accent); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none; transition: none; } }
+@media (max-width: 720px) { h1 { font-size: 1.8rem; } .shield { font-size: 2rem; } }
