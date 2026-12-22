@@ -47,6 +47,24 @@ h1 { font-size: clamp(2.2rem, 7vw, 4rem); color: var(--signal); letter-spacing: 
 .stat { display: flex; gap: 2rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
 .stat div b { color: var(--energy); font-size: 1.8rem; display: block; }
 .stat div span { font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; opacity: .7; }
+
+/* ============ STICKER BOARD ============ */
+.board-wrap { margin-top: 2.4rem; }
+.board-title { font-size: .75rem; letter-spacing: .35em; text-transform: uppercase; color: var(--energy); margin-bottom: .8rem; }
+.board {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 14px; padding: 16px;
+  background: rgba(57,255,176,.04); border: 1px solid var(--edge); border-radius: 16px;
+}
+.board .tile {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px;
+  border-radius: 10px; cursor: pointer; transition: transform .12s ease, background .12s ease;
+}
+.board .tile:hover { background: rgba(57,255,176,.08); transform: translateY(-2px); }
+.board .tile:active { transform: scale(0.96); }
+.board .tile svg { width: 56px; height: 56px; }
+.board .tile .name { font-size: 10px; letter-spacing: 1px; color: var(--glyph); opacity: .75; text-transform: lowercase; font-family: ui-monospace, Menlo, monospace; }
+.board .tile .face { font-size: 13px; }
 </style>
   <link rel="stylesheet" href="assets/cta.css">
 </head>
@@ -66,6 +84,11 @@ h1 { font-size: clamp(2.2rem, 7vw, 4rem); color: var(--signal); letter-spacing: 
       <div><b id="v">10.10</b><span>Nova</span></div>
       <div><b>1000</b><span>Bricks</span></div>
       <div><b id="c">1</b><span>Core Sealed</span></div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board-title">∴ Alien Sticker Board</div>
+      <div class="board" id="board"></div>
     </div>
   </div>
 
@@ -103,12 +126,78 @@ function rememberBrick() {
     : "First brick remembered. The vault is alive.";
 }
 StemCell.ship({ signature:"ALIEN_2.0", passesThroughCore:true });
+
+/* ============ STICKER BOARD DATA + RENDERER ============ */
+const ALN_PALETTE = { head:"#a78bfa", hair:"#7c3aed", eyes:"#1a0f33" };
+const BIRD_PALETTE = { body:"#fbbf24", wing:"#f59e0b", beak:"#ea580c", eye:"#1a0f33" };
+function alienSVG(emoji, label){
+  const g = `${label.replace(/[^a-z0-9]/gi,"")}-grad`;
+  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="${label}" role="img">
+    <defs><radialGradient id="${g}" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="${ALN_PALETTE.head}"/><stop offset="100%" stop-color="${ALN_PALETTE.hair}"/></radialGradient></defs>
+    <ellipse cx="32" cy="9" rx="3" ry="6" fill="${ALN_PALETTE.hair}"/><circle cx="29.5" cy="8" r="1.6" fill="${ALN_PALETTE.head}"/><circle cx="34.5" cy="8" r="1.6" fill="${ALN_PALETTE.head}"/>
+    <ellipse cx="32" cy="34" rx="20" ry="24" fill="url(#${g})" stroke="${ALN_PALETTE.hair}" stroke-width="1.5"/>
+    <ellipse cx="24" cy="30" rx="4.2" ry="6" fill="${ALN_PALETTE.eyes}" transform="rotate(-12 24 30)"/>
+    <ellipse cx="40" cy="30" rx="4.2" ry="6" fill="${ALN_PALETTE.eyes}" transform="rotate(12 40 30)"/>
+    <circle cx="24" cy="29" r="1.4" fill="#ffffff"/><circle cx="40" cy="29" r="1.4" fill="#ffffff"/>
+    <text x="32" y="50" font-size="22" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, sans-serif">${emoji}</text>
+  </svg>`;
+}
+function birdSVG(emoji, label){
+  return `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="${label}" role="img">
+    <circle cx="28" cy="32" r="20" fill="${BIRD_PALETTE.body}" stroke="${BIRD_PALETTE.wing}" stroke-width="1.5"/>
+    <path d="M9 32 q-10 -5 0 -10 q5 2 0 10 z" fill="${BIRD_PALETTE.wing}"/>
+    <path d="M44 35 l9 -3 l-9 6 z" fill="${BIRD_PALETTE.beak}"/>
+    <circle cx="33" cy="28" r="2.2" fill="${BIRD_PALETTE.eye}"/>
+    <text x="28" y="42" font-size="20" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, sans-serif">${emoji}</text>
+  </svg>`;
+}
+const STICKERS = [
+  { id:"alien-laugh",   name:"laugh",   face:"😂", h:"alien" },
+  { id:"alien-kiss",    name:"kiss",    face:"😘", h:"alien" },
+  { id:"alien-shy",     name:"shy",     face:"🥰", h:"alien" },
+  { id:"alien-love",    name:"love",    face:"😍", h:"alien" },
+  { id:"alien-mind",    name:"mindblown", face:"🤯", h:"alien" },
+  { id:"alien-exhale",  name:"exhale",  face:"😮‍💨", h:"alien" },
+  { id:"alien-cry",     name:"hold-back", face:"🥹", h:"alien" },
+  { id:"alien-wink",    name:"wink",    face:"😜", h:"alien" },
+  { id:"alien-sob",     name:"sob",     face:"😭", h:"alien" },
+  { id:"alien-huff",    name:"huff",    face:"😤", h:"alien" },
+  { id:"alien-laugh2",  name:"laugh-2", face:"😆", h:"alien" },
+  { id:"alien-happy",   name:"happy",   face:"😄", h:"alien" },
+  { id:"alien-grin",    name:"grin",    face:"😀", h:"alien" },
+  { id:"alien-bird",    name:"w/chick", face:"🐤", h:"alien" },
+  { id:"alien-beam",    name:"beam",    face:"😁", h:"alien" },
+  { id:"alien-drool",   name:"drool",   face:"🤤", h:"alien" },
+  { id:"alien-blush",   name:"blush",   face:"😃", h:"alien" },
+  { id:"bird-laugh",    name:"bird-laugh", face:"😂", h:"bird" },
+  { id:"bird-rofl",     name:"bird-rofl",  face:"🤣", h:"bird" },
+  { id:"bird-tears",    name:"bird-tears", face:"😅", h:"bird" },
+  { id:"bird-smile",    name:"bird-smile", face:"😁", h:"bird" }
+];
+function renderBoard(){
+  const host = document.getElementById("board");
+  host.innerHTML = STICKERS.map(s => `
+    <div class="tile" data-id="${s.id}" title="${s.id} — click to copy :${s.id}:">
+      ${s.h === "alien" ? alienSVG(s.face, s.id) : birdSVG(s.face, s.id)}
+      <div class="face">${s.face}</div>
+      <div class="name">${s.name}</div>
+    </div>
+  `).join("");
+  host.querySelectorAll("[data-id]").forEach(el => el.addEventListener("click", async () => {
+    const id = el.dataset.id;
+    await navigator.clipboard.writeText(":" + id + ":").catch(()=>{});
+    el.style.background = "rgba(57,255,176,.18)";
+    setTimeout(() => { el.style.background = ""; }, 600);
+  }));
+}
+renderBoard();
 </script>
 
 <nav class="site-foot" aria-label="Site map">
   <a href="./index.html">← Launchpad</a>
   <a href="./codex.html">Alien 2.0 Codex</a>
   <a href="./aliendesign/index.html">Alien Design</a>
+  <a href="./alien-and-friends.html">Alien &amp; Friends · Social</a>
 </nav>
 <style>
   .site-foot { position: fixed; bottom: 12px; left: 0; right: 0; display:flex; gap: .5rem; justify-content: center; flex-wrap: wrap; z-index: 5; }
