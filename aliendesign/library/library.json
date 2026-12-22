@@ -262,6 +262,18 @@
       ],
       "status": "current-2026",
       "notes": "Generic depth-bounded stack. v1.1 supports optional softMode=false (throws) or true (warn + boolean/null). TS / JS / Java ports kept identical. Live demo at /stacklayer.html."
+    },
+    {
+      "id": "noba-bank",
+      "title": "NobaBank Hub",
+      "file": "noba-bank.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Daily-deposit brick tracker. 4 bricks (Codex / Pitch / Foundation / Alien Tube). Drops persisted to localStorage. Export / Import JSON, erase vault."
     }
   ]
 }
