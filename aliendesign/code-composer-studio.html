@@ -326,8 +326,9 @@ const currentFile = document.getElementById("currentFile");
 /* ------------------  Editor helpers  ------------------ */
 function updateGutter() {
   const lines = editor.value.split("\n").length;
+  // Use \n as line separator for textContent (renders as actual newlines).
   let out = "";
-  for (let i = 1; i <= lines; i++) out += i + "\\n";
+  for (let i = 1; i <= lines; i++) out += i + "\n";
   gutter.textContent = out;
 }
 function updateCursor() {
@@ -695,12 +696,22 @@ function tokenizeC(line) {
     const c = line[i];
     if (c === " " || c === "\t") { i++; continue; }
     if (c === '"') {
+      // Permit strings to span the rest of the line; \n inside a string is a real escape.
       let j = i + 1, v = "";
-      while (j < line.length && line[j] !== "\"" && line[j] !== "\\n") {
-        if (line[j] === "\\") { v += { n: "\n", t: "\t" }[line[j + 1]] || line[j + 1]; j += 2; } else { v += line[j]; j++; }
+      while (j < line.length) {
+        if (line[j] === "\\" && j + 1 < line.length) {
+          const esc = line[j + 1];
+          v += { n: "\n", t: "\t", r: "\r", "\\": "\\", "\"": '"' }[esc] ?? esc;
+          j += 2;
+        } else if (line[j] === "\"") {
+          break;
+        } else {
+          v += line[j]; j++;
+        }
       }
       toks.push({ kind: "str", value: v });
-      i = j + 1; continue;
+      if (j < line.length && line[j] === "\"") j++;
+      i = j; continue;
     }
     const idm = /[a-zA-Z_][a-zA-Z0-9_]*/.exec(line.slice(i));
     if (idm && idm.index === 0) {
@@ -768,59 +779,110 @@ function parseExpr(toks, start, env) {
   return { value: r.v, end: r.end };
 }
 function parsePrintf(toks, start, env) {
-  // First arg is the format string; rest are expressions.
   let p = start;
-  let fmt = "";
-  if (toks[p]?.kind === "str") { fmt = toks[p].value; p++; }
-  const args = [];
-  let depth = 0;
-  while (p < toks.length) {
-    if (toks[p].kind === "op" && toks[p].value === "(") depth++;
-    if (toks[p].kind === "op" && toks[p].value === ")") { if (!depth) break; depth--; }
-    if (toks[p].kind === "op" && toks[p].value === "," && !depth) {
-      args.push(null); // placeholder for next arg
-      p++; continue;
+  const fmt = toks[p]?.kind === "str" ? toks[p].value : "";
+  if (toks[p]?.kind === "str") p++;
+
+  // Collect argument segments by splitting on top-level commas,
+  // respecting nested parentheses from sub-expressions.
+  const segs = [];
+  let segStart = p, depth = 0, end = p;
+  while (end < toks.length) {
+    if (toks[end].kind === "op") {
+      const v = toks[end].value;
+      if (v === "(") depth++;
+      else if (v === ")") { if (!depth) break; depth--; }
+      else if (v === "," && !depth) {
+        segs.push(toks.slice(segStart, end));
+        segStart = end + 1;
+      }
     }
-    args.push(toks[p]);
-    p++;
+    end++;
   }
-  let out = "";
-  let ai = 0;
-  let argVals = [];
-  // Re-tokenize second pass: re-parse args.
-  let q = start;
-  if (toks[q]?.kind === "str") q++;
-  let depth2 = 0;
-  let curP = q;
-  let segs = [];
-  while (curP < toks.length) {
-    if (toks[curP].kind === "op" && toks[curP].value === "(") depth2++;
-    if (toks[curP].kind === "op" && toks[curP].value === ")") { if (!depth2) break; depth2--; }
-    if (toks[curP].kind === "op" && toks[curP].value === "," && !depth2) {
-      segs.push(toks.slice(q, curP));
-      q = curP + 1;
-      curP = q;
-      continue;
-    }
-    curP++;
-  }
-  if (q < curP) segs.push(toks.slice(q, curP));
-  argVals = segs.map(seg => parseExpr(seg, 0, env).value);
-  // Render format, no leading/trailing quotes are kept.
+  if (segStart < end) segs.push(toks.slice(segStart, end));
+
+  const argVals = segs.map(seg => parseExpr(seg, 0, env).value);
+
+  // Render the format string post-escape; specifier map.
+  let out = "", ai = 0;
+  const fmts = { d: v => String(v|0), x: v => (v|0).toString(16), X: v => (v|0).toString(16).toUpperCase(),
+                 o: v => (v|0).toString(8), u: v => String(v>>>0),
+                 s: v => String(v), c: v => String.fromCharCode(v & 0xff),
+                 b: v => String(!v).toUpperCase(), "%": v => "%" };
   for (let i = 0; i < fmt.length; i++) {
     if (fmt[i] === "%" && i + 1 < fmt.length) {
       const spec = fmt[i + 1];
-      const val = argVals[ai++] ?? 0;
-      if (spec === "d") out += String(val);
-      else if (spec === "x") out += val.toString(16);
-      else if (spec === "s") out += String(val);
-      else if (spec === "c") out += String.fromCharCode(val & 0xff);
-      else if (spec === "%") out += "%";
-      else out += "%" + spec;
+      out += (fmts[spec] || (v => "%" + spec))(argVals[ai++] ?? 0);
       i++;
-    } else { out += fmt[i]; }
+    } else {
+      out += fmt[i];
+    }
   }
-  return { output: out, end: curP + 1 };
+  return { output: out, end };
+}
+
+function parseExpr(toks, start, env) {
+  let p = start;
+  function num() {
+    if (toks[p]?.kind === "num") return { v: toks[p].value, end: p + 1 };
+    if (toks[p]?.kind === "ident") {
+      const n = toks[p].value;
+      if (toks[p + 1]?.kind === "op" && toks[p + 1].value === "(") {
+        // skip function call args
+        let depth = 1; p = p + 2;
+        while (depth && p < toks.length) {
+          if (toks[p].kind === "op" && toks[p].value === "(") depth++;
+          else if (toks[p].kind === "op" && toks[p].value === ")") depth--;
+          p++;
+        }
+        return { v: env[n] ?? 0, end: p };
+      }
+      return { v: env[n] ?? 0, end: p + 1 };
+    }
+    if (toks[p]?.kind === "op" && toks[p].value === "(") {
+      let depth = 1; const innerStart = p + 1; p = innerStart;
+      while (depth && p < toks.length) {
+        if (toks[p].kind === "op" && toks[p].value === "(") depth++;
+        else if (toks[p].kind === "op" && toks[p].value === ")") depth--;
+        p++;
+      }
+      const r = parseExpr(toks.slice(innerStart, p - 1), 0, env);
+      return { v: r.value, end: p };
+    }
+    if (toks[p]?.kind === "op" && toks[p].value === "-") { p++; const r = num(); return { v: -r.v, end: r.end }; }
+    if (toks[p]?.kind === "op" && toks[p].value === "+") { p++; const r = num(); return { v: +r.v, end: r.end }; }
+    return { v: 0, end: p + 1 };
+  }
+  function expr() {
+    let left = num();
+    while (p < toks.length) {
+      const op = toks[p]?.kind === "op" ? toks[p].value : null;
+      if (op === "+" || op === "-" || op === "*" || op === "/" || op === "%" ||
+          op === "==" || op === "!=" || op === "<" || op === ">" || op === "<=" || op === ">=") {
+        p++;
+        const right = num();
+        const fn = {
+          "+":() => left.v +  right.v,
+          "-":() => left.v -  right.v,
+          "*":() => left.v *  right.v,
+          "/":() => right.v === 0 ? 0 : Math.trunc(left.v / right.v),
+          "%":() => left.v %  right.v,
+          "==":() => left.v === right.v ? 1 : 0,
+          "!=":() => left.v !== right.v ? 1 : 0,
+          "<": () => left.v <  right.v ? 1 : 0,
+          ">": () => left.v >  right.v ? 1 : 0,
+          "<=":() => left.v <= right.v ? 1 : 0,
+          ">=":() => left.v >= right.v ? 1 : 0,
+        }[op];
+        left = { v: fn(), end: right.end };
+        continue;
+      }
+      break;
+    }
+    return left;
+  }
+  const r = expr();
+  return { value: r.v, end: r.end };
 }
 
 /* ------------------  Tile / Knobs / Pads / Slides  ------------------ */
@@ -976,9 +1038,19 @@ document.getElementById("btnCompile").addEventListener("click", () => { run(edit
 document.getElementById("btnRun").addEventListener("click", compileAndRun);
 document.getElementById("btnBuild").addEventListener("click", compileAndRun);
 document.getElementById("btnReset").addEventListener("click", () => {
-  FILES[currentFile.dataset.current] = FILES.constructor.prototype; // no-op fallback
-  loadFile("main.c");
-  saveFiles();
+  // Demo: restore the active file's content from its shipped default.
+  // Add §SAMPLES with the original demo strings to enable real reset.
+  const originalDefaults = {
+    "main.c":   "#include <stdio.h>\n\nint main(void) {\n  printf(\"Alien 2.0 ₑ live\\\\n\");\n  for (int i = 0; i < 5; i++) {\n    printf(\"loop %d\\\\n\", i);\n  }\n  return 0;\n}\n",
+    "alien.c":  "typedef struct { int x, y; } Alien;\nint main(void) {\n  Alien a = { 3, 4 };\n  printf(\"alien at %d,%d\\\\n\", a.x, a.y);\n  return 0;\n}\n",
+    "lib.c":    "int square(int n) { return n * n; }\nint main(void) {\n  printf(\"9 squared is %d\\\\n\", square(9));\n  return 0;\n}\n"
+  };
+  const original = originalDefaults[currentFile.dataset.current];
+  if (typeof original !== "string") { log("no default available for this file.", "warn"); return; }
+  FILES[currentFile.dataset.current] = original;
+  editor.value = original;
+  updateGutter(); updateCursor(); saveFiles();
+  log(`reset “${currentFile.dataset.current}” to its default sample.`, "ok");
 });
 document.getElementById("btnFormat")?.addEventListener("click", () => {
   // small formatter: collapse multiple blank lines, normalize braces.
