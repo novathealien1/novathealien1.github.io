@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova 2.0 · Alien Pay</title>
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Nova 2.0 · Alien Pay" />
+  <meta property="og:description" content="Nova Pay — Nova Inc. balance view, send / load, and Recent Activity. Decline-free with $1 flat load fee." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Nova 2.0 · Alien Pay" />
+  <meta name="twitter:description" content="Nova Pay — Nova Inc. balance view, send / load, and Recent Activity. Decline-free with $1 flat load fee." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Nova Pay — Nova Inc. balance view, send / load, and Recent Activity. Decline-free with $1 flat load fee." />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/theme.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at top, rgba(46,230,168,.06), transparent 60%),
+        radial-gradient(circle at 30% 15%, #0a0a18, #05050a 70%);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: var(--text);
+      padding: 24px;
+    }
+    header.nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px;
+      background: rgba(13,17,28,.7); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      z-index: 10;
+    }
+    header .brand { font: 700 14px var(--mono); color: var(--accent); letter-spacing: 1px; }
+    header .crumb { color: var(--muted); font-size: 12px; }
+    header .spacer { flex: 1; }
+    header a.btn { padding: 6px 12px; font: 12px/1.4 inherit;
+                   background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+                   color: var(--text); text-decoration: none; border-radius: var(--r-md); }
+    header a.btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .phone {
+      width: 360px; max-width: 100%;
+      border-radius: 34px; padding: 20px;
+      background: linear-gradient(160deg, #05050a 0%, #0b0b1f 45%, #0f3d33 100%);
+      border: 1px solid rgba(46,255,190,.25);
+      box-shadow: 0 20px 60px rgba(0,0,0,.7), 0 0 40px rgba(46,255,190,.12);
+      color: #fff;
+      margin-top: 56px;   /* leave room for the sticky nav */
+    }
+    .statusbar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: #8fb8ad; letter-spacing: 1px;
+    }
+    .brand-row {
+      display: flex; align-items: center; justify-content: space-between; margin-top: 14px;
+    }
+    .brand-name {
+      font-size: 13px; font-weight: 700; letter-spacing: 3px;
+      text-transform: uppercase; color: #6df0ff;
+    }
+    .badge {
+      font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 20px;
+      background: rgba(46,255,190,.12); border: 1px solid rgba(46,255,190,.5);
+      color: #2effbe; font-weight: 600;
+    }
+    .balance-box { margin-top: 26px; text-align: center; }
+    .balance-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #8fb8ad; }
+    .balance {
+      margin-top: 6px; font-size: 52px; font-weight: 800;
+      background: linear-gradient(90deg, #2effbe, #6df0ff);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 0 30px rgba(46,255,190,.35);
+    }
+    .free-line { margin-top: 8px; font-size: 11px; letter-spacing: 1px; color: #7fd8c2; }
+    .free-line b { color: #2effbe; font-weight: 700; }
+
+    .actions { display: flex; gap: 12px; margin-top: 30px; }
+    .btn {
+      flex: 1; padding: 16px 0; border: none; border-radius: 14px;
+      font-size: 15px; font-weight: 700; letter-spacing: 1px; cursor: pointer;
+      text-transform: uppercase;
+    }
+    .btn-send {
+      background: linear-gradient(135deg, #2effbe, #1fbf92);
+      color: #04120e; box-shadow: 0 8px 22px rgba(46,255,190,.35);
+    }
+    .btn-send:active { transform: scale(0.97); }
+    .btn-load {
+      background: rgba(255,255,255,.06); color: #2effbe;
+      border: 1px solid rgba(46,255,190,.4);
+    }
+    .btn-load:active { transform: scale(0.97); }
+
+    .history-title {
+      margin-top: 30px; font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: #8fb8ad;
+    }
+    .tx {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 14px; padding: 12px 14px;
+      background: rgba(255,255,255,.04); border-radius: 12px;
+      border-left: 3px solid #2effbe;
+    }
+    .tx-meta { font-size: 13px; }
+    .tx-meta .name { color: #e8fffa; font-weight: 600; }
+    .tx-meta .note { display: block; font-size: 10px; color: #6d8a82; margin-top: 2px; }
+    .tx-amt { font-size: 13px; font-weight: 700; color: #2effbe; }
+    .tx-amt.fee { color: #8fb8ad; font-size: 11px; font-weight: 500; }
+
+    .promise { margin-top: 22px; text-align: center; font-size: 11px; letter-spacing: 1px; color: #7fd8c2; }
+
+    .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; z-index: 50; }
+    .modal {
+      background: var(--panel-2); padding: 18px; border-radius: var(--r-lg);
+      border: 1px solid var(--accent); width: 320px; max-width: 90vw;
+    }
+    .modal h3 { margin: 0 0 8px; font: 700 13px var(--mono); color: var(--accent); letter-spacing: 1px; }
+    .modal p  { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    .modal input {
+      width: 100%; padding: 8px 10px; border-radius: var(--r-md);
+      background: var(--bg); color: var(--text); border: 1px solid var(--edge-strong);
+      font: 14px/1.4 var(--mono);
+    }
+    .modal input:focus { outline: 2px solid var(--accent); }
+    .modal .row { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+    .modal button { padding: 6px 12px; border-radius: var(--r-md); border: 0; cursor: pointer; font: 12px/1.4 var(--mono); }
+    .modal button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06121a; font-weight: 700; }
+    .modal button.danger   { background: rgba(255,107,107,.2); color: var(--err); border: 1px solid rgba(255,107,107,.3); }
+
+    @media (max-width: 420px) { .phone { transform: scale(.92); } }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <span class="brand">∴ Nova Pay</span>
+    <span class="crumb">/nova-pay.html · Nova Inc. × Alien Pay</span>
+    <span class="spacer"></span>
+    <a class="btn" href="/">Launchpad</a>
+    <a class="btn" href="/alien-pay.html">Card art ↗</a>
+    <a class="btn" href="/noba-bank.html">NobaBank ↗</a>
+  </header>
+
+  <main class="phone" role="main">
+
+    <div class="statusbar">
+      <span>9:41</span>
+      <span>Nova 2.0</span>
+    </div>
+
+    <div class="brand-row">
+      <span class="brand-name">Nova Inc.</span>
+      <span class="badge">Decline-Free</span>
+    </div>
+
+    <div class="balance-box">
+      <div class="balance-label">Available Balance</div>
+      <div class="balance" id="balance">$1,204.56</div>
+      <div class="free-line">Direct deposit is <b>FREE</b> · other loads <b>$1 flat</b></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-send" id="btnSend" type="button">Send</button>
+      <button class="btn btn-load" id="btnLoad" type="button">Load</button>
+    </div>
+
+    <div class="history-title">Recent Activity</div>
+    <div id="history"></div>
+
+    <p class="promise">&ldquo;Your money just goes through.&rdquo;</p>
+  </main>
+
+  <div class="modal-back" id="modalBack" role="presentation">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Send money</h3>
+      <p>How much do you want to send from Nova Pay? Enter an amount in dollars.</p>
+      <input type="number" id="modalAmount" min="0.01" step="0.01" placeholder="0.00" />
+      <div class="row">
+        <button type="button" data-close>Cancel</button>
+        <button type="button" class="primary" id="modalConfirm">Confirm Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const STORAGE_KEY = "novapay:state:v1";
+  const SEED = {
+    balance: 1204.56,
+    history: [
+      { id: "tx-pd", type: "credit", name: "Paycheck · Direct Deposit", note: "Today · 9:02 AM · FREE", amount: 1245.00 },
+      { id: "tx-l1", type: "load+", name: "Cash Load",                 note: "Yesterday · $1 flat fee", amount: 100.00, fee: -1.00 },
+    ]
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { const o = JSON.parse(raw); return Object.assign({}, SEED, o); }
+    } catch {}
+    return Object.assign({}, SEED);
+  }
+  function save(o) { localStorage.setItem(STORAGE_KEY, JSON.stringify(o)); }
+
+  function fmt(n) {
+    const sign = n < 0 ? "-" : (n > 0 ? "+" : "");
+    return sign + "$" + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function render() {
+    const o = load();
+    document.getElementById("balance").textContent = "$" + o.balance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    const hist = document.getElementById("history");
+    hist.innerHTML = "";
+    for (const t of o.history.slice(0, 6)) {
+      const row = document.createElement("div");
+      row.className = "tx";
+      row.innerHTML = `
+        <div class="tx-meta">
+          <span class="name">${escapeHtml(t.name)}</span>
+          <span class="note">${escapeHtml(t.note || "")}</span>
+        </div>
+        <div style="text-align:right;">
+          <div class="tx-amt">${fmt(t.amount)}</div>
+          ${t.fee ? `<div class="tx-amt fee">${fmt(t.fee)}</div>` : ""}
+        </div>
+      `;
+      hist.appendChild(row);
+    }
+  }
+
+  function nowStamp() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${hh}:${mm}`;
+  }
+  function newId() { return "tx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7); }
+
+  // Send modal
+  const modalBack   = document.getElementById("modalBack");
+  const modalAmount = document.getElementById("modalAmount");
+  document.getElementById("btnSend").addEventListener("click", () => {
+    modalAmount.value = "";
+    modalBack.style.display = "flex";
+    modalAmount.focus();
+  });
+  modalBack.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", () => {
+    modalBack.style.display = "none";
+  }));
+  document.getElementById("modalConfirm").addEventListener("click", () => {
+    const n = Number(modalAmount.value);
+    if (!Number.isFinite(n) || n <= 0) { alert("enter a positive amount"); return; }
+    const o = load();
+    if (n > o.balance + 0.0001) { alert("insufficient balance"); return; }
+    o.balance = +(o.balance - n).toFixed(2);
+    o.history.unshift({
+      id: newId(), type: "debit",
+      name: "Send · Nova Pay",
+      note: "Today · " + nowStamp() + " · FREE",
+      amount: -n
+    });
+    save(o); render(); modalBack.style.display = "none";
+  });
+
+  // Load — $1 flat fee, always credits 100 by default
+  document.getElementById("btnLoad").addEventListener("click", () => {
+    const o = load();
+    const amt = 100;
+    o.balance = +(o.balance + amt - 1).toFixed(2);
+    o.history.unshift({
+      id: newId(), type: "load+",
+      name: "Cash Load",
+      note: "Today · " + nowStamp() + " · $1 flat fee",
+      amount: amt, fee: -1.00
+    });
+    save(o); render();
+  });
+
+  render();
+  </script>
+</body>
+</html>

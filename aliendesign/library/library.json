@@ -286,6 +286,18 @@
       ],
       "status": "current-2026",
       "notes": "Card art surface (front + back) showing Nova Inc. \u00d7 Alien Pay. Glow gradients, magnetic stripe, signature panel."
+    },
+    {
+      "id": "nova-pay",
+      "title": "Nova Pay \u00b7 Phone UI",
+      "file": "nova-pay.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Nova Pay phone-style surface: balance card, decline-free badge, send+load actions, recent activity list. localStorage-backed; Send modal + Load button persist across reloads."
     }
   ]
 }
