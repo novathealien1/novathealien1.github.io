@@ -1,0 +1,7 @@
+# security.txt — vulnerability disclosure for novathealien1.github.io/
+# Spec: https://securitytxt.org/
+
+Contact: mailto:security@novathealien1.github.io
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en
+Canonical: https://novathealien1.github.io/.well-known/security.txt

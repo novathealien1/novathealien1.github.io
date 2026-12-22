@@ -6,7 +6,7 @@ on:
       action:
         description: Build action to run
         required: true
-        default: go
+        default: live
         type: choice
         options:
           - go
@@ -26,12 +26,46 @@ jobs:
         env:
           BUILD_ACTION: ${{ inputs.action }}
         run: echo "::notice::Triggered: $BUILD_ACTION"
+
+      - name: Static check (${{ inputs.action }} = go)
+        if: ${{ inputs.action == 'go' }}
+        run: |
+          echo '::notice::Running static checks'
+          ls -la
+          test -s README.md
+          test -s CHANGELOG.md
+          test -s sitemap.xml
+          test -s assets/theme.css
+          test -s aliendesign/library/library.json
+          # fail the build if any HTML is malformed (very loose validator)
+          for f in $(find . -maxdepth 4 -name '*.html' -not -path './_site/*'); do
+            head -1 "$f" | grep -q '<!doctype' || head -1 "$f" | grep -qi '<!DOCTYPE' || { echo "missing doctype: $f"; exit 1; }
+          done
+          echo '::notice::Static checks passed.'
+
+      - name: HTML lint (${{ inputs.action }} = run)
+        if: ${{ inputs.action == 'run' }}
+        run: |
+          echo '::notice::HTML lint pass'
+          # Cheap lint: count opening vs closing html/head/body tags.
+          for f in $(find . -maxdepth 4 -name '*.html' -not -path './_site/*'); do
+            o=$(grep -o '<html' "$f" | wc -l); c=$(grep -o '</html>' "$f" | wc -l)
+            [ "$o" = "$c" ] || { echo "html tag mismatch in $f: open=$o close=$c"; exit 1; }
+            o=$(grep -o '<body' "$f" | wc -l); c=$(grep -o '</body>' "$f" | wc -l)
+            [ "$o" = "$c" ] || { echo "body tag mismatch in $f"; exit 1; }
+          done
+          echo '::notice::HTML structure OK.'
+
       - name: Build static site
         run: |
           mkdir _site
           cp -R ./* _site/
           test -s _site/index.html
           test -s _site/bricks/manifest.json
+          test -s _site/404.html
+          test -s _site/sitemap.xml
+          echo '::notice::Static site assembled.'
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -39,6 +73,7 @@ jobs:
 
   deploy:
     needs: build
+    if: ${{ inputs.action == 'live' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

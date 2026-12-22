@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="bgGrad" cx="30%" cy="20%" r="80%"><stop offset="0%" stop-color="#2ee6a8" stop-opacity=".12"/><stop offset="100%" stop-color="#04070d" stop-opacity="1"/></radialGradient>
+    <radialGradient id="g" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#7c3aed"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#04070d"/>
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  <g transform="translate(120,200)">
+    <ellipse cx="160" cy="40" rx="20" ry="40" fill="#7c3aed"/>
+    <ellipse cx="160" cy="240" rx="160" ry="200" fill="url(#g)" stroke="#7c3aed" stroke-width="6"/>
+    <ellipse cx="120" cy="220" rx="32" ry="50" fill="#04070d" transform="rotate(-12 120 220)"/>
+    <ellipse cx="200" cy="220" rx="32" ry="50" fill="#04070d" transform="rotate(12 200 220)"/>
+    <circle cx="120" cy="215" r="10" fill="#cdeef3"/><circle cx="200" cy="215" r="10" fill="#cdeef3"/>
+  </g>
+  <g transform="translate(440,180)">
+    <text x="0" y="60"  font-family="ui-monospace, Menlo, monospace" font-weight="700" font-size="68" letter-spacing="6" fill="#2ee6a8">ALIEN 2.0</text>
+    <text x="0" y="120" font-family="-apple-system, Segoe UI, sans-serif" font-size="28" fill="#cdeef3">Codex Empire · launchpad</text>
+    <text x="0" y="240" font-family="ui-monospace, Menlo, monospace" font-size="18" letter-spacing="3" fill="#8aa2c0">CODEX · AI STUDIO · ALIEN &amp; FRIENDS · LIBRARY</text>
+    <text x="0" y="290" font-family="ui-monospace, Menlo, monospace" font-size="14" letter-spacing="4" fill="#5bb4ff">novathealien1.github.io</text>
+  </g>
+</svg>

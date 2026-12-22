@@ -15,3 +15,13 @@ alien-friends-network/
 │   └── front-door/    (the sealed entrance)
 └── assets/            (shared styles, tokens.css, images)
 ```
+
+## Research index
+
+This directory is the long-form research surface for the Empire monorepo.
+
+- Live launchpad:        <https://novathealien1.github.io/>
+- Library catalog:       <https://novathealien1.github.io/aliendesign/library.html>
+- Code Composer Studio:  <https://novathealien1.github.io/aliendesign/code-composer-studio.html>
+- AI Studio:             <https://novathealien1.github.io/aliendesign/ai-studio.html>
+- Alien & Friends:       <https://novathealien1.github.io/alien-and-friends.html>

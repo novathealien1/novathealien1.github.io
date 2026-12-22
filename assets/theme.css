@@ -1,0 +1,68 @@
+/* assets/theme.css — design tokens, single source of truth
+ * Import this from any page that wants to read the alien palette, type
+ * scale, spacing rhythm, or motion budget. Per-page stylesheets should
+ * consume these tokens via var(...) instead of inlining hex values.
+ */
+:root {
+  /* Alien palette — dim teal-violet. Same hue set used by cta.css,
+     transport.css, vkbd.css, and the page-specific <style> blocks. */
+  --bg:            #04070d;
+  --panel:         #0a1220;
+  --panel-2:       #0f1b2d;
+  --membrane:      #04131a;        /* used by alien-2.html */
+  --membrane-2:    #0a2e3a;
+  --edge:          #1a2740;
+  --edge-strong:   #2a4068;
+
+  --text:          #e6f1ff;
+  --muted:         #8aa2c0;
+  --accent:        #2ee6a8;        /* alien teal */
+  --accent-2:      #5bb4ff;        /* alien signal blue */
+  --accent-3:      #a78bfa;        /* alien violet */
+  --warn:          #ffb84d;
+  --err:           #ff6b6b;
+  --ok:            #2ee6a8;
+
+  /* Type — UI sans for body, monospace for chrome */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --type-xs:  11px;
+  --type-sm:  13px;
+  --type-md:  14px;
+  --type-lg:  16px;
+  --type-xl:  22px;
+  --type-2xl: 30px;
+
+  /* Spacing rhythm */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* Motion */
+  --motion-fast:   100ms;
+  --motion-medium: 180ms;
+  --motion-slow:   360ms;
+  --motion-ease:   cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Shape */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg:          #f4f6fb;
+    --panel:       #ffffff;
+    --panel-2:     #eef2fa;
+    --edge:        #cbd5e1;
+    --edge-strong: #94a3b8;
+    --text:        #06121a;
+    --muted:       #475a78;
+  }
+}
