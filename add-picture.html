@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 2026 security + social meta block -->
+  <meta property="og:title" content="Add Your Picture · Alien Friends Network" />
+  <meta property="og:description" content="Drag in a photo, or skip — your avatar, your call. Tech Alien." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Add Your Picture · Alien Friends Network" />
+  <meta name="twitter:description" content="Drag in a photo, or skip — your avatar, your call. Tech Alien." />
+  <meta name="twitter:image" content="https://novathealien1.github.io/assets/og-card.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="index,follow" />
+  <meta name="description" content="Add Your Picture — drag in a photo or skip straight to the friend network. Alien Friends Network onboarding, powered by Tech Alien / Nova 2.0." />
+
+<title>Add Your Picture · Alien Friends Network</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="stylesheet" href="/assets/theme.css" />
+<link rel="stylesheet" href="/assets/add-picture.css" />
+</head>
+<body>
+  <div class="card">
+    <div class="glow"></div>
+    <div class="inner">
+      <div class="badge"><span class="dot"></span>Powered by Nova 2.0</div>
+      <h1>Add Your Picture <span class="brand">or Skip</span></h1>
+      <p class="tag">
+        Let your friends see your face — or keep the mystery.
+        <strong>Either way, you're in.</strong>
+      </p>
+
+      <label class="drop" id="drop" for="photo" tabindex="0">
+        <input type="file" id="photo" accept="image/*">
+        <span class="hint"><span class="cam">📸</span>Tap to <b>add a photo</b><br>or drag &amp; drop</span>
+        <span class="preview" id="preview" hidden>
+          <img alt="your chosen photo preview" id="previewImg">
+          <button type="button" id="clearPhoto" class="clear">change</button>
+        </span>
+      </label>
+
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" id="usePhoto" disabled>✨&nbsp; Use My Picture</button>
+        <a class="btn btn-skip" href="/alien-and-friends.html">Skip for now</a>
+      </div>
+
+      <p class="note">
+        <b>Skip is never permanent.</b> You can add a picture anytime —
+        no pressure, no walls. 🌈
+      </p>
+    </div>
+    <footer class="card-foot">Alien Friends Network · Tech Alien · powered by Nova 2.0</footer>
+  </div>
+
+  <script src="/assets/add-picture.js" defer></script>
+</body>
+</html>
