@@ -32,6 +32,26 @@ header.hdr .badge{
   padding:6px 12px; border-radius:999px; font-size:12px; color:var(--teal);
 }
 
+/* FLEET OVERVIEW */
+.fleet{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+  gap:12px; margin-bottom:18px;
+}
+.fleet .card{
+  background:var(--panel); border:1px solid var(--line); border-radius:12px;
+  padding:12px 14px; cursor:pointer; transition:all .15s;
+}
+.fleet .card:hover{ border-color:var(--teal); transform:translateY(-2px); }
+.fleet .card.active{ border-color:var(--teal); background:#0b3a30; }
+.fleet .card .f-name{ font-size:13px; font-weight:700; display:flex; justify-content:space-between; align-items:center; }
+.fleet .card .f-miles{ font-size:22px; font-weight:800; color:var(--teal); margin-top:6px; font-variant-numeric:tabular-nums; }
+.fleet .card .f-sub{ font-size:11px; color:#7fb5aa; margin-top:2px; }
+
+.dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+.dot.g{ background:var(--green);  box-shadow:0 0 8px var(--green); }
+.dot.y{ background:var(--yellow); box-shadow:0 0 8px var(--yellow); }
+.dot.r{ background:var(--red);    box-shadow:0 0 8px var(--red); }
+
 .grid{ display:grid; grid-template-columns:1fr 320px; gap:18px; }
 @media(max-width:880px){ .grid{ grid-template-columns:1fr; } }
 
