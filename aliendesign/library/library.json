@@ -543,6 +543,22 @@
       ],
       "status": "current-2026",
       "notes": "Platform landing page (non-brick). Hero copy + 4-card grid linking Alien Tube, Payouts, Alaska Power (= Brick 04) and Our Story (= Brick 07). CTAs wired to real targets instead of # stubs. Inline <style> extended assets/alien-tube.css with .hero / .cta-grid-card variants and a prefers-reduced-motion guard."
+    },
+    {
+      "id": "alien-launch",
+      "title": "Alien Launch \u00b7 Launching Soon countdown",
+      "file": "alien-launch.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-launch.js",
+        "assets/alien-tube.css",
+        "assets/theme.css"
+      ],
+      "uses": [
+        "/brick-08-join.html"
+      ],
+      "status": "current-2026",
+      "notes": "Pre-launch countdown surface. Inline <script> extracted to assets/alien-launch.js. Default target = now + 14 days. PID-like localStorage target persistence (alienLaunch:target:v1) keeps the count stable across refreshes on the same browser. Notify-Me email input validates + persists to alienLaunch:subs:v1 + flips the .notify-ok confirmation card. CTA Join the Empire -> /brick-08-join.html."
     }
   ]
 }

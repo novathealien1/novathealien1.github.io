@@ -282,6 +282,78 @@ h1 span{ color:var(--teal); }
   flex-wrap:wrap; margin-top:10px;
 }
 
+/* ==== launch countdown (alien-launch.html) ==== */
+.launch-stage{
+  display:flex; gap:16px; justify-content:center;
+  flex-wrap:wrap; margin-bottom:44px;
+}
+.launch-cell{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:16px; padding:22px 20px; min-width:110px;
+  text-align:center;
+}
+.launch-cell .num{
+  font-size:clamp(34px,6vw,52px);
+  color:var(--teal); font-weight:700;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+}
+.launch-cell .lab{
+  font-size:12px; letter-spacing:2px;
+  text-transform:uppercase; opacity:.6;
+  margin-top:6px; color:#eafff8;
+}
+
+.nova-strip{
+  display:inline-flex; align-items:center; gap:14px;
+  background:rgba(15,224,181,.08);
+  border:1px solid var(--line);
+  border-radius:999px; padding:14px 24px;
+  margin-bottom:30px;
+}
+.nova-strip .avatar{
+  width:40px; height:40px; border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, #7dffdd, #0fe0b5 60%, #077a63);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; box-shadow:0 0 18px rgba(15,224,181,.5);
+}
+.nova-strip .msg{ font-size:14px; opacity:.9; }
+.nova-strip .msg b{ color:var(--teal); }
+
+.notify{
+  display:flex; gap:10px; align-items:center;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:14px; padding:8px 8px 8px 16px;
+  max-width:520px; margin:0 auto;
+}
+.notify input{
+  flex:1; min-width:0; background:transparent;
+  border:none; outline:none; color:#eafff8; font-size:14px;
+  padding:8px 4px;
+}
+.notify input::placeholder{ color:#9fc0b5; }
+.notify .btn{
+  padding:10px 18px; border-radius:10px;
+  font-size:14px; font-weight:700; border:none;
+  background:var(--teal); color:#04201c;
+  cursor:pointer; font-family:inherit;
+}
+.notify .btn:hover{ filter:brightness(1.07); }
+
+.notify-ok{
+  margin-top:18px; padding:14px 16px;
+  background:rgba(15,224,181,.12);
+  border:1px solid var(--line);
+  border-radius:12px; color:var(--teal);
+  font-size:14px; line-height:1.5;
+  display:none;
+}
+.notify-ok.show{ display:block; }
+.notify-ok b{ color:#eafff8; }
+.notify-ok small{ opacity:.7; }
+
 @media (max-width:720px){
   .pay-card{ flex-direction:column; align-items:flex-start; }
   .compare{ grid-template-columns:1fr; }
