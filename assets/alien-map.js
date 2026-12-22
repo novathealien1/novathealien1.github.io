@@ -11,7 +11,6 @@
 (function () {
   "use strict";
 
-  // ---- exact bands from the user's haversine snippet ----
   function toRad(d) { return d * Math.PI / 180; }
   function hav(a, b, c, d) {
     var la1 = toRad(a), lo1 = toRad(b), la2 = toRad(c), lo2 = toRad(d);
@@ -19,6 +18,7 @@
     var x = Math.sin(dl / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dn / 2) ** 2;
     return 3958.8 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
   }
+  var SELECTED = "zorp"; // overwritten in entry from Object.keys(AGENTS)[0] if present
   function mph(prev, curr) {
     var p = new Date(prev.ts.replace(" ", "T"));
     var c = new Date(curr.ts.replace(" ", "T"));
@@ -282,39 +282,62 @@
     });
   }
 
+  // ---- aliases matching the user's selected()/renderX() sketch ----
+  // Anything that calls renderFleet() / renderUsers() / renderReport()
+  // / buildGraph() / select() lands on the same single-source-of-truth
+  // renderer (paint), so the snippet is a drop-in.
+  function renderFleet() { paintFleet(document.getElementById("fleet"), SELECTED); }
+  function renderUsers() {
+    paintUsers(document.getElementById("userList"));
+    applyActiveHighlight(SELECTED);
+  }
+  function renderReport() { paintReport(SELECTED); paintLog(); }
+  function buildGraph(agent) { paint(SELECTED); }
+
+  // single-target render dispatcher — re-renders every panel
+  // in one cycle, matching the snippet's
+  //   select(id):
+  //     selected = id; buildGraph(); renderReport(); renderUsers(); renderFleet();
+  function select(id) {
+    if (!AGENTS[id]) return;
+    SELECTED = id;
+    buildGraph(AGENTS[id]);
+    renderReport();
+    renderUsers();
+    renderFleet();
+  }
+
   // ---- entry ----
   document.addEventListener("DOMContentLoaded", function () {
-    var ACTIVE = Object.keys(AGENTS)[0];
+    SELECTED = Object.keys(AGENTS)[0];
     var banner = "🛰️ " + Object.keys(AGENTS).length + " agents tracked";
     var b = document.querySelector("header.hdr .badge");
     if (b) b.innerHTML = banner;
 
-    paintFleet(document.getElementById("fleet"), ACTIVE);
-    paintUsers(document.getElementById("userList"));
-    paint(ACTIVE);
-    paintLog();
+    // Match the snippet's bottom-of-file:
+    //   renderUsers();
+    //   renderFleet();
+    //   select("zorp");   <- first key as bootstrap
+    renderUsers();
+    renderFleet();
+    paint(SELECTED);
+    renderReport();
+    select(SELECTED);
 
     document.getElementById("fleet").addEventListener("click", function (e) {
       var card = e.target.closest(".card");
       if (!card) return;
-      ACTIVE = card.getAttribute("data-id");
-      paintFleet(document.getElementById("fleet"), ACTIVE);
-      applyActiveHighlight(ACTIVE);
-      paint(ACTIVE);
+      select(card.getAttribute("data-id"));
     });
     document.getElementById("userList").addEventListener("click", function (e) {
       var row = e.target.closest(".user-row");
       if (!row) return;
-      ACTIVE = row.getAttribute("data-id");
-      applyActiveHighlight(ACTIVE);
-      paint(ACTIVE);
+      select(row.getAttribute("data-id"));
     });
     svg.addEventListener("click", function (e) {
       var grp = e.target.closest && e.target.closest(".pin-grp");
       if (!grp) return;
-      ACTIVE = grp.getAttribute("data-id");
-      applyActiveHighlight(ACTIVE);
-      paint(ACTIVE);
+      select(grp.getAttribute("data-id"));
     });
   });
 })();
