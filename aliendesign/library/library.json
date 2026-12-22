@@ -506,6 +506,24 @@
       ],
       "status": "current-2026",
       "notes": "Brick 7 of the Alien 2.0 codex (the snippet filed it as Brick 6, but that slot is the Payouts rate sheet). 4 founding-chapter cards + the founder-pull-quote. Inline <style> extended assets/alien-tube.css (.chap / .chap .n / .chap .card / .quote). Built-in-PA / Cooled-in-Alaska line + Tech Alien \u00b7 powered by Nova 2.0 footer. No product CTAs \u2014 chapter-only."
+    },
+    {
+      "id": "brick-08-join",
+      "title": "Join the Empire \u00b7 Brick 08 signup",
+      "file": "brick-08-join.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-tube.css",
+        "assets/brick-08.js",
+        "assets/theme.css"
+      ],
+      "uses": [
+        "/alien-tube.html",
+        "/alien-payouts.html",
+        "/brick-07-our-story.html"
+      ],
+      "status": "current-2026",
+      "notes": "Brick 8 of the Alien 2.0 codex (the snippet filed itself as Brick 7, but that slot is Our Story). Nova-AI greeting card + four house rules + signup form (<form id=\"joinForm\">). assets/brick-08.js owns submit validation (name 2+, email regex, @handle 2-32), persists under alienJoin:v1, repopulates on refresh, and flips the .form-ok confirmation card with name + handle + email template."
     }
   ]
 }
