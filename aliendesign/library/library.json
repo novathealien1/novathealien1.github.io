@@ -222,6 +222,18 @@
       ],
       "status": "current-2026",
       "notes": "Live issues page. Fetches the public GitHub REST API on page load, filters by state / search, sorts by date / comments. No auth tokens. CSP allows api.github.com."
+    },
+    {
+      "id": "issues-board-js",
+      "title": "GitHub issues board logic",
+      "file": "assets/issues-board.js",
+      "version": "1.0.0",
+      "uses": [
+        "issues.html"
+      ],
+      "dependencies": [],
+      "status": "current-2026",
+      "notes": "Paginates up to 5,000 issues, filter / sort / search, 50 per page, with graceful rate-limit handling."
     }
   ]
 }
