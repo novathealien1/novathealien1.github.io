@@ -472,6 +472,23 @@
       ],
       "status": "current-2026",
       "notes": "Brick 4 of the Alien 2.0 codex: hydro-powered, Arctic-cooled, Alien-approved. Snippet placed under /codex-bricks/04-alaska-data-center.html (Brick 5 was already taken by the Anti-Scam Engine). Inline styles lifted into assets/codex-bricks.css under the .ardc-* namespace so future chapter pages share the base layer. Investor Relations CTA wires to /alien-friends-network.html."
+    },
+    {
+      "id": "alien-payouts",
+      "title": "Alien Payouts \u00b7 Brick 06 rate-sheet surface",
+      "file": "alien-payouts.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-tube.css",
+        "assets/theme.css"
+      ],
+      "uses": [
+        "/nova-pay.html",
+        "/alien-tube.html",
+        "/codex-bricks/05-anti-scam.html"
+      ],
+      "status": "current-2026",
+      "notes": "Brick 6 of the Alien 2.0 codex (the snippet filed it as Brick 5, but that slot is already the Anti-Scam Engine). Two-up compare against the Big Platforms and a 4-tier per-view payout ladder (25/K/50/K/100/K/250K). Snippet <style> extended assets/alien-tube.css so tube + payouts share one stylesheet. CTAs wired: Claim Your Share -> /nova-pay.html, Full Rate Sheet -> /alien-tube.html. Footer caption Tech Alien \u00b7 powered by Nova 2.0."
     }
   ]
 }
