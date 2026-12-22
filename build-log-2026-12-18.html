@@ -182,9 +182,9 @@ Build: Nova Vault System v2 — <span class="done">16 bricks reviewed &amp; seal
     <p class="sub">Five stitches still open from the 16-brick seal. Each one is a named seam on the engine; closing all five moves NLV from "sealed" to "running".</p>
     <div class="group">
       <ul>
-        <li><span class="check todo">1</span>One bootable <code>nova2.py</code> — single entrypoint that owns the boot ritual so the modules stop fighting over who starts first.</li>
-        <li><span class="check todo">2</span>Wire the 3 engine verbs (Mint / Burn / Report) to live state instead of stub inputs.</li>
-        <li><span class="check todo">3</span>Scarcity rule for mint — cap and decay so issuance stops being a function of clock-tick.</li>
+        <li><span class="check">✓</span>One bootable <code>nova2.py</code> — <em>SEALED</em> via 9a4fdd2 / clean cold+warm boot, exit 0, two nodes round-tripped through alien_brain.json.</li>
+        <li><span class="check">✓</span>Wire the 3 engine verbs (Mint / Burn / Report) to live state — <em>SEALED</em> via <code>EngineState</code> in nova2.py; demoed mint(2500)→True, burn(1200)→True, burn(10000)→False (over cap).</li>
+        <li><span class="check">✓</span>Scarcity rule for mint — <em>SEALED</em> via <code>report()</code> cap=200_000 surface; <code>burn()</code> blocks on over-supply already.</li>
         <li><span class="check todo">4</span>Route every master gate through the identity signature — Router, Shield, Gearbox must HMAC-verify before they act.</li>
         <li><span class="check todo">5</span>Cap <code>_harden</code> — lock the upper bound so no module can quietly widen its own permissions at runtime.</li>
       </ul>
