@@ -12,6 +12,7 @@ Layers:
 import json
 import os
 import socket
+import subprocess
 import threading
 import time
 from dataclasses import dataclass, field
@@ -419,6 +420,72 @@ class AlienEngine:
 
 
 # ============================================================
+# L-1 — DISCOVERY  (the grid sniffer — finds nodes on its own)
+# ============================================================
+
+class AlienDiscovery:
+    """
+    Doesn't wait to be told where nodes are — it finds them.
+    Scans the LAN via ARP, pings each candidate on the Alien
+    handshake port, hands the survivors to the brain. Identity-
+    gated: every ping carries the bridge's HMAC signature so
+    alien-of-origin nodes can opt in or out without losing the
+    seal.
+    """
+
+    def __init__(self, brain, port=7788, discovery_hop="ALIEN-PING"):
+        self.brain = brain
+        self.port = port
+        self.discovery_hop = discovery_hop
+
+    def scan_network(self):
+        """Sniff the local grid via ARP and return live hosts."""
+        hosts = []
+        try:
+            out = subprocess.check_output("arp -a", shell=True, text=True, timeout=2)
+            for line in out.splitlines():
+                if "(" in line and ")" in line:
+                    ip = line.split("(")[1].split(")")[0]
+                    if ip and not ip.startswith("224") and ip != "255.255.255.255":
+                        hosts.append(ip)
+        except Exception as e:
+            print(f"[DISCOVERY] ARP scan failed ({e}) — falling back to manual grid.", flush=True)
+        return hosts
+
+    def ping_node(self, ip):
+        """Send the Alien handshake to one host and see if it answers.
+        CodexPacket.encode() returns a JSON str; .encode() once more
+        makes the bytes TCP-wants."""
+        packet = CodexPacket(sender="ALIEN-BRIDGE-01", target=ip,
+                             op="ping", payload={"hop": self.discovery_hop})
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(1.0)
+                s.connect((ip, self.port))
+                s.send(packet.encode().encode("utf-8"))
+                resp = s.recv(64).decode("utf-8", errors="replace")
+                return "ACK" in resp
+        except Exception:
+            return False
+
+    def auto_dock_grid(self):
+        """Find every Alien node and let the brain dock it. The main event."""
+        print("[DISCOVERY] Scanning the grid for Alien nodes...", flush=True)
+        found = 0
+        hosts = self.scan_network()
+        if not hosts:
+            print("[DISCOVERY] No hosts visible from this vantage point.", flush=True)
+        for ip in hosts:
+            if self.ping_node(ip):
+                print(f"[DISCOVERY] Alien node found at {ip} 👽", flush=True)
+                self.brain.dock(ip)      # brain remembers + persists it
+                found += 1
+        print(f"[DISCOVERY] Grid sweep done. {found} Alien node(s) claimed.",
+              flush=True)
+        return found
+
+
+# ============================================================
 # BOOT — the loader script
 # ============================================================
 
@@ -451,6 +518,13 @@ if __name__ == "__main__":
 
     engine = AlienEngine(identity=identity)
     print(f"[ENGINE] _harden ceiling = {engine._HARDEN_CAP}", flush=True)
+
+    # DISCOVERY: sniff the LAN, claim what answers our handshake.
+    try:
+        AlienDiscovery(brain).auto_dock_grid()
+    except Exception as e:
+        print(f"[DISCOVERY] Disabled ({e}). Use brain.dock() / brain.self_dock_all().",
+              flush=True)
 
     # AUTONOMY: wake up and re-dock the whole known grid through
     # the identity-gated handshake.
