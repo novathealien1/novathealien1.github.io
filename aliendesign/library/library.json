@@ -456,6 +456,22 @@
       ],
       "status": "current-2026",
       "notes": "SVG-canvas travel tracker. 4 agents, breadcrumb trails, lat/lng -> US-ish rectangle projection. Sidebar user-row selector toggles active agent. RED impossible-travel banner auto-shows when any agent crosses 600 mph between pings. Same haversine + 80/600 mph band thresholds as travel-hunt, inlined per page for portability."
+    },
+    {
+      "id": "codex-brick-04-alaska-datacenter",
+      "title": "Codex Brick 04 \u00b7 Alaska Data Center",
+      "file": "codex-bricks/04-alaska-data-center.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/codex-bricks.css",
+        "assets/codex-bricks.js",
+        "assets/theme.css"
+      ],
+      "uses": [
+        "/alien-friends-network.html"
+      ],
+      "status": "current-2026",
+      "notes": "Brick 4 of the Alien 2.0 codex: hydro-powered, Arctic-cooled, Alien-approved. Snippet placed under /codex-bricks/04-alaska-data-center.html (Brick 5 was already taken by the Anti-Scam Engine). Inline styles lifted into assets/codex-bricks.css under the .ardc-* namespace so future chapter pages share the base layer. Investor Relations CTA wires to /alien-friends-network.html."
     }
   ]
 }
