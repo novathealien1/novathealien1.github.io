@@ -493,7 +493,7 @@ class AlienDiscovery:
 # ============================================================
 
 if __name__ == "__main__":
-    print("🛸 BOOTING ALIEN BRIDGE v3.0 (identity + harden)...", flush=True)
+    print("🛸 BOOTING ALIEN BRIDGE v4.0 (identity + harden + sniffer)...", flush=True)
 
     # One IdentityLock shared across Bridge / Brain / Engine so
     # signature verification is consistent everywhere.
