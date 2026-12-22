@@ -524,6 +524,25 @@
       ],
       "status": "current-2026",
       "notes": "Brick 8 of the Alien 2.0 codex (the snippet filed itself as Brick 7, but that slot is Our Story). Nova-AI greeting card + four house rules + signup form (<form id=\"joinForm\">). assets/brick-08.js owns submit validation (name 2+, email regex, @handle 2-32), persists under alienJoin:v1, repopulates on refresh, and flips the .form-ok confirmation card with name + handle + email template."
+    },
+    {
+      "id": "alien-empire",
+      "title": "Alien Empire Hub \u00b7 platform landing",
+      "file": "alien-empire.html",
+      "version": "1.0.0",
+      "dependencies": [
+        "assets/alien-tube.css",
+        "assets/theme.css"
+      ],
+      "uses": [
+        "/alien-tube.html",
+        "/alien-payouts.html",
+        "/codex-bricks/04-alaska-data-center.html",
+        "/brick-07-our-story.html",
+        "/brick-08-join.html"
+      ],
+      "status": "current-2026",
+      "notes": "Platform landing page (non-brick). Hero copy + 4-card grid linking Alien Tube, Payouts, Alaska Power (= Brick 04) and Our Story (= Brick 07). CTAs wired to real targets instead of # stubs. Inline <style> extended assets/alien-tube.css with .hero / .cta-grid-card variants and a prefers-reduced-motion guard."
     }
   ]
 }

@@ -234,6 +234,54 @@ h1 span{ color:var(--teal); }
 .form-ok.show{ display:block; }
 .form-ok b{ color:#eafff8; }
 
+/* ==== empire hub (alien-empire.html) ==== */
+.emp-hero{
+  background:rgba(15,224,181,.08);
+  border:1px solid var(--line);
+  border-radius:18px; padding:30px;
+  margin-bottom:14px; text-align:center;
+}
+.emp-hero .big{
+  font-size:clamp(28px,5vw,46px);
+  color:var(--teal); font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.emp-hero p{
+  font-size:16px; opacity:.85;
+  max-width:620px; margin:12px auto 0; line-height:1.6;
+}
+.cta-center{
+  display:flex; gap:14px; justify-content:center;
+  flex-wrap:wrap; margin-top:26px;
+}
+.emp-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px; margin-bottom:40px;
+}
+.emp-card{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:16px; padding:26px;
+  text-decoration:none; color:#eafff8;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.emp-card:hover{
+  border-color:var(--teal);
+  transform:translateY(-3px);
+}
+.emp-card .ic{ font-size:30px; }
+.emp-card h3{
+  margin:14px 0 6px; font-size:18px; color:var(--teal);
+}
+.emp-card p{
+  font-size:14px; opacity:.75; line-height:1.5;
+}
+.emp-center{
+  display:flex; gap:14px; justify-content:center;
+  flex-wrap:wrap; margin-top:10px;
+}
+
 @media (max-width:720px){
   .pay-card{ flex-direction:column; align-items:flex-start; }
   .compare{ grid-template-columns:1fr; }
