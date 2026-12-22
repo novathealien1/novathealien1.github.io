@@ -254,6 +254,8 @@
           <button id="btnFormat" type="button" title="Format">⏵ Format</button>
           <button class="danger" id="btnClear" type="button" title="Clear editor">⌫ Clear</button>
           <button class="danger" id="btnReset" type="button" title="Reset to demo">↺ Demo</button>
+          <button type="button" id="btnExport" title="Save project as .alien.json">⤓ Export</button>
+          <button type="button" id="btnImport" title="Load project from .alien.json">⤒ Import</button>
           <button class="primary" id="btnCompile" type="button" title="Compile & Run">▶ Compile &amp; Run</button>
         </div>
       </div>
@@ -1138,6 +1140,141 @@ document.getElementById("btnShare")?.addEventListener("click", () => {
 });
 document.getElementById("btnDocs")?.addEventListener("click", () => {
   log("Code Composer Studio · Browser edition. C-subset supports int/void/char, printf with %d/%s/%c/%%/+-*/%, for/while/if/return, struct typedef.", "meta");
+});
+
+/**
+ * Export / Import the project as a single JSON document:
+ *   { format: "alien2-ccs@1", files: { ... }, tile: {...}, pads: [...] }
+ *
+ * Uses the File System Access API where available (Chrome / Edge), with
+ * `<a download>` + `<input type=file>` fallbacks. Both directions never
+ * page-leave and never throw on Safari/Firefox.
+ */
+const EXPORT_FORMAT = "alien2-ccs@1";
+
+function collectExport() {
+  return {
+    format: EXPORT_FORMAT,
+    app:    "Code Composer Studio",
+    savedAt: new Date().toISOString(),
+    version: "10.11",
+    files: Object.fromEntries(
+      Object.entries(FILES).map(([k, v]) => [k, typeof v === "string" ? v : String(v)])
+    ),
+    active: currentFile.dataset.current || "main.c",
+    tile: { ...tileState, lastDt: undefined, pulse: undefined },
+    pads: Array.from({ length: 24 }, (_, i) => !!document.querySelector(`[data-pad-idx="${i}"]`)?.classList.contains("on")),
+    durationSec: window.AvAudio ? 16 : 0,
+    playback: window.AvAudio && {
+      playing: !!document.getElementById("avPause")?.hidden === false,
+      head: Number((document.getElementById("avHead")?.style.left || "0%").replace(/[^\d.]/g, "")) / 100 * 16,
+      volume: Number(document.getElementById("avVolume")?.value || 60) / 100
+    }
+  };
+}
+
+async function saveJsonFile(filename, payload) {
+  const text = JSON.stringify(payload, null, 2);
+  // Chromium-family: write to a user-selected file.
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: "Alien 2.0 project", accept: { "application/json": [".alien.json", ".json"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      return true;
+    } catch (e) {
+      if (e.name === "AbortError") return false; // user cancelled
+      log("file system access failed; falling back to download link", "warn");
+    }
+  }
+  // Fallback for Firefox / Safari: anchor with object URL click.
+  const blob = new Blob([text], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return true;
+}
+
+function applyImport(payload) {
+  if (!payload || payload.format !== EXPORT_FORMAT) {
+    log(`unrecognized export format (${payload?.format ?? "?"}); expected ${EXPORT_FORMAT}.`, "err");
+    return false;
+  }
+  if (payload.files && typeof payload.files === "object") {
+    for (const [k, v] of Object.entries(payload.files)) {
+      if (typeof v === "string") FILES[k] = v;
+    }
+  }
+  if (typeof payload.tile === "object" && payload.tile) {
+    Object.assign(tileState, payload.tile);
+    ["knobHue","knobChroma","knobLight"].forEach((id) => {
+      const key = id === "knobHue" ? "hue" : id === "knobChroma" ? "chroma" : "light";
+      const node = document.getElementById(id);
+      if (node) node.value = tileState[key];
+    });
+    document.getElementById("knobHueVal").textContent = tileState.hue + "°";
+    document.getElementById("knobChromaVal").textContent = tileState.chroma + "%";
+    document.getElementById("knobLightVal").textContent = tileState.light + "%";
+  }
+  if (Array.isArray(payload.pads) && payload.pads.length === 24) {
+    if (window.AvAudio) window.AvAudio.setPads(payload.pads);
+    // Mirror active pads visually on the next render.
+    requestAnimationFrame(() => {
+      payload.pads.forEach((on, i) => {
+        const p = document.querySelector(`[data-pad-idx="${i}"]`);
+        if (p) p.classList.toggle("on", !!on);
+      });
+    });
+  }
+  if (typeof payload.active === "string" && FILES[payload.active]) {
+    loadFile(payload.active);
+  } else {
+    renderTree();
+    updateGutter(); updateCursor();
+  }
+  saveFiles(); saveTiles();
+  return true;
+}
+
+async function pickJsonFile() {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,.alien.json,application/json";
+    input.style.display = "none";
+    input.addEventListener("change", () => {
+      const f = input.files && input.files[0];
+      if (!f) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: f.name, text: String(reader.result || "") });
+      reader.onerror = () => resolve(null);
+      reader.readAsText(f);
+    }, { once: true });
+    document.body.appendChild(input); input.click(); input.remove();
+  });
+}
+
+document.getElementById("btnExport")?.addEventListener("click", async () => {
+  const name = (document.getElementById("currentFile")?.dataset.current || "alien").replace(/\.c$/i, "");
+  const payload = collectExport();
+  const ok = await saveJsonFile(`${name}.alien.json`, payload);
+  if (ok) log(`exported session · ${Object.keys(payload.files).length} file(s), ${payload.pads.filter(Boolean).length}/${payload.pads.length} pads active`, "ok");
+  else log("export cancelled.", "meta");
+});
+document.getElementById("btnImport")?.addEventListener("click", async () => {
+  const file = await pickJsonFile();
+  if (!file) { log("import cancelled.", "meta"); return; }
+  let parsed = null;
+  try { parsed = JSON.parse(file.text); }
+  catch (e) { log(`failed to parse ${file.name}: ${e.message || e}`, "err"); return; }
+  const ok = applyImport(parsed);
+  if (ok) log(`imported ${file.name} · ${Object.keys(parsed.files || {}).length} file(s)`, "ok");
 });
 
 /* ------------------  Persistence  ------------------ */
