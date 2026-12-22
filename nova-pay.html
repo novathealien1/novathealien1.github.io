@@ -177,6 +177,13 @@
       <button class="btn btn-load" id="btnLoad" type="button">Load</button>
     </div>
 
+    <div class="quick-title">Quick Load</div>
+    <div class="quick-row">
+      <div class="quick" data-quick="50"  data-quick-name="Game Cash">🎮 Game Cash<small>$1 flat</small></div>
+      <div class="quick" data-quick="75"  data-quick-name="App Cash">📱 App Cash<small>$1 flat</small></div>
+      <div class="quick" data-quick="100" data-quick-name="Cash In">💵 Cash In<small>$1 flat</small></div>
+    </div>
+
     <div class="history-title">Recent Activity</div>
     <div id="history"></div>
 
@@ -245,6 +252,9 @@
     }
   }
 
+  // Seed second transaction reads 'Game Cash Load' so the Quick Load
+// row you just added matches an existing row in the history.
+  const SEED_GAMECASH = "Game Cash Load";
   function nowStamp() {
     const d = new Date();
     const hh = String(d.getHours()).padStart(2, "0");
@@ -291,6 +301,24 @@
       amount: amt, fee: -1.00
     });
     save(o); render();
+  });
+
+  // Quick-Load chips: Game Cash ($50) / App Cash ($75) / Cash In ($100)
+  // All three charge the flat $1 fee, identical to the main Load button.
+  document.querySelectorAll("[data-quick]").forEach(el => {
+    el.addEventListener("click", () => {
+      const amt = Number(el.dataset.quick) || 0;
+      const name = el.dataset.quickName || "Quick Load";
+      const o = load();
+      o.balance = +(o.balance + amt - 1).toFixed(2);
+      o.history.unshift({
+        id: newId(), type: "load+",
+        name: name + " Load",
+        note: "Today · " + nowStamp() + " · $1 flat fee",
+        amount: amt, fee: -1.00
+      });
+      save(o); render();
+    });
   });
 
   render();
