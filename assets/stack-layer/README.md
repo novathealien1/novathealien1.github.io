@@ -40,3 +40,34 @@ const soft    = new StackLayer<T>(64, true);   // soft mode — warn + return
 | render-tree DFS with bounded search budget        | soft |
 | undo-stacks, history buffers                      | either; soft avoids throw on accidental overflow |
 | cache ring buffer that just empties on overflow  | soft |
+
+## Java port
+
+`assets/stack-layer/StackLayer.java` mirrors the TypeScript reference for Android/JVM consumers. Same v1.1 semantics, with JavaBean-friendly additions:
+
+- **no-arg constructor** sets defaults (`maxDepth = 20`, `softMode = true`) so the class is also usable from a bean factory or a reflection-driven loader.
+- bean `getMaxDepth` / `setMaxDepth` re-runs the constructor guard so `setMaxDepth(0)` or `setMaxDepth(-1)` continue to throw `IllegalArgumentException`. SoftMode is a plain setter.
+- `depth()` and `isEmpty()` are public methods (Java equivalent of the TS getters).
+- `push` returns `boolean`. In hard mode the deny path throws `StackOverflowError`; in soft mode it logs to `System.err` and returns `false`.
+- `peek()` returns `T | null` (`T` boxed; `null` on empty).
+- `pop()` returns `T`; in soft mode `null` on empty, in hard mode throws `StackOverflowError("StackLayer underflow: ...")`.
+- `clear()` drains without logging.
+
+JVM can run it; Pages can't, so there's no in-repo live demo. Copy the file into any package and call it the same way as the TS/JS asset:
+
+```java
+StackLayer<String> hard  = new StackLayer<>(64, false);
+StackLayer<String> soft  = new StackLayer<>(64, true);
+hard.push("x");   // pops on overflow as StackOverflowError
+soft.push("x");  // soft → logs + returns false on overflow
+```
+
+## Files
+
+| path | size | purpose |
+| --- | --- | --- |
+| `assets/stack-layer.ts`     | 1.4 kB | canonical TS source  |
+| `assets/stack-layer.js`     | 1.5 kB | browser-loadable ESM mirror |
+| `assets/stack-layer/StackLayer.java` | 1.6 kB | Java port           |
+| `assets/stack-layer/README.md`       | ~2 kB | this doc            |
+| `stacklayer.html`          | 7 kB  | live browser demo    |

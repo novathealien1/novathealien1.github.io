@@ -254,13 +254,14 @@
       "file": "assets/stack-layer.ts",
       "version": "1.1.0",
       "uses": [
-        "stacklayer.html"
+        "stacklayer.html",
+        "assets/stack-layer/StackLayer.java"
       ],
       "dependencies": [
         "assets/stack-layer.js"
       ],
       "status": "current-2026",
-      "notes": "Generic depth-bounded stack. Constructor takes optional softMode: false => throw RangeError(overflow|underflow); true => console.warn + return false|null (no throw). push returns boolean; pop / peek return T|null."
+      "notes": "Generic depth-bounded stack. v1.1 supports optional softMode=false (throws) or true (warn + boolean/null). TS / JS / Java ports kept identical. Live demo at /stacklayer.html."
     }
   ]
 }
