@@ -1,0 +1,8 @@
+# robots.txt — Alien 2.0 / novathealien1.github.io
+# Allowed for everything; sitemap for everyone.
+
+User-agent: *
+Allow: /
+
+# Point crawlers at the sitemap
+Sitemap: https://novathealien1.github.io/sitemap.xml
