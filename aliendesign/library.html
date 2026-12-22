@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Alien 2.0 Library · Upgrade Graph</title>
+  <meta name="description" content="Cross-page library catalog with dependency graph and 2026 upgrade coverage chart for novathealien1.github.io." />
+  <meta name="theme-color" content="#04070d" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306101a'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%232ee6a8'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../assets/cta.css" />
+  <style>
+    :root {
+      --bg:#04070d; --panel:#0a1220; --panel-2:#0f1b2d; --edge:#1a2740; --edge-strong:#2a4068;
+      --text:#e6f1ff; --muted:#8aa2c0; --accent:#2ee6a8; --accent-2:#5bb4ff;
+      --warn:#ffb84d; --err:#ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font:14px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+    header.topbar {
+      padding: 14px 20px; background:var(--panel); border-bottom:1px solid var(--edge);
+      display:flex; gap:12px; align-items:center;
+    }
+    header .logo { font:700 18px ui-monospace,Menlo,Consolas,monospace; color:var(--accent); letter-spacing:1px; }
+    header .crumb { color: var(--muted); font-size:12px; }
+    header .spacer { flex:1; }
+    header a.btn {
+      background:rgba(255,255,255,.06); border:1px solid var(--edge); color:var(--text);
+      border-radius:8px; padding:6px 10px; font-size:12px; text-decoration:none;
+    }
+    header a.btn:hover { background:rgba(46,230,168,.1); border-color:var(--edge-strong); color:var(--accent); }
+
+    main { padding: 20px; max-width: 1200px; margin: 0 auto; display: grid; gap: 20px; }
+    h1 { font-size: 22px; margin: 0; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--edge); border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 14px; letter-spacing:1px; text-transform: uppercase; color: var(--muted); }
+
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size:12px; color: var(--muted); }
+    .legend .pip { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+    .pip.current-2026 { background: var(--accent); }
+    .pip.needs-review { background: var(--warn); }
+    .pip.legacy { background: var(--err); }
+
+    table.modules {
+      width:100%; border-collapse: collapse; font-size:13px;
+    }
+    table.modules th, table.modules td {
+      padding: 8px 10px; text-align:left; border-bottom: 1px solid var(--edge);
+    }
+    table.modules th { font-size: 11px; letter-spacing:1px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    table.modules td code { font-family: ui-monospace, Menlo, monospace; font-size:12px; color: var(--accent); }
+    table.modules td.status { font-family: ui-monospace,Menlo,monospace; font-size:11px; letter-spacing:1px; }
+    table.modules td.status.current-2026 { color: var(--accent); }
+    table.modules td.status.needs-review { color: var(--warn); }
+    table.modules td.status.legacy { color: var(--err); }
+
+    .dep-graph { background: var(--panel-2); border-radius:8px; padding: 12px; overflow:auto; min-height: 320px; }
+    .dep-graph svg { max-width: 100%; height: auto; }
+
+    .chart-wrap { position: relative; height: 220px; }
+
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo">∴ ALN · Library</span>
+    <span class="crumb">/ aliendesign / library / upgrade graph · v1 · 2026</span>
+    <span class="spacer"></span>
+    <a class="btn" href="./">Alien Design home</a>
+    <a class="btn" href="./code-composer-studio.html">CCS ↗</a>
+    <a class="btn" href="./ai-studio.html">AI Studio ↗</a>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h1>Module catalog</h1>
+      <p style="color:var(--muted); margin: 6px 0 14px;">
+        Every flat-file module shipped in <code>novathealien1.github.io</code>, mapped against the 2026 standard.
+        JSON source of truth: <code>aliendesign/library/library.json</code>. Each module has a Markdown summary one
+        level deep (e.g. <code>library/av-audio.md</code>).
+      </p>
+      <div class="legend">
+        <span><span class="pip current-2026"></span>current-2026</span>
+        <span><span class="pip needs-review"></span>needs-review</span>
+        <span><span class="pip legacy"></span>legacy</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>Dependency graph</h2>
+        <div class="dep-graph" id="depGraph">loading dependency graph…</div>
+      </section>
+
+      <section class="panel">
+        <h2>Upgrade coverage</h2>
+        <div class="chart-wrap"><canvas id="covChart"></canvas></div>
+        <p id="covSummary" style="color:var(--muted); font-size:12px; margin: 8px 0 0;"></p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Modules</h2>
+      <table class="modules" id="modulesTable">
+        <thead>
+          <tr>
+            <th>ID</th><th>Title</th><th>File</th><th>Ver.</th><th>Status</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+  /* ===== Minimal Mermaid-compatible SVGrenderer for dependency graph ===== */
+  // Lightweight hand-drawn DAG. Avoids a Mermaid CDN dependency so the page
+  // works on plain GitHub Pages without external fetches.
+  function renderGraph(modules, host) {
+    const W = 1100, H = Math.max(360, modules.length * 36 + 80);
+    const byId = Object.fromEntries(modules.map(m => [m.id, m]));
+    // Topological lanes: pages on the left, shared assets in the middle, code surfaces on the right.
+    const laneOf = (id) => {
+      const m = byId[id]; if (!m) return 0;
+      if (/^av-|^search|^core-cta/.test(id)) return 1;     // shared asset
+      if (m.file.endsWith('.html') && m.file.startsWith('aliendesign/')) return 2;
+      return 0;
+    };
+    const lanes = modules.reduce((acc, m) => { const l = laneOf(m.id); (acc[l] ||= []).push(m); return acc; }, {});
+    const colW = (W - 80) / 3;
+    const positions = {};
+    Object.entries(lanes).forEach(([lane, list]) => {
+      list.forEach((m, i) => {
+        positions[m.id] = { x: 60 + Number(lane) * colW + colW / 2, y: 50 + i * 36 };
+      });
+    });
+    const colorOf = (status) => status === "current-2026" ? "var(--accent)" : status === "needs-review" ? "var(--warn)" : "var(--err)";
+    const html = [`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Module dependency graph">`];
+    // Lane backgrounds
+    ["CSS/JS assets", "Shared libraries", "AlienDesign pages"].forEach((name, lane) => {
+      html.push(`<g><rect x="30" y="20" width="${lane===2?colW+340:colW+300}" height="${H-40}" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.05)" rx="8"/><text x="${60 + lane*colW}" y="36" fill="#8aa2c0" font-family="ui-monospace,Menlo,monospace" font-size="11" letter-spacing="1">${name.toUpperCase()}</text></g>`);
+    });
+    // Edges first, then nodes
+    modules.forEach(m => (m.dependencies || []).forEach(dep => {
+      const a = positions[dep], b = positions[m.id];
+      if (!a || !b) return;
+      const mx = (a.x + b.x) / 2;
+      html.push(`<path d="M ${a.x} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}" stroke="rgba(91,180,255,0.45)" fill="none" stroke-width="1.5"/>`);
+    }));
+    modules.forEach(m => {
+      const p = positions[m.id]; if (!p) return;
+      const c = colorOf(m.status);
+      html.push(`<g><circle cx="${p.x}" cy="${p.y}" r="9" fill="${c.replace("var(--accent)","#2ee6a8").replace("var(--warn)","#ffb84d").replace("var(--err)","#ff6b6b")}"/></g>`);
+      html.push(`<text x="${p.x+18}" y="${p.y+5}" fill="#e6f1ff" font-family="ui-monospace,Menlo,monospace" font-size="12">${m.id}</text>`);
+      html.push(`<text x="${p.x+18}" y="${p.y+20}" fill="#8aa2c0" font-family="ui-monospace,Menlo,monospace" font-size="10">${m.file}</text>`);
+    });
+    html.push(`</svg>`);
+    host.innerHTML = html.join("");
+  }
+
+  /* ===== Inline Chart.js-compatible bar chart renderer ====================== */
+  // Avoids pulling Chart.js from a CDN so this page works offline. Renders
+  // vanilla <canvas> bars covering 'current-2026' / 'needs-review' / 'legacy'.
+  function renderCoverage(modules, canvas, summaryEl) {
+    const groups = { "current-2026": 0, "needs-review": 0, "legacy": 0 };
+    modules.forEach(m => groups[m.status] = (groups[m.status] || 0) + 1);
+    const total = modules.length || 1;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr; ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, W, H);
+    const labels = ["current-2026", "needs-review", "legacy"];
+    const fills = ["#2ee6a8", "#ffb84d", "#ff6b6b"];
+    const pad = 24, gap = 18, barW = (W - pad * 2 - gap * (labels.length - 1)) / labels.length;
+    const max = Math.max(1, ...Object.values(groups));
+    labels.forEach((label, i) => {
+      const v = groups[label] || 0;
+      const ratio = v / max;
+      const x = pad + i * (barW + gap), y = H - 24 - (H - 48) * ratio, h = (H - 48) * ratio;
+      ctx.fillStyle = fills[i];
+      ctx.fillRect(x, y, barW, h);
+      ctx.fillStyle = "#e6f1ff"; ctx.font = "12px ui-monospace,Menlo,monospace";
+      ctx.fillText(String(v), x + barW / 2 - 4, y - 6);
+      ctx.fillStyle = "#8aa2c0"; ctx.font = "11px ui-monospace,Menlo,monospace";
+      ctx.fillText(label, x, H - 8);
+    });
+    summaryEl.textContent = `${groups["current-2026"]} of ${total} modules (${Math.round(100 * groups["current-2026"] / total)}%) are at the 2026 standard.`;
+  }
+
+  /* ===== Boot =============================================================== */
+  async function boot() {
+    let lib;
+    try {
+      const r = await fetch("./library.json", { cache: "no-cache" });
+      lib = await r.json();
+    } catch (e) {
+      document.getElementById("depGraph").textContent = "failed to load library.json: " + e.message;
+      return;
+    }
+    renderGraph(lib.modules, document.getElementById("depGraph"));
+    renderCoverage(lib.modules, document.getElementById("covChart"), document.getElementById("covSummary"));
+    const tbody = document.querySelector("#modulesTable tbody");
+    tbody.innerHTML = lib.modules.map(m => `
+      <tr>
+        <td><code>${m.id}</code></td>
+        <td>${m.title}</td>
+        <td><code>${m.file}</code></td>
+        <td>${m.version || "—"}</td>
+        <td class="status ${m.status}">${m.status}</td>
+        <td>${m.notes || ""}</td>
+      </tr>
+    `).join("");
+  }
+  document.addEventListener("DOMContentLoaded", boot);
+  </script>
+</body>
+</html>

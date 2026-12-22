@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "alien2-library",
+  "version": "2026.12",
+  "description": "Library catalog of every flat-file module shipped in novathealien1.github.io. Each entry maps a runtime surface to the file that supplies it and the upgrade status (2026 standard, partial, legacy).",
+  "modules": [
+    {
+      "id": "core-cta",
+      "title": "Core CTA styles",
+      "file": "assets/cta.css",
+      "version": "1.0.0",
+      "uses": ["ALL pages"],
+      "dependencies": [],
+      "status": "current-2026",
+      "notes": "Hover, focus-visible, reduced-motion media query. Single source of truth."
+    },
+    {
+      "id": "av-transport",
+      "title": "AV transport bar",
+      "file": "assets/transport.css",
+      "version": "1.0.0",
+      "uses": ["aliendesign/code-composer-studio.html"],
+      "dependencies": ["assets/av-audio.js"],
+      "status": "current-2026",
+      "notes": "Decoupled from page styles. Accessible ARIA toolbar with role=slider timeline."
+    },
+    {
+      "id": "av-audio",
+      "title": "Audio engine (Web Audio)",
+      "file": "assets/av-audio.js",
+      "version": "1.1.0",
+      "uses": ["aliendesign/code-composer-studio.html"],
+      "dependencies": [],
+      "status": "current-2026",
+      "notes": "Pad grid → 16-step sequencer, master volume, scheduled look-ahead beats."
+    },
+    {
+      "id": "search",
+      "title": "Web search (no API key)",
+      "file": "assets/search.js",
+      "version": "1.0.0",
+      "uses": ["scanner.html", "stem-cell.html", "gallery.html"],
+      "dependencies": [],
+      "status": "current-2026",
+      "notes": "Anonymous DuckDuckGo Instant Answer + Wikipedia REST fallback."
+    },
+    {
+      "id": "code-composer-studio",
+      "title": "Code Composer Studio",
+      "file": "aliendesign/code-composer-studio.html",
+      "version": "10.11",
+      "uses": [],
+      "dependencies": ["assets/av-audio.js", "assets/transport.css"],
+      "status": "current-2026",
+      "notes": "C-subset IDE + AV. Export/Import as alien2-ccs@1 JSON."
+    },
+    {
+      "id": "ai-studio",
+      "title": "AI Studio (browser chat)",
+      "file": "aliendesign/ai-studio.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [],
+      "status": "current-2026",
+      "notes": "Anthropic Messages API streaming + structured outputs + tool use."
+    },
+    {
+      "id": "friends-network",
+      "title": "Friends Network dashboard",
+      "file": "friends-network-dashboard.html",
+      "version": "1.4.0",
+      "uses": [],
+      "dependencies": ["assets/cta.css"],
+      "status": "current-2026",
+      "notes": "Auth sandbox + tier preview modal + wizard flow."
+    },
+    {
+      "id": "bricks-manifest",
+      "title": "Bricks catalog",
+      "file": "bricks/manifest.json",
+      "version": "1.0.0",
+      "uses": ["bricks/build-your-own.html"],
+      "dependencies": [],
+      "status": "current-2026",
+      "notes": "Catalog of plug-in bricks; consumed by build-your-own.html picker."
+    },
+    {
+      "id": "codex",
+      "title": "Alien 2.0 Codex",
+      "file": "codex.html",
+      "version": "2024-pass",
+      "uses": [],
+      "dependencies": ["assets/cta.css"],
+      "status": "needs-review",
+      "notes": "Markdown-style long-form reference. Needs 2026 visual refresh."
+    },
+    {
+      "id": "alien-tube",
+      "title": "ALIEN-tube",
+      "file": "ALIEN-tube.html",
+      "version": "2023-pass",
+      "uses": [],
+      "dependencies": [],
+      "status": "needs-review",
+      "notes": "Video surface. Consider shipping with assets/av-audio.js for unified transport."
+    },
+    {
+      "id": "stem-cell",
+      "title": "Stem Cell scanner",
+      "file": "stem-cell.html",
+      "version": "2024-pass",
+      "uses": [],
+      "dependencies": ["assets/search.js"],
+      "status": "needs-review",
+      "notes": "Scientific scanner. UI grid uses 3-column flex — move to CSS Grid for parity."
+    },
+    {
+      "id": "gallery",
+      "title": "Alien Gallery",
+      "file": "gallery.html",
+      "version": "2024-pass",
+      "uses": [],
+      "dependencies": ["assets/search.js"],
+      "status": "needs-review",
+      "notes": "Image grid. Lazy-load and prefers-reduced-motion still missing."
+    },
+    {
+      "id": "scanner",
+      "title": "Universal Scanner",
+      "file": "scanner.html",
+      "version": "2024-pass",
+      "uses": [],
+      "dependencies": ["assets/search.js"],
+      "status": "needs-review",
+      "notes": "Filename/extension pattern matcher. Replace regex sweep with single-letter codes."
+    },
+    {
+      "id": "empire",
+      "title": "The Empire",
+      "file": "empire.html",
+      "version": "2023-pass",
+      "uses": [],
+      "dependencies": [],
+      "status": "legacy",
+      "notes": "Oldest static page. Heavy inline SVG. Move to aliendesign/empire/ for parity."
+    }
+  ]
+}
