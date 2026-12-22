@@ -1,4 +1,4 @@
-/* assets/vkbd.css — virtual keyboard styles (alien-neon) */
+/* assets/vkbd.css — virtual keyboard styles (alien-neon + per-key drops) */
 :root {
   /* Alien-neon palette: dim teal-violet, never LED-bright. */
   --vkbd-bg-a:        rgba(46,230,168,.04);
@@ -14,20 +14,20 @@
   --vkbd-accent:      #2ee6a8;
   --vkbd-accent-2:    #5bb4ff;
   --vkbd-accent-on:   #06121a;
-  --vkbd-back:        #ff8b8b;        /* only delete stays warm */
+  --vkbd-back:        #ff8b8b;
   --vkbd-muted:       #8aa2c0;
 }
 
 .vkbd {
   position: relative;
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 6px;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 12px 10px;
   background:
     radial-gradient(120% 60% at 50% 0%, rgba(167,139,250,.06), transparent 70%),
     linear-gradient(180deg, var(--vkbd-bg-a), var(--vkbd-bg-b));
   border: 1px solid var(--vkbd-edge);
-  border-radius: 12px;
-  box-shadow: 0 0 24px rgba(46,230,168,.06) inset;
+  border-radius: 14px;
+  box-shadow: 0 0 28px rgba(46,230,168,.06) inset;
   user-select: none;
   -webkit-user-select: none;
   font-family: ui-monospace, Menlo, monospace;
@@ -39,49 +39,91 @@
   font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
   color: var(--vkbd-muted);
 }
-.vkbd-row { display: flex; gap: 4px; justify-content: center; }
+.vkbd-row { display: flex; gap: 6px; justify-content: center; position: relative; z-index: 1; }
 
-/* Vignette underneath the rows so the kit feels recessed like real hardware. */
+/* Vignette recedes the panel beneath the keys (draws under ::after glows). */
 .vkbd::after {
   content: ""; position: absolute; inset: 6px;
-  pointer-events: none; border-radius: 8px;
-  background: radial-gradient(60% 100% at 50% 100%, rgba(0,0,0,.35), transparent 70%);
+  pointer-events: none; border-radius: 10px;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(0,0,0,.45), transparent 70%);
+  z-index: 0;
 }
 
 .vkbd-key {
-  position: relative; z-index: 1;       /* above the vignette */
-  flex: 1; min-width: 28px; height: 36px; min-height: 36px;
+  position: relative; z-index: 1;       /* above the panel vignette */
+  flex: 1; min-width: 28px; height: 40px; min-height: 40px;
   background: var(--vkbd-key-bg);
   border: 1px solid var(--vkbd-key-border);
-  border-radius: 6px;
+  border-radius: 7px;
   font: 600 13px ui-monospace, Menlo, monospace;
   letter-spacing: .5px;
   color: var(--vkbd-key-text);
   cursor: pointer;
-  box-shadow: var(--vkbd-key-shadow), inset 0 -2px 0 rgba(0,0,0,.25);
+  box-shadow:
+    inset 0 -2px 0 rgba(0,0,0,.30),
+    inset 0  1px 0 rgba(255,255,255,.04);
   transition:
-    background .10s ease,
-    border-color .10s ease,
-    box-shadow .15s ease,
-    transform .04s ease,
-    color .10s ease;
+    background  .12s ease,
+    border-color .12s ease,
+    box-shadow  .18s ease,
+    transform   .04s ease,
+    color       .10s ease;
   display: flex; align-items: center; justify-content: center;
+  /* `isolation` keeps the per-key ::after drop contained. */
+  isolation: isolate;
 }
+
+/* -- Background drop #1: HALO -------------------------------------------- *
+   Radial teal halo that lives behind the key, just barely visible at rest
+   and grows on hover. Sits between the panel background and the key face.  */
+.vkbd-key::before {
+  content: ""; position: absolute; left: 8%; right: 8%; top: 30%; bottom: 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side,
+              rgba(46,230,168,.32) 0%,
+              rgba(46,230,168,.12) 55%,
+              transparent 80%);
+  filter: blur(6px);
+  opacity: .35;
+  transition: opacity .20s ease, transform .20s ease;
+  z-index: -1;
+}
+
+/* -- Background drop #2: LIGHT STRIP ------------------------------------- *
+   Thin glowing ridge along the bottom edge of the key (looks like the
+   LED underglow on a backlit mech keyboard).                                  */
+.vkbd-key::after {
+  content: ""; position: absolute; left: 14%; right: 14%; bottom: 2px;
+  height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg,
+              transparent 0%,
+              rgba(46,230,168,.55) 50%,
+              transparent 100%);
+  opacity: .25;
+  transition: opacity .18s ease, transform .18s ease;
+}
+
 .vkbd-key:hover  {
-  background: rgba(46,230,168,.10);
+  background: rgba(46,230,168,.12);
   border-color: var(--vkbd-edge-strong);
   color: #e8fbff;
   box-shadow:
-    0 0 12px var(--vkbd-glow-teal),
+    0 0 14px var(--vkbd-glow-teal),
     inset 0 -1px 0 rgba(0,0,0,.25);
 }
+.vkbd-key:hover::before { opacity: .85; transform: translateY(-2px) scale(1.15); }
+.vkbd-key:hover::after  { opacity: .90; transform: translateY(1px) scaleX(1.4); }
+
 .vkbd-key:active {
   transform: scale(0.94);
-  background: rgba(46,230,168,.18);
+  background: rgba(46,230,168,.22);
   border-color: var(--vkbd-accent);
   color: #06121a;
-  box-shadow: 0 0 14px var(--vkbd-glow-teal), inset 0 1px 0 rgba(255,255,255,.08);
+  box-shadow: 0 0 16px var(--vkbd-glow-teal), inset 0 1px 0 rgba(255,255,255,.08);
 }
+.vkbd-key:active::before { opacity: 1; }
+.vkbd-key:active::after  { opacity: 1; }
+
 .vkbd-key.on {
   background: rgba(46,230,168,.20);
   border-color: var(--vkbd-accent);
@@ -89,28 +131,50 @@
   box-shadow: 0 0 10px var(--vkbd-glow-teal);
 }
 
-/* Modifier caps: brushed violet rather than teal so the eye separates them. */
+/* Modifier caps: brushed violet so the eye separates them from the row. */
 .vkbd-shift { flex: 1.4; }
-.vkbd-back  { flex: 1.4; color: var(--vkbd-back); border-color: rgba(255,107,107,.18); background: rgba(255,107,107,.05); }
-.vkbd-back:hover { background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.42); color: #ffd1d1; box-shadow: 0 0 10px rgba(255,107,107,.18); }
+.vkbd-shift::before { background: radial-gradient(closest-side, rgba(167,139,250,.32), rgba(167,139,250,.12) 55%, transparent 80%); }
+.vkbd-shift::after  { background: linear-gradient(90deg, transparent, rgba(167,139,250,.55), transparent); }
+
+.vkbd-back {
+  flex: 1.4;
+  color: var(--vkbd-back);
+  border-color: rgba(255,107,107,.20);
+  background: rgba(255,107,107,.06);
+}
+.vkbd-back::before { background: radial-gradient(closest-side, rgba(255,107,107,.30), rgba(255,107,107,.10) 55%, transparent 80%); }
+.vkbd-back::after  { background: linear-gradient(90deg, transparent, rgba(255,107,107,.55), transparent); }
+.vkbd-back:hover { background: rgba(255,107,107,.14); border-color: rgba(255,107,107,.45); color: #ffd1d1;
+  box-shadow: 0 0 12px rgba(255,107,107,.20); }
 
 .vkbd-enter {
   flex: 1.8; border: 0;
   background: linear-gradient(135deg, var(--vkbd-accent), var(--vkbd-accent-2));
   color: var(--vkbd-accent-on);
   font-weight: 700;
-  box-shadow: 0 0 14px var(--vkbd-glow-teal), inset 0 -2px 0 rgba(0,0,0,.15);
+  box-shadow: 0 0 16px var(--vkbd-glow-teal), inset 0 -2px 0 rgba(0,0,0,.15);
 }
-.vkbd-enter:hover  { filter: brightness(1.08); box-shadow: 0 0 20px var(--vkbd-glow-teal); }
+.vkbd-enter::before { background: radial-gradient(closest-side, rgba(255,255,255,.55), rgba(91,180,255,.18) 55%, transparent 80%); }
+.vkbd-enter::after  { background: linear-gradient(90deg, transparent, rgba(255,255,255,.75), transparent); }
+.vkbd-enter:hover  { filter: brightness(1.08); box-shadow: 0 0 22px var(--vkbd-glow-teal); }
+.vkbd-enter:hover::before { opacity: 1; }
 .vkbd-enter:active { transform: scale(0.94); }
 
 .vkbd-space { flex: 5; max-width: 320px; text-transform: lowercase; letter-spacing: 1px; font-weight: 500; }
 .vkbd-tab   { flex: 1.4; }
-.vkbd-layer { flex: 1.4; color: #c5b9ff; border-color: rgba(167,139,250,.18); background: rgba(167,139,250,.05); }
-.vkbd-layer:hover { background: rgba(167,139,250,.12); border-color: rgba(167,139,250,.42); color: #ece6ff; box-shadow: 0 0 10px var(--vkbd-glow-violet); }
+
+.vkbd-layer {
+  flex: 1.4;
+  color: #c5b9ff;
+  border-color: rgba(167,139,250,.20);
+  background: rgba(167,139,250,.06);
+}
+.vkbd-layer::before { background: radial-gradient(closest-side, rgba(167,139,250,.32), rgba(167,139,250,.12) 55%, transparent 80%); }
+.vkbd-layer::after  { background: linear-gradient(90deg, transparent, rgba(167,139,250,.55), transparent); }
+.vkbd-layer:hover { background: rgba(167,139,250,.14); border-color: rgba(167,139,250,.45); color: #ece6ff;
+  box-shadow: 0 0 12px var(--vkbd-glow-violet); }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Slow ambient breath so the kit reads as alive without flashing. */
   .vkbd { animation: vkbd-breath 9s ease-in-out infinite; }
   @keyframes vkbd-breath {
     0%,100% { box-shadow: 0 0 24px rgba(46,230,168,.05) inset; }
@@ -125,7 +189,7 @@
       linear-gradient(180deg, rgba(46,230,168,.05), rgba(0,0,0,.04));
     border-color: rgba(46,230,168,.32);
   }
-  .vkbd-key { background: rgba(46,230,168,.08); color: #0a1f1c; border-color: rgba(46,230,168,.18); }
+  .vkbd-key { background: rgba(46,230,168,.08); color: #0a1f1c; border-color: rgba(46,230,250,.18); }
   .vkbd-key:hover { background: rgba(46,230,168,.18); color: #06121a; }
   .vkbd-layer { color: #3a1b7a; background: rgba(167,139,250,.10); }
 }
