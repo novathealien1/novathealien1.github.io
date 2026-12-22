@@ -353,6 +353,24 @@
       ],
       "status": "current-2026",
       "notes": "Onboarding photo picker: 200x200 dashed circular drop zone, click / drag / drop / keyboard activation, localStorage-cached data URL, only enables Use My Picture once a photo is selected."
+    },
+    {
+      "id": "alien-feed",
+      "title": "ALIEN FEED \u00b7 Friends Network",
+      "file": "alien-feed.html",
+      "version": "1.0.0",
+      "uses": [
+        "/alien-friends-network.html",
+        "/alien-and-friends.html",
+        "/alien-tube.html"
+      ],
+      "dependencies": [
+        "assets/alien-feed.css",
+        "assets/alien-feed.js",
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Vertical social feed for the friends network. Card with avatar/name/verified tag/follow button + media slot + body + 4 actions (like / comment / share / view-count metro). Bottom nav links to launchpad + friends surfaces. localStorage backs likes and follow state."
     }
   ]
 }
