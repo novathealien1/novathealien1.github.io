@@ -9,7 +9,9 @@
       "title": "Core CTA styles",
       "file": "assets/cta.css",
       "version": "1.0.0",
-      "uses": ["ALL pages"],
+      "uses": [
+        "ALL pages"
+      ],
       "dependencies": [],
       "status": "current-2026",
       "notes": "Hover, focus-visible, reduced-motion media query. Single source of truth."
@@ -19,8 +21,12 @@
       "title": "AV transport bar",
       "file": "assets/transport.css",
       "version": "1.0.0",
-      "uses": ["aliendesign/code-composer-studio.html"],
-      "dependencies": ["assets/av-audio.js"],
+      "uses": [
+        "aliendesign/code-composer-studio.html"
+      ],
+      "dependencies": [
+        "assets/av-audio.js"
+      ],
       "status": "current-2026",
       "notes": "Decoupled from page styles. Accessible ARIA toolbar with role=slider timeline."
     },
@@ -29,17 +35,23 @@
       "title": "Audio engine (Web Audio)",
       "file": "assets/av-audio.js",
       "version": "1.1.0",
-      "uses": ["aliendesign/code-composer-studio.html"],
+      "uses": [
+        "aliendesign/code-composer-studio.html"
+      ],
       "dependencies": [],
       "status": "current-2026",
-      "notes": "Pad grid → 16-step sequencer, master volume, scheduled look-ahead beats."
+      "notes": "Pad grid \u2192 16-step sequencer, master volume, scheduled look-ahead beats."
     },
     {
       "id": "search",
       "title": "Web search (no API key)",
       "file": "assets/search.js",
       "version": "1.0.0",
-      "uses": ["scanner.html", "stem-cell.html", "gallery.html"],
+      "uses": [
+        "scanner.html",
+        "stem-cell.html",
+        "gallery.html"
+      ],
       "dependencies": [],
       "status": "current-2026",
       "notes": "Anonymous DuckDuckGo Instant Answer + Wikipedia REST fallback."
@@ -49,8 +61,13 @@
       "title": "Virtual keyboard",
       "file": "assets/vkbd.js",
       "version": "1.0.0",
-      "uses": ["aliendesign/code-composer-studio.html", "alien-and-friends.html"],
-      "dependencies": ["assets/vkbd.css"],
+      "uses": [
+        "aliendesign/code-composer-studio.html",
+        "alien-and-friends.html"
+      ],
+      "dependencies": [
+        "assets/vkbd.css"
+      ],
       "status": "current-2026",
       "notes": "QWERTY + symbol layouts. Emits vkbd:key CustomEvent so any page can wire it to its active editor."
     },
@@ -59,7 +76,10 @@
       "title": "Virtual keyboard styles",
       "file": "assets/vkbd.css",
       "version": "1.0.0",
-      "uses": ["aliendesign/code-composer-studio.html", "alien-and-friends.html"],
+      "uses": [
+        "aliendesign/code-composer-studio.html",
+        "alien-and-friends.html"
+      ],
       "dependencies": [],
       "status": "current-2026",
       "notes": "Press / hover / active states, prefers-color-scheme for light mode, no raster assets."
@@ -70,7 +90,10 @@
       "file": "aliendesign/code-composer-studio.html",
       "version": "10.11",
       "uses": [],
-      "dependencies": ["assets/av-audio.js", "assets/transport.css"],
+      "dependencies": [
+        "assets/av-audio.js",
+        "assets/transport.css"
+      ],
       "status": "current-2026",
       "notes": "C-subset IDE + AV. Export/Import as alien2-ccs@1 JSON."
     },
@@ -90,17 +113,21 @@
       "file": "friends-network-dashboard.html",
       "version": "1.4.0",
       "uses": [],
-      "dependencies": ["assets/cta.css"],
+      "dependencies": [
+        "assets/cta.css"
+      ],
       "status": "current-2026",
       "notes": "Auth sandbox + tier preview modal + wizard flow."
     },
     {
       "id": "alien-and-friends",
-      "title": "Alien & Friends · Social",
+      "title": "Alien & Friends \u00b7 Social",
       "file": "alien-and-friends.html",
       "version": "1.0.0",
       "uses": [],
-      "dependencies": ["assets/cta.css"],
+      "dependencies": [
+        "assets/cta.css"
+      ],
       "status": "current-2026",
       "notes": "Self-hosted social surface. 8 characters, threaded posts, share-out to X / LinkedIn / Reddit / Mastodon / mailto. Persisted to localStorage. No API keys."
     },
@@ -109,7 +136,9 @@
       "title": "Bricks catalog",
       "file": "bricks/manifest.json",
       "version": "1.0.0",
-      "uses": ["bricks/build-your-own.html"],
+      "uses": [
+        "bricks/build-your-own.html"
+      ],
       "dependencies": [],
       "status": "current-2026",
       "notes": "Catalog of plug-in bricks; consumed by build-your-own.html picker."
@@ -120,7 +149,9 @@
       "file": "codex.html",
       "version": "2024-pass",
       "uses": [],
-      "dependencies": ["assets/cta.css"],
+      "dependencies": [
+        "assets/cta.css"
+      ],
       "status": "needs-review",
       "notes": "Markdown-style long-form reference. Needs 2026 visual refresh."
     },
@@ -140,9 +171,11 @@
       "file": "stem-cell.html",
       "version": "2024-pass",
       "uses": [],
-      "dependencies": ["assets/search.js"],
+      "dependencies": [
+        "assets/search.js"
+      ],
       "status": "needs-review",
-      "notes": "Scientific scanner. UI grid uses 3-column flex — move to CSS Grid for parity."
+      "notes": "Scientific scanner. UI grid uses 3-column flex \u2014 move to CSS Grid for parity."
     },
     {
       "id": "gallery",
@@ -150,7 +183,9 @@
       "file": "gallery.html",
       "version": "2024-pass",
       "uses": [],
-      "dependencies": ["assets/search.js"],
+      "dependencies": [
+        "assets/search.js"
+      ],
       "status": "needs-review",
       "notes": "Image grid. Lazy-load and prefers-reduced-motion still missing."
     },
@@ -160,7 +195,9 @@
       "file": "scanner.html",
       "version": "2024-pass",
       "uses": [],
-      "dependencies": ["assets/search.js"],
+      "dependencies": [
+        "assets/search.js"
+      ],
       "status": "needs-review",
       "notes": "Filename/extension pattern matcher. Replace regex sweep with single-letter codes."
     },
@@ -173,6 +210,18 @@
       "dependencies": [],
       "status": "legacy",
       "notes": "Oldest static page. Heavy inline SVG. Move to aliendesign/empire/ for parity."
+    },
+    {
+      "id": "issues-board",
+      "title": "GitHub issues board",
+      "file": "issues.html",
+      "version": "1.0.0",
+      "uses": [],
+      "dependencies": [
+        "assets/theme.css"
+      ],
+      "status": "current-2026",
+      "notes": "Live issues page. Fetches the public GitHub REST API on page load, filters by state / search, sorts by date / comments. No auth tokens. CSP allows api.github.com."
     }
   ]
 }
