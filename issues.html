@@ -62,6 +62,33 @@
     .pager a:hover { border-color: var(--accent); }
     .pager a.disabled { color: var(--muted); pointer-events: none; opacity: .5; }
 
+    /* Builds feed */
+    .builds { margin-top: 32px; padding: 12px 14px; background: var(--panel);
+              border: 1px solid var(--edge); border-radius: var(--r-md); }
+    .builds-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .builds-head h2 { margin: 0; font: 700 12px var(--mono); letter-spacing: 1px;
+                     color: var(--accent); text-transform: uppercase; }
+    .builds-head .counts { color: var(--muted); font-size: var(--type-sm); }
+    .builds-head .spacer { flex: 1; }
+    .builds-head .refresh, .builds-head .more {
+      padding: 4px 10px; border-radius: var(--r-md); border: 1px solid var(--edge);
+      background: rgba(255,255,255,.06); color: var(--text);
+      font: 12px/1.4 var(--mono); text-decoration: none; cursor: pointer;
+    }
+    .builds-head .refresh:hover, .builds-head .more:hover { border-color: var(--accent); color: var(--accent); }
+    ul.build-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    li.build { padding: 8px 12px; background: var(--panel-2); border: 1px solid var(--edge);
+               border-radius: var(--r-md); display: grid;
+               grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+    li.build .badge { font: 10px/1.4 var(--mono); letter-spacing: 1px; padding: 3px 8px;
+                     border-radius: var(--r-pill); border: 1px solid; text-transform: uppercase; }
+    li.build .title { color: var(--text); font-weight: 600; font-size: var(--type-sm); }
+    li.build .meta-sha { color: var(--muted); font-weight: 400; font-size: 11px; font-family: var(--mono); }
+    li.build .meta { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    li.build a.open { color: var(--accent); text-decoration: none; font-size: var(--type-sm);
+                      border: 1px solid var(--edge); padding: 3px 8px; border-radius: var(--r-md); }
+    li.build a.open:hover { border-color: var(--accent); }
+
     .noscript { padding: 24px; color: var(--warn); border: 1px dashed rgba(255,184,77,.4); border-radius: var(--r-md); margin: 24px 0; }
   </style>
 </head>
