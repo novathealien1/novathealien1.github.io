@@ -1,43 +1,131 @@
-/* assets/vkbd.css — virtual keyboard styles */
+/* assets/vkbd.css — virtual keyboard styles (alien-neon) */
+:root {
+  /* Alien-neon palette: dim teal-violet, never LED-bright. */
+  --vkbd-bg-a:        rgba(46,230,168,.04);
+  --vkbd-bg-b:        rgba(0,0,0,.45);
+  --vkbd-edge:        rgba(46,230,168,.18);
+  --vkbd-edge-strong: rgba(46,230,168,.28);
+  --vkbd-key-bg:      rgba(46,230,168,.05);
+  --vkbd-key-border:  rgba(46,230,168,.08);
+  --vkbd-key-text:    #cdeef3;        /* muted cyan-white, not full white */
+  --vkbd-key-shadow:  0 0 6px rgba(46,230,168,.18);
+  --vkbd-glow-teal:   rgba(46,230,168,.22);
+  --vkbd-glow-violet: rgba(167,139,250,.22);
+  --vkbd-accent:      #2ee6a8;
+  --vkbd-accent-2:    #5bb4ff;
+  --vkbd-accent-on:   #06121a;
+  --vkbd-back:        #ff8b8b;        /* only delete stays warm */
+  --vkbd-muted:       #8aa2c0;
+}
+
 .vkbd {
   position: relative;
   display: flex; flex-direction: column; gap: 4px;
   padding: 6px;
-  background: linear-gradient(180deg, rgba(46,230,168,.04), rgba(0,0,0,.4));
-  border: 1px solid var(--edge, #1a2740);
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(167,139,250,.06), transparent 70%),
+    linear-gradient(180deg, var(--vkbd-bg-a), var(--vkbd-bg-b));
+  border: 1px solid var(--vkbd-edge);
   border-radius: 12px;
+  box-shadow: 0 0 24px rgba(46,230,168,.06) inset;
   user-select: none;
   -webkit-user-select: none;
   font-family: ui-monospace, Menlo, monospace;
-  color: var(--text, #e6f1ff);
+  color: var(--vkbd-key-text);
 }
 .vkbd[data-vkbd-state="ready"]::before {
-  content: "∴ virtual keyboard · click to type";
+  content: "∴ alien virtual keyboard · click to type";
   position: absolute; top: -22px; left: 0;
   font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
-  color: var(--muted, #8aa2c0);
+  color: var(--vkbd-muted);
 }
 .vkbd-row { display: flex; gap: 4px; justify-content: center; }
+
+/* Vignette underneath the rows so the kit feels recessed like real hardware. */
+.vkbd::after {
+  content: ""; position: absolute; inset: 6px;
+  pointer-events: none; border-radius: 8px;
+  background: radial-gradient(60% 100% at 50% 100%, rgba(0,0,0,.35), transparent 70%);
+}
+
 .vkbd-key {
+  position: relative; z-index: 1;       /* above the vignette */
   flex: 1; min-width: 28px; height: 36px; min-height: 36px;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.06);
+  background: var(--vkbd-key-bg);
+  border: 1px solid var(--vkbd-key-border);
   border-radius: 6px;
-  font: 700 13px ui-monospace, Menlo, monospace;
-  color: inherit; cursor: pointer;
-  transition: background .08s ease, transform .04s ease, border-color .08s ease;
+  font: 600 13px ui-monospace, Menlo, monospace;
+  letter-spacing: .5px;
+  color: var(--vkbd-key-text);
+  cursor: pointer;
+  box-shadow: var(--vkbd-key-shadow), inset 0 -2px 0 rgba(0,0,0,.25);
+  transition:
+    background .10s ease,
+    border-color .10s ease,
+    box-shadow .15s ease,
+    transform .04s ease,
+    color .10s ease;
   display: flex; align-items: center; justify-content: center;
 }
-.vkbd-key:hover  { background: rgba(46,230,168,.15); border-color: rgba(46,230,168,.4); }
-.vkbd-key:active { transform: scale(0.93); background: rgba(46,230,168,.25); }
-.vkbd-key.on     { background: rgba(46,230,168,.4); border-color: rgba(46,230,168,.6); }
+.vkbd-key:hover  {
+  background: rgba(46,230,168,.10);
+  border-color: var(--vkbd-edge-strong);
+  color: #e8fbff;
+  box-shadow:
+    0 0 12px var(--vkbd-glow-teal),
+    inset 0 -1px 0 rgba(0,0,0,.25);
+}
+.vkbd-key:active {
+  transform: scale(0.94);
+  background: rgba(46,230,168,.18);
+  border-color: var(--vkbd-accent);
+  color: #06121a;
+  box-shadow: 0 0 14px var(--vkbd-glow-teal), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.vkbd-key.on {
+  background: rgba(46,230,168,.20);
+  border-color: var(--vkbd-accent);
+  color: #d8fff5;
+  box-shadow: 0 0 10px var(--vkbd-glow-teal);
+}
+
+/* Modifier caps: brushed violet rather than teal so the eye separates them. */
 .vkbd-shift { flex: 1.4; }
-.vkbd-back  { flex: 1.4; color: #ff8b8b; }
-.vkbd-enter { flex: 1.8; background: linear-gradient(135deg, var(--accent, #2ee6a8), var(--accent-2, #5bb4ff)); color: #06121a; border: 0; }
+.vkbd-back  { flex: 1.4; color: var(--vkbd-back); border-color: rgba(255,107,107,.18); background: rgba(255,107,107,.05); }
+.vkbd-back:hover { background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.42); color: #ffd1d1; box-shadow: 0 0 10px rgba(255,107,107,.18); }
+
+.vkbd-enter {
+  flex: 1.8; border: 0;
+  background: linear-gradient(135deg, var(--vkbd-accent), var(--vkbd-accent-2));
+  color: var(--vkbd-accent-on);
+  font-weight: 700;
+  box-shadow: 0 0 14px var(--vkbd-glow-teal), inset 0 -2px 0 rgba(0,0,0,.15);
+}
+.vkbd-enter:hover  { filter: brightness(1.08); box-shadow: 0 0 20px var(--vkbd-glow-teal); }
+.vkbd-enter:active { transform: scale(0.94); }
+
 .vkbd-space { flex: 5; max-width: 320px; text-transform: lowercase; letter-spacing: 1px; font-weight: 500; }
 .vkbd-tab   { flex: 1.4; }
-.vkbd-layer { flex: 1.4; }
+.vkbd-layer { flex: 1.4; color: #c5b9ff; border-color: rgba(167,139,250,.18); background: rgba(167,139,250,.05); }
+.vkbd-layer:hover { background: rgba(167,139,250,.12); border-color: rgba(167,139,250,.42); color: #ece6ff; box-shadow: 0 0 10px var(--vkbd-glow-violet); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Slow ambient breath so the kit reads as alive without flashing. */
+  .vkbd { animation: vkbd-breath 9s ease-in-out infinite; }
+  @keyframes vkbd-breath {
+    0%,100% { box-shadow: 0 0 24px rgba(46,230,168,.05) inset; }
+    50%     { box-shadow: 0 0 32px rgba(167,139,250,.06) inset; }
+  }
+}
 
 @media (prefers-color-scheme: light) {
-  .vkbd { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.18); }
-  .vkbd-key { background: rgba(255,255,255,.9); border-color: rgba(0,0,0,.08); color: #06121a; }
+  .vkbd {
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(46,230,168,.10), transparent 70%),
+      linear-gradient(180deg, rgba(46,230,168,.05), rgba(0,0,0,.04));
+    border-color: rgba(46,230,168,.32);
+  }
+  .vkbd-key { background: rgba(46,230,168,.08); color: #0a1f1c; border-color: rgba(46,230,168,.18); }
+  .vkbd-key:hover { background: rgba(46,230,168,.18); color: #06121a; }
+  .vkbd-layer { color: #3a1b7a; background: rgba(167,139,250,.10); }
 }
