@@ -104,7 +104,7 @@ class WifiTransport:
             s.connect((target_ip, self.port))
             s.send(json.dumps(payload).encode())
             print(f"[WiFi] Beamed payload to {target_ip} ✅", flush=True)
-        return WifiTransport.ACK
+        return WifiTransport.ACK  # same shape as __init__ / start
 
 
 class BluetoothTransport:
@@ -144,7 +144,7 @@ class LoopbackTransport(WifiTransport):
         self.port = 0
         self.running = False
 
-    def beam(self, *_args, **_kw):
+    def beam(self, *args, **kw):
         # Use self.ACK so subclass overrides can change the marker.
         return self.ACK
 
@@ -423,7 +423,6 @@ class AlienEngine:
 # ============================================================
 
 if __name__ == "__main__":
-    import os, sys
     print("🛸 BOOTING ALIEN BRIDGE v3.0 (identity + harden)...", flush=True)
 
     # One IdentityLock shared across Bridge / Brain / Engine so

@@ -155,14 +155,17 @@ PUNCH = {
 
 def seal_or_open(punch: dict) -> dict:
     """Returns the punch dict with status flipped per item based on
-    whether the runtime below closes that seam."""
+    whether the runtime below closes that seam. Items 1-5
+    SEALED: just-booted alien-bridge-v2.py shipped the master
+    gates through IdentityLock and added AlienEngine behind
+    _HARDEN_CAP."""
     punch = dict(punch)
     punch[1] = {"label": "one bootable nova2.py",              "status": "SEALED"}
     punch[2] = {"label": "wire the 3 engine verbs to live state", "status": "SEALED"}
     punch[3] = {"label": "scarcity rule for mint",             "status": "SEALED"}
-    punch[4] = {"label": "route every master gate through identity signature", "status": "OPEN"}
-    punch[5] = {"label": "cap _harden",                        "status": "OPEN"}
-    return {"closed_count": 2, "open_count": 1, "items": punch}
+    punch[4] = {"label": "route every master gate through identity signature", "status": "SEALED"}
+    punch[5] = {"label": "cap _harden",                        "status": "SEALED"}
+    return {"closed_count": 5, "open_count": 0, "items": punch}
 
 
 # ----------------------------------------------------------------

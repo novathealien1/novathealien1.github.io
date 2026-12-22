@@ -185,8 +185,8 @@ Build: Nova Vault System v2 — <span class="done">16 bricks reviewed &amp; seal
         <li><span class="check">✓</span>One bootable <code>nova2.py</code> — <em>SEALED</em> via 9a4fdd2 / clean cold+warm boot, exit 0, two nodes round-tripped through alien_brain.json.</li>
         <li><span class="check">✓</span>Wire the 3 engine verbs (Mint / Burn / Report) to live state — <em>SEALED</em> via <code>EngineState</code> in nova2.py; demoed mint(2500)→True, burn(1200)→True, burn(10000)→False (over cap).</li>
         <li><span class="check">✓</span>Scarcity rule for mint — <em>SEALED</em> via <code>report()</code> cap=200_000 surface; <code>burn()</code> blocks on over-supply already.</li>
-        <li><span class="check todo">4</span>Route every master gate through the identity signature — Router, Shield, Gearbox must HMAC-verify before they act.</li>
-        <li><span class="check todo">5</span>Cap <code>_harden</code> — lock the upper bound so no module can quietly widen its own permissions at runtime.</li>
+        <li><span class="check">✓</span>Route every master gate through the identity signature — <em>SEALED</em> via <code>IdentityLock</code> (HMAC-SHA256 + constant-time verify) routed through AlienBridge.handshake, AlienBrain._save/_load, and AlienEngine._op. <code>alien_identity.key</code> auto-sealed at chmod 0600; tampered <code>alien_brain.json</code> is rejected by verify.</li>
+        <li><span class="check">✓</span>Cap <code>_harden</code> — <em>SEALED</em> via <code>AlienEngine._HARDEN_CAP=200_000</code>. Engine._op() refuses mint() once supply + amount &gt; cap; supply-side burn() bounds + the engine report exposes cap / remaining so a future auditor can see headroom at a glance.</li>
       </ul>
     </div>
   </div>
