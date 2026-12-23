@@ -36,7 +36,7 @@
     { title: "Alien Empire Hub",            tier: ["apps","hub"],                 href: "/alien-empire.html",         desc: "Platform landing surface. WE TAKE LESS. YOU KEEP MORE. 💸", category: "Apps" },
     { title: "Launching Soon",              tier: ["apps","launch","countdown"],  href: "/alien-launch.html",         desc: "Pre-launch countdown + Notify Me email capture.", category: "Apps" },
     { title: "Issues Board",                tier: ["apps","issues"],              href: "/issues.html",               desc: "Live GitHub issues feed, 1h localStorage cache.", category: "Apps" },
-    { title: "Builds Feed",                 tier: ["apps","builds"],              href: "/bulid.html",                desc: "Live GitHub Actions run feed.", category: "Apps" },
+    { title: "Builds Feed",                 tier: ["apps","builds"],              href: "/builds.html",                desc: "Live GitHub Actions run feed.", category: "Apps" },
 
     { title: "Memberships",                 tier: ["membership","member"],       href: "#memberships",               desc: "Snipe-in: token-gated channels, holder badges, founder tiers.", category: "Memberships" },
     { title: "Coins (ALIEN/AC)",             tier: ["coins","crypto","token"],     href: "#coins",                     desc: "Utility + perks token; rocket emoji; the Alien fuel.", category: "Coins" },
