@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLV · The Alien Language · novathealien1</title>
+<meta name="description" content="NLV, the novathealien1 language. One word, one number, never changes. Codebook, compiler and translator.">
+<style>
+  :root{
+    --bg:#0a1230; --panel:#111b44; --panel2:#0d1638; --line:#1f2f6b;
+    --y:#e6ff3c; --teal:#22e6c3; --green:#5cff8a; --dim:#a9b4dc; --text:#eef2ff; --red:#ff5b6e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:20px 14px 40px}
+  .wrap{max-width:780px;margin:0 auto}
+  header{text-align:center;padding:18px 0 22px}
+  .logo{font-size:44px}
+  h1{color:var(--y);font-size:34px;font-weight:900;letter-spacing:1px}
+  h1 span{color:var(--teal)}
+  .sub{color:var(--dim);margin-top:6px}
+  .badge{display:inline-block;margin-top:12px;font-size:12px;letter-spacing:2px;color:var(--bg);background:var(--teal);border-radius:20px;padding:4px 12px;font-weight:800}
+  .seg{display:flex;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:5px;position:sticky;top:8px;z-index:5;margin-bottom:16px}
+  .seg button{flex:1;background:none;border:0;color:var(--dim);font-weight:700;font-size:15px;padding:10px 6px;border-radius:8px;cursor:pointer}
+  .seg button.on{background:var(--y);color:var(--bg)}
+  .pane{display:none}.pane.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  h2{color:var(--y);font-size:18px;margin-bottom:10px}
+  label{display:block;color:var(--teal);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+  textarea,input{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;font-family:inherit;outline:none}
+  textarea{min-height:90px;resize:vertical}
+  textarea:focus,input:focus{border-color:var(--teal)}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{flex:1;min-width:120px;background:var(--y);color:var(--bg);font-weight:800;font-size:15px;padding:12px;border:0;border-radius:10px;cursor:pointer}
+  .btn.ghost{background:none;color:var(--teal);border:1px solid var(--line)}
+  .out{font-family:Consolas,'Courier New',monospace;font-size:20px;color:var(--y);line-height:1.7;word-break:break-word;min-height:34px}
+  .out .tok{color:var(--teal);font-size:13px;margin-right:2px}
+  .out .unk{color:var(--red)}
+  .hint{color:var(--dim);font-size:13px;margin-top:8px}
+  .loop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center}
+  .step b{display:block;color:var(--y);font-size:20px}
+  .step span{font-size:13px;color:var(--text)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--dim);border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
+  .chip.on{border-color:var(--teal);color:var(--teal)}
+  table{width:100%;border-collapse:collapse}
+  th{color:var(--teal);text-align:left;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:8px 6px;border-bottom:1px solid rgba(31,47,107,.6);font-size:15px}
+  td code{color:var(--y);font-family:Consolas,monospace;font-weight:700}
+  td.job{color:var(--dim)}
+  .new{color:var(--green);font-size:11px;font-weight:700;margin-left:6px}
+  .grp{color:var(--teal);font-size:12px;letter-spacing:2px;text-transform:uppercase;padding-top:14px}
+  .rule{border-left:4px solid var(--y);background:var(--panel2);border-radius:8px;padding:12px;color:var(--text);font-size:14px}
+  .rule b{color:var(--y)}
+  .next{font-family:Consolas,monospace;color:var(--y);font-size:28px;font-weight:900}
+  .line{font-family:Consolas,monospace;font-size:13px;background:#060b20;color:#d8e2ff;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+  footer{text-align:center;color:var(--dim);font-size:13px;margin-top:22px}
+  footer b{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">👽</div>
+    <h1>N<span>L</span>V</h1>
+    <div class="sub">The Alien Language · one word, one number. Never changes.</div>
+    <div class="badge" id="countBadge">41 WORDS · CODEBOOK</div>
+  </header>
+
+  <div class="seg" role="tablist">
+    <button class="on" data-pane="compile">⚡ Compile</button>
+    <button data-pane="translate">🔁 Translate</button>
+    <button data-pane="codebook">📖 Codebook</button>
+    <button data-pane="add">➕ Add</button>
+  </div>
+
+  <!-- COMPILER: words in → numbers out -->
+  <section class="pane on" id="compile">
+    <div class="card">
+      <label for="cin">Speak to the machine (plain English)</label>
+      <textarea id="cin">build a vault and protect it then launch</textarea>
+      <div class="row">
+        <button class="btn" id="cgo">⚡ Compile</button>
+        <button class="btn ghost" id="cclr">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <label>Machine output</label>
+      <div class="out" id="cout">—</div>
+      <div class="hint" id="chint">Awaiting words, founder.</div>
+      <div class="row"><button class="btn ghost" id="ccopy">Copy codes</button><button class="btn ghost" id="csend">Send to Translator →</button></div>
+    </div>
+    <div class="card">
+      <h2>The Core Loop</h2>
+      <div class="loop">
+        <div class="step"><b>001</b><span>build</span></div>
+        <div class="step"><b>004</b><span>vault</span></div>
+        <div class="step"><b>003</b><span>protect</span></div>
+        <div class="step"><b>002</b><span>launch</span></div>
+      </div>
+      <p class="hint">Build the thing → vault it → protect it → launch it.</p>
+    </div>
+  </section>
+
+  <!-- TRANSLATOR: numbers in → words out -->
+  <section class="pane" id="translate">
+    <div class="card">
+      <label for="tin">Feed the machine (NLV codes)</label>
+      <textarea id="tin">001 004 003 002</textarea>
+      <div class="row">
+        <button class="btn" id="tgo">🔁 Translate</button>
+        <button class="btn ghost" id="tclr">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <label>Human output</label>
+      <div class="out" id="tout">—</div>
+      <div class="hint" id="thint">Awaiting codes, founder.</div>
+    </div>
+  </section>
+
+  <!-- CODEBOOK -->
+  <section class="pane" id="codebook">
+    <div class="card">
+      <input id="search" placeholder="Search a word, code or job…" autocomplete="off">
+      <div class="filters" id="filters" style="margin-top:10px"></div>
+      <table>
+        <thead><tr><th>Code</th><th>Word</th><th>Job</th></tr></thead>
+        <tbody id="book"></tbody>
+      </table>
+    </div>
+    <div class="rule"><b>One rule:</b> one word = one fixed code. Codes 001–041 are banked and locked. New words start at 042 and only ever go up.</div>
+  </section>
+
+  <!-- ADD 042+ -->
+  <section class="pane" id="add">
+    <div class="card">
+      <h2>Bank a new word</h2>
+      <p class="hint" style="margin-bottom:10px">Next open code:</p>
+      <div class="next" id="nextCode">042</div>
+      <div class="row">
+        <input id="nword" placeholder="word (one word, letters only)" autocomplete="off" style="flex:1;min-width:160px">
+        <input id="njob" placeholder="its job, e.g. find a thing" autocomplete="off" style="flex:2;min-width:200px">
+      </div>
+      <div class="row"><button class="btn" id="nadd">➕ Bank it</button><button class="btn ghost" id="nundo">Undo last</button></div>
+      <div class="hint" id="nhint">Words you bank here are saved on this device and work right away in the compiler and translator.</div>
+    </div>
+    <div class="card">
+      <h2>Make them permanent</h2>
+      <p class="hint">To lock new words in for everyone, paste these lines into the <code style="color:var(--y)">EXPANSION</code> list in this page's code.</p>
+      <div class="line" id="permLines">No new words yet.</div>
+      <div class="row"><button class="btn ghost" id="ncopy">Copy lines</button></div>
+    </div>
+  </section>
+
+  <footer>🛸 NLV · part of the novathealien1 universe · <b>We come in peace. We ship in bricks.</b><br>© Christopher Leigh Mann · @Novathealien1</footer>
+</div>
+
+<script>
+/* ===== DATA LAYER =====================================================
+   CODEBOOK: the 41 banked words. Locked. Never renumber, never reuse.
+   EXPANSION: permanent new words, 042 and up, in order. Add lines here:
+     {code:"042", word:"example", job:"what it does", group:"expansion"},
+   ===================================================================== */
+const CODEBOOK = [
+  {code:"001",word:"build",job:"create the thing",group:"core"},
+  {code:"002",word:"launch",job:"put it live",group:"core"},
+  {code:"003",word:"protect",job:"keep it safe",group:"core"},
+  {code:"004",word:"vault",job:"save it forever",group:"core"},
+  {code:"005",word:"blast",job:"run a function",group:"operations"},
+  {code:"006",word:"block",job:"stop access",group:"operations"},
+  {code:"007",word:"shield",job:"catch an error",group:"operations"},
+  {code:"008",word:"signal",job:"trigger an event",group:"operations"},
+  {code:"009",word:"orbit",job:"repeat / loop",group:"operations"},
+  {code:"010",word:"founder",job:"the owner (you)",group:"operations"},
+  {code:"011",word:"gather",job:"collect data",group:"operations"},
+  {code:"012",word:"send",job:"transmit",group:"operations"},
+  {code:"013",word:"receive",job:"accept input",group:"operations"},
+  {code:"014",word:"lock",job:"secure",group:"operations"},
+  {code:"015",word:"unlock",job:"open access",group:"operations"},
+  {code:"016",word:"smash",job:"destroy / delete",group:"operations"},
+  {code:"017",word:"summon",job:"pull in",group:"operations"},
+  {code:"018",word:"drift",job:"pause / wait",group:"operations"},
+  {code:"019",word:"link",job:"connect",group:"operations"},
+  {code:"020",word:"store",job:"save data",group:"operations"},
+  {code:"021",word:"total",job:"combine / sum",group:"logic"},
+  {code:"022",word:"split",job:"divide",group:"logic"},
+  {code:"023",word:"yes",job:"true / confirm",group:"logic"},
+  {code:"024",word:"no",job:"false / deny",group:"logic"},
+  {code:"025",word:"if",job:"check a condition",group:"logic"},
+  {code:"026",word:"while",job:"keep going",group:"logic"},
+  {code:"027",word:"now",job:"immediate",group:"logic"},
+  {code:"028",word:"never",job:"ignore",group:"logic"},
+  {code:"029",word:"echo",job:"output / display",group:"logic"},
+  {code:"030",word:"answer",job:"respond",group:"logic"},
+  {code:"031",word:"codex",job:"the dictionary",group:"empire"},
+  {code:"032",word:"brick",job:"build block",group:"empire"},
+  {code:"033",word:"stack",job:"the collection",group:"empire"},
+  {code:"034",word:"alien",job:"the brand / you",group:"empire"},
+  {code:"035",word:"green",job:"success / ok",group:"empire"},
+  {code:"036",word:"red",job:"error / stop",group:"empire"},
+  {code:"037",word:"gold",job:"premium / value",group:"empire"},
+  {code:"038",word:"sky",job:"the cloud / sync",group:"empire"},
+  {code:"039",word:"pulse",job:"heartbeat / status",group:"empire"},
+  {code:"040",word:"hush",job:"quiet mode",group:"empire"},
+  {code:"041",word:"blastoff",job:"go live / big launch",group:"empire"}
+];
+const EXPANSION = [
+  // 042 and up go here, in order.
+];
+const LOCAL_KEY = "nlv.local.v1";
+const GROUPS = {core:"🧱 Core Loop",operations:"⚙️ Operations",logic:"🧠 Logic & Structure",empire:"🪐 Empire Layer",expansion:"🚀 Expansion (042+)"};
+
+const q = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(3,"0");
+const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || []; } catch { return []; } };
+const saveLocal = l => localStorage.setItem(LOCAL_KEY, JSON.stringify(l));
+
+let LOCAL = loadLocal(), ALL, DICT, REV;
+function rebuild(){
+  const seenW = new Set(), seenC = new Set();
+  ALL = [];
+  [...CODEBOOK, ...EXPANSION.map(e=>({...e,group:"expansion"})), ...LOCAL.map(e=>({...e,group:"expansion",local:true}))].forEach(e=>{
+    if(seenW.has(e.word) || seenC.has(e.code)) return;   // first claim wins, numbers never move
+    seenW.add(e.word); seenC.add(e.code); ALL.push(e);
+  });
+  DICT = Object.fromEntries(ALL.map(e=>[e.word,e.code]));
+  REV  = Object.fromEntries(ALL.map(e=>[e.code,e.word]));
+  q("#countBadge").textContent = ALL.length + " WORDS · CODEBOOK";
+  q("#nextCode").textContent = nextCode();
+  drawBook(); drawPerm();
+}
+const nextCode = () => pad(Math.max(41, ...ALL.map(e=>+e.code)) + 1);
+
+/* ===== COMPILER: words in → numbers out ===== */
+function compile(){
+  const words = q("#cin").value.trim().toLowerCase().replace(/[^a-z0-9\s]/g,"").split(/\s+/).filter(Boolean);
+  let known = 0;
+  const html = words.map(w => DICT[w] ? (known++, DICT[w]) : '<span class="unk">'+esc(w.toUpperCase())+'</span>').join(" ");
+  q("#cout").innerHTML = html || "—";
+  q("#cout").dataset.codes = words.filter(w=>DICT[w]).map(w=>DICT[w]).join(" ");
+  const t = words.length;
+  q("#chint").textContent = !t ? "Say something first, founder."
+    : known===t ? "Fully compiled — "+known+" of "+t+" words mapped. Clean translation. 🔥"
+    : known ? known+" of "+t+" words mapped. Unlisted words shown in red, as-is."
+    : "No matches in the codebook yet.";
+}
+
+/* ===== TRANSLATOR: numbers in → words out ===== */
+function translate(){
+  const toks = q("#tin").value.trim().split(/[\s,]+/).filter(Boolean).map(t => /^\d{1,3}$/.test(t) ? pad(t) : t);
+  let known = 0;
+  const html = toks.map(t => REV[t] ? (known++, '<span class="tok">'+t+'</span>'+esc(REV[t])) : '<span class="tok">'+esc(t)+'</span><span class="unk">[?]</span>').join(" ");
+  q("#tout").innerHTML = html || "—";
+  const n = toks.length;
+  q("#thint").textContent = !n ? "Feed me a code first, founder."
+    : known===n ? "Fully decoded — "+known+" of "+n+" codes read in human. Clean translation. 👽"
+    : known+" of "+n+" codes decoded. Unknown codes show [?] — check the codebook.";
+}
+
+/* ===== CODEBOOK (filter bar + search) ===== */
+let activeGroup = "all";
+function drawFilters(){
+  const keys = ["all", ...Object.keys(GROUPS)];
+  q("#filters").innerHTML = keys.map(k=>'<button class="chip'+(k===activeGroup?' on':'')+'" data-g="'+k+'">'+(k==="all"?"All":GROUPS[k])+'</button>').join("");
+}
+function drawBook(){
+  const s = (q("#search").value||"").trim().toLowerCase();
+  const rows = ALL.filter(e => (activeGroup==="all"||e.group===activeGroup) && (!s || e.word.includes(s) || e.code.includes(s) || (e.job||"").toLowerCase().includes(s)));
+  let html = "", last = "";
+  rows.forEach(e=>{
+    if(e.group!==last && activeGroup==="all"){ html += '<tr><td colspan="3" class="grp">'+GROUPS[e.group]+'</td></tr>'; last = e.group; }
+    html += '<tr><td><code>'+e.code+'</code></td><td>'+esc(e.word)+(e.local?'<span class="new">THIS DEVICE</span>':'')+'</td><td class="job">'+esc(e.job||"")+'</td></tr>';
+  });
+  if(activeGroup==="expansion" && !rows.length) html = '<tr><td colspan="3" class="job">No words past 041 yet. Open ➕ Add to bank 042.</td></tr>';
+  q("#book").innerHTML = html || '<tr><td colspan="3" class="job">No match.</td></tr>';
+}
+
+/* ===== ADD 042+ ===== */
+function addWord(){
+  const w = q("#nword").value.trim().toLowerCase(), job = q("#njob").value.trim();
+  const h = q("#nhint");
+  if(!/^[a-z]+$/.test(w)) return h.textContent = "One word, letters only.";
+  if(DICT[w]) return h.textContent = "“"+w+"” is already banked as "+DICT[w]+". One word, one number.";
+  const code = nextCode();
+  LOCAL.push({code, word:w, job}); saveLocal(LOCAL);
+  q("#nword").value = ""; q("#njob").value = "";
+  rebuild();
+  h.textContent = "Banked: "+w+" = "+code+". It works in the compiler and translator now.";
+}
+function undoLast(){
+  const h = q("#nhint");
+  if(!LOCAL.length) return h.textContent = "Nothing to undo. Banked 001–041 and EXPANSION words are locked.";
+  const e = LOCAL.pop(); saveLocal(LOCAL); rebuild();
+  h.textContent = "Removed "+e.word+" ("+e.code+") from this device.";
+}
+function drawPerm(){
+  q("#permLines").textContent = LOCAL.length
+    ? LOCAL.map(e=>'  {code:"'+e.code+'", word:"'+e.word+'", job:"'+e.job.replace(/["\\]/g,"")+'", group:"expansion"},').join("\n")
+    : "No new words yet.";
+}
+const copy = (txt, btn) => navigator.clipboard?.writeText(txt).then(()=>{ const o=btn.textContent; btn.textContent="Copied ✓"; setTimeout(()=>btn.textContent=o,1200); });
+
+/* ===== WIRING ===== */
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.pane)));
+function show(id){
+  document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",b.dataset.pane===id));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===id));
+  history.replaceState(null,"","#"+id);
+}
+q("#cgo").onclick = compile;
+q("#cclr").onclick = ()=>{ q("#cin").value=""; compile(); q("#cin").focus(); };
+q("#cin").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); compile(); } });
+q("#ccopy").onclick = e => copy(q("#cout").dataset.codes||"", e.target);
+q("#csend").onclick = ()=>{ q("#tin").value = q("#cout").dataset.codes||""; translate(); show("translate"); };
+q("#tgo").onclick = translate;
+q("#tclr").onclick = ()=>{ q("#tin").value=""; translate(); q("#tin").focus(); };
+q("#tin").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); translate(); } });
+q("#search").addEventListener("input",drawBook);
+q("#filters").addEventListener("click",e=>{ const g=e.target.dataset.g; if(!g) return; activeGroup=g; drawFilters(); drawBook(); });
+q("#nadd").onclick = addWord;
+q("#nword").addEventListener("keydown",e=>{ if(e.key==="Enter") q("#njob").focus(); });
+q("#njob").addEventListener("keydown",e=>{ if(e.key==="Enter") addWord(); });
+q("#nundo").onclick = undoLast;
+q("#ncopy").onclick = e => copy(q("#permLines").textContent, e.target);
+
+drawFilters(); rebuild(); compile(); translate();
+const fromHash = () => { const h = location.hash.slice(1); if(["compile","translate","codebook","add"].includes(h)) show(h); };
+addEventListener("hashchange", fromHash); fromHash();
+</script>
+</body>
+</html>
