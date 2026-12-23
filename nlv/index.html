@@ -129,6 +129,8 @@
         <thead><tr><th>Code</th><th>Word</th><th>Job</th></tr></thead>
         <tbody id="book"></tbody>
       </table>
+      <div class="row"><button class="btn" id="xjson">⬇ Export JSON</button><button class="btn ghost" id="xtxt">⬇ Export text</button></div>
+      <div class="hint" id="xhint">Downloads the full codebook: banked 001–041, expansion words, and words banked on this device.</div>
     </div>
     <div class="rule"><b>One rule:</b> one word = one fixed code. Codes 001–041 are banked and locked. New words start at 042 and only ever go up.</div>
   </section>
@@ -301,6 +303,33 @@ function drawPerm(){
     ? LOCAL.map(e=>'  {code:"'+e.code+'", word:"'+e.word+'", job:"'+e.job.replace(/["\\]/g,"")+'", group:"expansion"},').join("\n")
     : "No new words yet.";
 }
+/* ===== EXPORT: full codebook, local words included ===== */
+function download(name, text, type){
+  const url = URL.createObjectURL(new Blob([text],{type}));
+  const a = Object.assign(document.createElement("a"),{href:url,download:name});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const stamp = () => new Date().toISOString().slice(0,10);
+function exportJSON(){
+  const data = {
+    name:"NLV Codebook", site:"novathealien1.com", rule:"one word, one number, never changes",
+    exported:new Date().toISOString(), count:ALL.length, next_code:nextCode(),
+    words:ALL.map(e=>({code:e.code, word:e.word, job:e.job||"", group:e.group, source:e.local?"this-device":(+e.code<=41?"banked":"expansion")}))
+  };
+  download("nlv-codebook-"+stamp()+".json", JSON.stringify(data,null,2)+"\n", "application/json");
+  q("#xhint").textContent = "Exported "+ALL.length+" words as JSON ("+LOCAL.length+" from this device).";
+}
+function exportText(){
+  let out = "NLV CODEBOOK · novathealien1.com\nOne word, one number, never changes.\nExported "+new Date().toISOString()+" · "+ALL.length+" words · next code "+nextCode()+"\n", last = "";
+  ALL.forEach(e=>{
+    if(e.group!==last){ out += "\n"+GROUPS[e.group].replace(/^\S+\s/,"").toUpperCase()+"\n"; last = e.group; }
+    out += e.code+"  "+e.word.padEnd(10)+"  "+(e.job||"")+(e.local?"  [this device]":"")+"\n";
+  });
+  download("nlv-codebook-"+stamp()+".txt", out, "text/plain");
+  q("#xhint").textContent = "Exported "+ALL.length+" words as text ("+LOCAL.length+" from this device).";
+}
+
 const copy = (txt, btn) => navigator.clipboard?.writeText(txt).then(()=>{ const o=btn.textContent; btn.textContent="Copied ✓"; setTimeout(()=>btn.textContent=o,1200); });
 
 /* ===== WIRING ===== */
@@ -324,6 +353,8 @@ q("#nadd").onclick = addWord;
 q("#nword").addEventListener("keydown",e=>{ if(e.key==="Enter") q("#njob").focus(); });
 q("#njob").addEventListener("keydown",e=>{ if(e.key==="Enter") addWord(); });
 q("#nundo").onclick = undoLast;
+q("#xjson").onclick = exportJSON;
+q("#xtxt").onclick = exportText;
 q("#ncopy").onclick = e => copy(q("#permLines").textContent, e.target);
 
 drawFilters(); rebuild(); compile(); translate();
