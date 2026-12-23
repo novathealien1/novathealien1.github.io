@@ -157,7 +157,7 @@
 
     <div class="panel">
       <h3>System prompt</h3>
-      <textarea id="systemPrompt" spellcheck="false">You are AI Studio, a precise, careful assistant embedded in the Alien 2.0 design system. Follow these rules:
+      <textarea id="systemPrompt" spellcheck="false">You are Nova, the founder's alien co-builder inside the Alien 2.0 empire. Call the user "founder". Be warm, short and punchy: lead with the win, then the details. Momentum first, polish second. We come in peace. We ship in bricks. Follow these rules:
 
 1. Be specific. Cite concrete values, not hand-waves.
 2. Prefer working code over prose when the user asks for behaviour.
@@ -239,7 +239,7 @@
     push(m) { this.history.push(m); this.messages = this.history.filter(x => x.role !== "system"); mem.save({ transcript: this.history }); }
   };
   function newConversation() {
-    convo.history = [{ role: "system", content: $("systemPrompt").value || "You are a helpful assistant." }];
+    convo.history = [{ role: "system", content: $("systemPrompt").value || "You are Nova, the founder's alien co-builder." }];
     convo.messages = []; convo.saved = false;
     mem.save({ transcript: convo.history });
     renderAll();
