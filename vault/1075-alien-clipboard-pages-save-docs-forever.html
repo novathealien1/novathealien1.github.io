@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Clipboard Pages — Save Docs Forever 📄📋👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 10%, rgba(125,255,155,.05), transparent 50%); }
+  header { text-align:center; padding:26px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#ffd700,#7dff9b,#5fa8ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d8c98a; margin-top:8px; }
+  header .count { color:#7dff9b; font-size:.85rem; margin-top:6px; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #4a3a12; border-radius:12px; padding:14px;
+    font-family:monospace; font-size:.78rem; color:#e8c65a; margin:16px 0; min-height:80px; }
+  .console .c { color:#ffd700; } .console .g { color:#7dff9b; }
+  .console .r { color:#ff7f7f; } .console .dim { color:#8a7a45; } .console .b { color:#5fa8ff; }
+  .clip { position:relative; background:linear-gradient(180deg,#2a2a30,#1b1b20);
+    border:2px solid #3a3a44; border-radius:12px; padding:26px 18px 18px; margin:6px 0 18px;
+    box-shadow:6px 8px 18px rgba(0,0,0,.5); min-height:150px; }
+  .clip::before { content:''; position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+    width:90px; height:26px; background:linear-gradient(180deg,#4a4a55,#33333c);
+    border:2px solid #55555f; border-radius:7px 7px 9px 9px; box-shadow:0 3px 6px rgba(0,0,0,.4); }
+  .clip h2 { color:#9b9ba8; font-size:.8rem; letter-spacing:2px; margin-bottom:14px; text-transform:uppercase; }
+  /* Paste box */
+  .paste { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; align-items:stretch; }
+  .paste textarea { flex:1; min-width:220px; min-height:120px; background:#100d06; border:1px solid #3a2f10;
+    color:#f5ecc9; padding:12px 14px; border-radius:8px; font-size:.9rem; resize:vertical; font-family:inherit; }
+  .paste textarea:focus { outline:none; border-color:#ffd700; }
+  .paste .side { display:flex; flex-direction:column; gap:8px; min-width:180px; }
+  .paste input { background:#100d06; border:1px solid #3a2f10; color:#f5ecc9;
+    padding:10px 12px; border-radius:8px; font-size:.85rem; }
+  .paste input:focus { outline:none; border-color:#ffd700; }
+  .btn { display:inline-block; border:1px solid #ffd700; color:#ffd700; background:rgba(255,215,0,.08);
+    padding:10px 14px; border-radius:30px; cursor:pointer; font-size:.8rem; transition:.2s; text-align:center; }
+  .btn:hover { background:rgba(255,215,0,.18); }
+  .btn.red { border-color:#ff7f7f; color:#ff7f7f; background:rgba(255,127,127,.08); }
+  .btn.grn { border-color:#7dff9b; color:#7dff9b; background:rgba(125,255,155,.08); }
+  /* Pages list */
+  .pages { display:flex; flex-direction:column; gap:12px; }
+  .page { background:linear-gradient(145deg,#1c1507,#120e05); border:1px solid #3a2f10; border-radius:12px;
+    padding:14px; transition:.15s; }
+  .page:hover { border-color:#7dff9b; }
+  .page .ph { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .page .ph .ttl { font-weight:800; color:#f5ecc9; flex:1; }
+  .page .ph .meta { color:#8a7a45; font-size:.7rem; }
+  .page .ph .ops { display:flex; gap:6px; }
+  .op { border:1px solid #3a2f10; color:#d8c98a; border-radius:6px; padding:3px 8px; cursor:pointer;
+    font-size:.7rem; transition:.15s; }
+  .op:hover { border-color:#ffd700; color:#ffd700; }
+  .op.del:hover { border-color:#ff7f7f; color:#ff7f7f; }
+  .page .body { display:none; margin-top:10px; background:#000; border:1px solid #3a2f10; border-radius:8px;
+    padding:12px; color:#c9c9a8; font-size:.82rem; white-space:pre-wrap; word-break:break-word; max-height:300px; overflow:auto; }
+  .page.open .body { display:block; }
+  .empty { width:100%; text-align:center; color:#5f8f77; font-style:italic; padding:30px 0;
+    border:2px dashed #1d4b33; border-radius:14px; }
+  footer { text-align:center; padding:22px; color:#8a7a45; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📄 ALIEN CLIPBOARD PAGES</h1>
+  <p>Paste whole docs · save to the clipboard · keep forever</p>
+  <div class="count" id="count"></div>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <div class="clip">
+    <h2>📋 Clipboard · Saved Pages</h2>
+    <div class="pages" id="pages"></div>
+  </div>
+
+  <h2 style="color:#7dff9b; margin-top:22px;">📝 SAVE A NEW PAGE</h2>
+  <div class="paste">
+    <textarea id="body" placeholder="Paste a whole document, notes, plan, article, anything... it saves to the clipboard forever."></textarea>
+    <div class="side">
+      <input id="title" placeholder="Page title... e.g. 'Master Vault Plan'" maxlength="60">
+      <span class="btn grn" onclick="savePage()">💾 Save to Clipboard</span>
+      <span class="btn" onclick="pasteFromClip()">📋 Paste from Device</span>
+      <span class="btn red" onclick="clearAll()">🧹 Clear All Pages</span>
+    </div>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · CLIPBOARD PAGES · SAVE IT · KEEP IT FOREVER 🛸👽</footer>
+
+<script>
+  var pages = JSON.parse(localStorage.getItem('alienPages') || '[]');
+  var log = ['<span class="c">[PAGES]</span> clipboard pages online <span class="g">✓</span>',
+             '<span class="c">[PAGES]</span> '+pages.length+' page(s) saved · permanent'];
+
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function dstr(){ var d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+' '+stamp(); }
+  function save(){ localStorage.setItem('alienPages', JSON.stringify(pages)); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    var el = document.getElementById('pages');
+    document.getElementById('count').textContent = '📄 '+pages.length+' page(s) saved · autosaved to your device forever';
+    if(!pages.length){
+      el.innerHTML = '<div class="empty">📄 Nothing saved yet — paste a doc above and it lives here forever.</div>';
+      return;
+    }
+    el.innerHTML = pages.map(function(p,i){
+      return '<div class="page" id="pg'+i+'">'+
+        '<div class="ph" onclick="toggle('+i+')">'+
+          '<span class="ttl">📄 '+esc(p.t)+'</span>'+
+          '<span class="meta">'+p.when+'</span>'+
+          '<span class="ops">'+
+            '<span class="op" onclick="event.stopPropagation();toggle('+i+')">👁</span>'+
+            '<span class="op" onclick="event.stopPropagation();editPage('+i+')">✎</span>'+
+            '<span class="op del" onclick="event.stopPropagation();delPage('+i+')">🗑</span>'+
+          '</span>'+
+        '</div>'+
+        '<div class="body">'+esc(p.b)+'</div></div>';
+    }).join('');
+  }
+  function toggle(i){
+    var el = document.getElementById('pg'+i);
+    el.classList.toggle('open');
+  }
+  function savePage(){
+    var t = document.getElementById('title').value.trim();
+    var b = document.getElementById('body').value.trim();
+    if(!b){ logline('<span class="r">✕</span> paste some content first'); return; }
+    if(!t) t = 'Untitled Page '+(pages.length+1);
+    pages.unshift({t:t, b:b, when:dstr()});
+    document.getElementById('title').value=''; document.getElementById('body').value='';
+    save(); render();
+    logline('<span class="g">💾 SAVED</span> page <span class="c">"'+t+'"</span> ('+b.length+' chars) · permanent');
+  }
+  function pasteFromClip(){
+    var ta = document.getElementById('body');
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(t){ if(t) ta.value=t; else logline('<span class="r">✕</span> device clipboard is empty'); });
+    } else { logline('<span class="r">✕</span> paste manually into the box'); }
+  }
+  function editPage(i){
+    var nt = prompt('Page title:', pages[i].t);
+    if(nt && nt.trim()) pages[i].t = nt.trim();
+    var nb = prompt('Page content:', pages[i].b);
+    if(nb) pages[i].b = nb;
+    save(); render(); logline('<span class="c">✎</span> page updated'); }
+  function delPage(i){
+    var p = pages.splice(i,1)[0]; save(); render();
+    logline('<span class="r">🗑 deleted</span> page <span class="c">"'+p.t+'"</span>'); }
+  function clearAll(){
+    if(!pages.length){ logline('<span class="c">[PAGES]</span> nothing to clear'); return; }
+    pages=[]; save(); render();
+    logline('<span class="r">🧹 ALL PAGES CLEARED</span>'); }
+  render(); paint();
+</script>
+</body>
+</html>

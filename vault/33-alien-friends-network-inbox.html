@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Inbox</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 540px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+
+  /* TABS */
+  .tabs { display: flex; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+  .tab {
+    flex: 1; text-align: center; padding: 10px; border-radius: 9px; cursor: pointer;
+    color: var(--muted); font-weight: 600; font-size: 14px; transition: all 0.2s;
+    border: none; background: none; position: relative;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    color: #06100e; box-shadow: 0 0 12px rgba(45,212,191,0.4);
+  }
+  .badge {
+    position: absolute; top: 4px; right: 14px; min-width: 18px; height: 18px;
+    background: var(--danger); color: #fff; font-size: 10px; font-weight: 800;
+    border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 5px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* INBOX LIST */
+  .thread {
+    display: flex; align-items: center; gap: 12px; padding: 13px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06); cursor: pointer;
+    border-radius: 10px; transition: background 0.15s;
+  }
+  .thread:hover { background: rgba(45,212,191,0.06); }
+  .thread.unread { background: rgba(45,212,191,0.08); }
+
+  .t-avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #06100e;
+  }
+  .t-main { flex: 1; min-width: 0; }
+  .t-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .t-sender { font-weight: 700; font-size: 14px; }
+  .t-time { font-size: 11px; color: var(--muted); }
+  .t-preview {
+    font-size: 12px; color: var(--muted); margin-top: 3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .thread.unread .t-sender { color: var(--teal); }
+  .thread.unread .t-preview { color: var(--text); }
+
+  .empty {
+    text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0;
+  }
+
+  /* THREAD VIEW */
+  .conversation { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .bubble {
+    max-width: 80%; padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5;
+  }
+  .bubble.in {
+    align-self: flex-start; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-bottom-left-radius: 4px;
+  }
+  .bubble.out {
+    align-self: flex-end; background: linear-gradient(135deg, rgba(45,212,191,0.2), rgba(74,222,128,0.2));
+    border: 1px solid rgba(45,212,191,0.3); border-bottom-right-radius: 4px;
+  }
+  .bubble .b-meta { font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+  .composer { display: flex; gap: 8px; }
+  .composer input {
+    flex: 1; padding: 12px 14px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 10px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .composer input:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+  .composer button {
+    padding: 12px 18px; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    font-weight: 800; font-size: 15px; transition: all 0.2s;
+  }
+  .composer button:hover { box-shadow: 0 0 14px rgba(45,212,191,0.4); }
+
+  .back-thread {
+    display: inline-block; margin-bottom: 14px; cursor: pointer; color: var(--muted);
+    font-size: 13px;
+  }
+  .back-thread:hover { color: var(--teal); }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">✉️</div>
+    <h1>ALIEN INBOX</h1>
+    <p>Messages from your crew across the network</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="inbox-msg" class="msg"></div>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-inbox" onclick="showInbox()">Inbox <span class="badge" id="unread-badge" style="display:none;">0</span></button>
+      <button class="tab" id="tab-compose" onclick="showCompose()">Compose</button>
+    </div>
+
+    <!-- ===== INBOX VIEW ===== -->
+    <div id="view-inbox" class="view active">
+      <div id="thread-list"><div class="empty">Loading your messages…</div></div>
+    </div>
+
+    <!-- ===== THREAD VIEW (hidden until opened) ===== -->
+    <div id="view-thread" class="view">
+      <a class="back-thread" onclick="showInbox()">← Back to Inbox</a>
+      <div class="conversation" id="conversation"></div>
+      <div class="composer">
+        <input type="text" id="reply-input" placeholder="Type a reply…">
+        <button onclick="sendReply()">➤</button>
+      </div>
+    </div>
+
+    <!-- ===== COMPOSE VIEW ===== -->
+    <div id="view-compose" class="view">
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">To</div>
+        <input type="text" id="compose-to" placeholder="Alien name or email" style="width:100%; padding:11px 13px; background:rgba(0,0,0,0.35); border:1px solid var(--panel-border); border-radius:9px; color:var(--text); font-size:14px; outline:none;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">Subject</div>
+        <input type="text" id="compose-subject" placeholder="What's this about?" style="width:100%; padding:11px 13px; background:rgba(0,0,0,0.35); border:1px solid var(--panel-border); border-radius:9px; color:var(--text); font-size:14px; outline:none;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">Message</div>
+        <textarea id="compose-body" rows="4" placeholder="Write your message…" style="width:100%; padding:11px 13px; background:rgba(0,0,0,0.35); border:1px solid var(--panel-border); border-radius:9px; color:var(--text); font-size:14px; outline:none; resize:vertical;"></textarea>
+      </div>
+      <button class="btn" onclick="sendCompose()" style="width:100%; padding:13px; border:none; border-radius:10px; cursor:pointer; background:linear-gradient(135deg, var(--teal), var(--green)); color:#06100e; font-weight:800; font-size:15px;">📡 Send Beam</button>
+    </div>
+
+    <div class="secure-note">⚠️ Messages are local until the Live Switch flips Messaging. LIVE mode routes through your push + server inbox.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Messages cross the galaxy in 0.3 seconds</div>
+</div>
+
+<script>
+  const SESSION_KEY = 'afn_session';
+  const USERS_KEY = 'afn_users';
+  const MODE_KEY = 'afn_mode';
+
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  let currentThread = null;
+
+  // ============ DEMO THREADS ============
+  function demoThreads(user) {
+    return user.inbox || [
+      {
+        id: 't1', sender: 'Zorblax The Conqueror', avatar: 'Z', unread: true,
+        preview: 'The Oort Cloud invasion plan is ready…',
+        messages: [
+          { from: 'them', text: 'Captain, the Oort Cloud invasion plan is ready.', time: '2h' },
+          { from: 'them', text: 'We need your Pro Captain sign-off before the beam tonight.', time: '2h' },
+          { from: 'me', text: 'Sending it over. Let\'s take the network to 100K views.', time: '1h' }
+        ]
+      },
+      {
+        id: 't2', sender: 'Nova Spark', avatar: 'N', unread: true,
+        preview: 'Zero-G cooking collab this weekend?',
+        messages: [
+          { from: 'them', text: 'Zero-G cooking collab this weekend?', time: '5h' },
+          { from: 'them', text: 'I\'ll bring the floating snacks.', time: '5h' }
+        ]
+      },
+      {
+        id: 't3', sender: 'Gloop Prime', avatar: 'G', unread: false,
+        preview: 'Slime Theory Chat was a hit. Thanks for hosting!',
+        messages: [
+          { from: 'them', text: 'Slime Theory Chat was a hit. Thanks for hosting!', time: '1d' }
+        ]
+      }
+    ];
+  }
+
+  function getUserInbox() {
+    const session = getSession();
+    if (!session) return [];
+    const users = getUsers();
+    const user = users[session.email];
+    if (!user) return [];
+    // Seed demo inbox on first visit
+    if (!user.inbox) {
+      user.inbox = demoThreads(user);
+      saveUsers(users);
+    }
+    return user.inbox;
+  }
+
+  // ============ RENDER ============
+  function renderInbox() {
+    const threads = getUserInbox();
+    const list = document.getElementById('thread-list');
+
+    // Unread count
+    const unread = threads.filter(t => t.unread).length;
+    const badge = document.getElementById('unread-badge');
+    badge.textContent = unread;
+    badge.style.display = unread > 0 ? 'flex' : 'none';
+
+    if (!threads.length) {
+      list.innerHTML = '<div class="empty">Your inbox is clear — no messages yet. 📭</div>';
+      return;
+    }
+
+    list.innerHTML = threads.map(t => {
+      const last = t.messages[t.messages.length - 1];
+      return '<div class="thread ' + (t.unread ? 'unread' : '') + '" onclick="openThread(\'' + t.id + '\')">' +
+        '<div class="t-avatar">' + t.avatar + '</div>' +
+        '<div class="t-main">' +
+          '<div class="t-top"><span class="t-sender">' + t.sender + '</span><span class="t-time">' + last.time + '</span></div>' +
+          '<div class="t-preview">' + last.text + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openThread(id) {
+    const threads = getUserInbox();
+    const thread = threads.find(t => t.id === id);
+    if (!thread) return;
+
+    currentThread = thread;
+    thread.unread = false;
+    saveUsers(getUsers());
+
+    // Mark read
+    document.getElementById('view-inbox').classList.remove('active');
+    document.getElementById('view-thread').classList.add('active');
+    document.getElementById('tab-inbox').classList.remove('active');
+    document.getElementById('tab-compose').classList.remove('active');
+
+    renderConversation(thread);
+    renderInbox(); // update unread badge
+  }
+
+  function renderConversation(thread) {
+    const box = document.getElementById('conversation');
+    box.innerHTML = thread.messages.map(m => {
+      const inOut = m.from === 'me' ? 'out' : 'in';
+      return '<div class="bubble ' + inOut + '">' +
+        m.text +
+        '<div class="b-meta">' + (m.from === 'me' ? 'You' : thread.sender) + ' · ' + m.time + '</div>' +
+      '</div>';
+    }).join('');
+    document.getElementById('reply-input').value = '';
+    document.getElementById('reply-input').placeholder = 'Reply to ' + thread.sender + '…';
+  }
+
+  function sendReply() {
+    const input = document.getElementById('reply-input');
+    const text = input.value.trim();
+    if (!text || !currentThread) return;
+
+    currentThread.messages.push({
+      from: 'me', text: text,
+      time: 'now'
+    });
+    saveUsers(getUsers());
+    renderConversation(currentThread);
+  }
+
+  function showInbox() {
+    currentThread = null;
+    document.getElementById('view-inbox').classList.add('active');
+    document.getElementById('view-thread').classList.remove('active');
+    document.getElementById('view-compose').classList.remove('active');
+    document.getElementById('tab-inbox').classList.add('active');
+    document.getElementById('tab-compose').classList.remove('active');
+    renderInbox();
+  }
+
+  function showCompose() {
+    currentThread = null;
+    document.getElementById('view-inbox').classList.remove('active');
+    document.getElementById('view-thread').classList.remove('active');
+    document.getElementById('view-compose').classList.add('active');
+    document.getElementById('tab-inbox').classList.remove('active');
+    document.getElementById('tab-compose').classList.add('active');
+  }
+
+  function sendCompose() {
+    const to = document.getElementById('compose-to').value.trim();
+    const subject = document.getElementById('compose-subject').value.trim();
+    const body = document.getElementById('compose-body').value.trim();
+
+    if (!to) { showMsg('error', 'Who are you beaming this to? Enter a recipient.'); return; }
+    if (!subject) { showMsg('error', 'Give your message a subject.'); return; }
+    if (!body) { showMsg('error', 'Write something before you send.'); return; }
+
+    if (isServiceLive('msg')) {
+      // LIVE → send via messaging API
+      // await api.sendMessage(to, subject, body);
+    }
+
+    // Simulate delivery: mark sent, clear composer
+    showMsg('success', '📡 Beam sent to ' + to + ' — subject: ' + subject);
+    document.getElementById('compose-to').value = '';
+    document.getElementById('compose-subject').value = '';
+    document.getElementById('compose-body').value = '';
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('inbox-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  // ============ INIT ============
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('inbox-msg').className = 'msg error';
+      document.getElementById('inbox-msg').textContent = 'Log in to check your messages.';
+      return;
+    }
+    renderInbox();
+  }
+
+  init();
+</script>
+</body>
+</html>

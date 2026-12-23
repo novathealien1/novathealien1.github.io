@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT LIFEBLOOD — Nova Inc. · Organ Systems</title>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"WebApplication",
+  "name":"Project Lifeblood","publisher":{"@type":"Organization","name":"Nova Inc."},
+  "applicationCategory":"Knowledge Metabolism",
+  "featureList":["Hydrogen Fuel Cell","Digestive Tract","Liver Detox","Kidney Filtration","Spleen GC","Knowledge Intake"]
+}
+</script>
+<style>
+:root{--bg:#05080d;--surface:#0b1018;--fg:#e6f1ff;--muted:#7d92ad;
+--alt:#22d3ee;--alt2:#34d399;--core:#7c3aed;--line:#16263b;--node:#0f2a3f;--amber:#fbbf24;--red:#f87171;--lime:#a3e635}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at 50% -20%,#0b2540 0%,var(--bg) 60%);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem}
+.kicker{letter-spacing:.3em;text-transform:uppercase;font-size:.75rem;color:var(--alt);text-align:center}
+h1{font-size:clamp(2.6rem,8vw,5rem);font-weight:900;text-align:center;line-height:1.02;
+background:linear-gradient(135deg,var(--alt),var(--alt2),var(--core));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);margin:1rem auto 2.5rem;max-width:660px}
+h2{font-size:1.25rem;letter-spacing:.08em;text-transform:uppercase;color:var(--alt);margin-bottom:.4rem}
+h2 em{color:var(--alt2);font-style:normal}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.6rem;margin-bottom:1.8rem}
+.org{display:flex;align-items:center;gap:1rem}
+.org .ico{font-size:2.6rem}
+.org .meta{flex:1}
+.tag{display:inline-block;padding:.25rem .7rem;border-radius:99px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;margin-top:.6rem}
+.pipe{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-top:1rem}
+.stage{background:var(--node);border:1px solid var(--alt);border-radius:12px;padding:.7rem 1.1rem;min-width:130px;font-size:.85rem}
+.stage b{display:block}.stage small{color:var(--muted)}
+.stage.done{border-color:var(--alt2)}
+.stage.flush{border-color:var(--red);opacity:.7}
+.arrow{color:var(--alt2);font-weight:900}
+.org.liver{border-left:4px solid var(--amber)}
+.org.kidney{border-left:4px solid var(--alt2)}
+.org.spleen{border-left:4px solid var(--red)}
+.org.gut{border-left:4px solid var(--alt)}
+.org.lung{border-left:4px solid var(--lime)}
+.org .fn{color:var(--muted);font-size:.9rem}
+.bar{height:12px;border-radius:99px;background:#0e2e26;overflow:hidden;margin-top:.6rem}
+.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--alt2),var(--alt))}
+.bar.ok>div{background:linear-gradient(90deg,var(--alt2),var(--alt))}
+.bar.warn>div{background:linear-gradient(90deg,var(--amber),var(--red))}
+.foot{margin-top:2rem;text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.15em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Nova Inc. · Lifeblood Engine</div>
+  <h1>PROJECT LIFEBLOOD</h1>
+  <p class="sub">The brain gets a body. Knowledge now flows through a real metabolism — ingested, digested, filtered, and flushed — powered by a hydrogen fuel cell that breathes its own energy from the air.</p>
+
+  <!-- 01 DIGESTIVE TRACT -->
+  <section class="panel org gut" data-layer="digestive">
+    <div class="ico">🫁</div>
+    <div class="meta">
+      <h2>01 · Digestive Tract <em>— ingest &amp; break down knowledge</em></h2>
+      <p class="fn">Every new file, video, member, or idea is swallowed and broken into digestible nutrients (facts, patterns, lore). Nothing enters the brain raw.</p>
+      <div class="pipe">
+        <div class="stage done"><b>Intake</b><small>swallow data</small></div><div class="arrow">→</div>
+        <div class="stage done"><b>Break Down</b><small>parse facts</small></div><div class="arrow">→</div>
+        <div class="stage done"><b>Absorb</b><small>learn</small></div><div class="arrow">→</div>
+        <div class="stage"><b>Circulate</b><small>feed the brain</small></div>
+      </div>
+      <div class="bar"><div style="width:82%"></div></div>
+      <span class="tag" style="border-color:var(--alt2);color:var(--alt2)">Digesting: 82%</span>
+    </div>
+  </section>
+
+  <!-- 02 LIVER -->
+  <section class="panel org liver" data-layer="liver">
+    <div class="ico">🫀</div>
+    <div class="meta">
+      <h2>02 · Liver <em>— detox the toxic waste</em></h2>
+      <p class="fn">Filters out toxins — bad data, spam, contradictions, junk. Neutralizes what's poisonous, then routes the rest out: the kidneys ship water-soluble waste as urine, the gut dumps the fat-soluble stuff as feces.</p>
+      <div class="pipe">
+        <div class="stage"><b>Scan</b><small>flag toxins</small></div><div class="arrow">→</div>
+        <div class="stage"><b>Neutralize</b><small>strip poison</small></div><div class="arrow">→</div>
+        <div class="stage flush"><b>Route Out</b><small>kidneys &amp; gut excrete</small></div>
+      </div>
+      <div class="bar warn"><div style="width:24%"></div></div>
+      <span class="tag" style="border-color:var(--amber);color:var(--amber)">Detox active · Liver handles 24% · rest routed to kidneys &amp; gut</span>
+    </div>
+  </section>
+
+  <!-- 03 KIDNEYS -->
+  <section class="panel org kidney" data-layer="kidney">
+    <div class="ico">🫘</div>
+    <div class="meta">
+      <h2>03 · Kidneys <em>— filter the useful from the waste</em></h2>
+      <p class="fn">Constant filtration. Keeps the nutrients (memories worth keeping), recycles what's reusable, and passes the rest out as waste.</p>
+      <div class="pipe">
+        <div class="stage"><b>Filter</b><small>sort signals</small></div><div class="arrow">→</div>
+        <div class="stage done"><b>Reabsorb</b><small>keep gold</small></div><div class="arrow">→</div>
+        <div class="stage flush"><b>Excrete</b><small>drop waste</small></div>
+      </div>
+      <div class="bar"><div style="width:95%"></div></div>
+      <span class="tag" style="border-color:var(--alt2);color:var(--alt2)">Filtration: 95% efficient</span>
+    </div>
+  </section>
+
+  <!-- 04 SPLEEN -->
+  <section class="panel org spleen" data-layer="spleen">
+    <div class="ico">🧠</div>
+    <div class="meta">
+      <h2>04 · Spleen GC <em>— purge on demand, anytime</em></h2>
+      <p class="fn">The memory garbage collector. When you say the word, the spleen wipes what's no longer needed — dead files, old versions, forgotten lore — instantly and for good.</p>
+      <div class="pipe">
+        <div class="stage"><b>Mark</b><small>flag for purge</small></div><div class="arrow">→</div>
+        <div class="stage flush"><b>Purge</b><small>delete forever</small></div>
+      </div>
+      <span class="tag" style="border-color:var(--red);color:var(--red)">Spleen armed · purge on command</span>
+    </div>
+  </section>
+
+  <!-- 05 LUNGS -->
+  <section class="panel org lung" data-layer="lungs">
+    <div class="ico">⚡</div>
+    <div class="meta">
+      <h2>05 · Lungs <em>— the hydrogen fuel cell</em></h2>
+      <p class="fn">The power plant. Every breath pulls hydrogen fuel straight from the air and burns it on demand — the engine that drives the whole metabolism. No fuel tanks, no stockpiles. Inhale, extract, convert power from the environment itself.</p>
+      <div class="pipe">
+        <div class="stage done"><b>Inhale</b><small>pull in air</small></div><div class="arrow">→</div>
+        <div class="stage done"><b>Extract H₂</b><small>harvest fuel</small></div><div class="arrow">→</div>
+        <div class="stage"><b>Burn</b><small>release power</small></div><div class="arrow">→</div>
+        <div class="stage"><b>Power Loop</b><small>drive the body</small></div>
+      </div>
+      <div class="bar"><div style="width:78%"></div></div>
+      <span class="tag" style="border-color:var(--lime);color:var(--lime)">Fuel cell online · breathing = refueling</span>
+    </div>
+  </section>
+
+  <!-- 06 FULL METABOLISM -->
+  <section class="panel" data-layer="metabolism">
+    <h2>06 · Full Metabolism <em>— the alive, self-powering loop</em></h2>
+    <div class="pipe" style="justify-content:center">
+      <div class="stage done"><b>🫁 Lungs</b><small>inhale fuel</small></div><div class="arrow">→</div>
+      <div class="stage"><b>🫁 Digest</b><small>eat knowledge</small></div><div class="arrow">→</div>
+      <div class="stage"><b>🫀 Liver</b><small>detox</small></div><div class="arrow">→</div>
+      <div class="stage"><b>🫘 Kidneys</b><small>filter</small></div><div class="arrow">→</div>
+      <div class="stage"><b>🧠 Brain</b><small>store gold</small></div><div class="arrow">→</div>
+      <div class="stage flush"><b>🫙 Spleen</b><small>purge waste</small></div><div class="arrow">→</div>
+      <div class="stage done"><b>⏎ Power Loop</b><small>refuel &amp; run</small></div>
+    </div>
+  </section>
+
+  <p class="foot">Nova Inc. · Project Lifeblood · Alive, Self-Cleaning &amp; Self-Powered · https-ready</p>
+</div>
+</body>
+</html>

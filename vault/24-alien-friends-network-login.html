@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Login</title>
+<style>
+  :root {
+    --teal: #2dd4bf; --green: #4ade80; --gold: #fbbf24; --danger: #f87171;
+    --bg: #07100f; --panel: rgba(20,45,42,0.55); --panel-border: rgba(45,212,191,0.25);
+    --text: #e2f5f0; --muted: #8bb8b0; --glow: 0 0 20px rgba(45,212,191,0.25);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 30px 20px;
+  }
+  .ship { width: 100%; max-width: 400px; }
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border); border-radius: 20px;
+    padding: 26px; backdrop-filter: blur(12px); box-shadow: var(--glow);
+  }
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input {
+    width: 100%; padding: 12px 14px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e; letter-spacing: 0.5px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); transform: translateY(-1px); }
+  .toggle { text-align: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .toggle a { color: var(--teal); cursor: pointer; font-weight: 700; text-decoration: none; }
+  .toggle a:hover { text-decoration: underline; }
+  .mode-note {
+    margin-top: 14px; padding: 8px 12px; border-radius: 8px; font-size: 11px; text-align: center;
+    background: rgba(45,212,191,0.08); border: 1px solid rgba(45,212,191,0.2); color: var(--muted);
+  }
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">🛸</div>
+    <h1>ALIEN FRIENDS NETWORK</h1>
+    <p>Log in to your vessel</p>
+  </div>
+
+  <div class="panel">
+    <div id="auth-msg" class="msg"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="alien@network.space" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" required>
+      </div>
+      <button class="btn" type="submit">Log In</button>
+    </form>
+
+    <!-- SIGNUP FORM (hidden) -->
+    <form id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
+      <div class="field">
+        <label>Alien Name</label>
+        <input type="text" id="signup-name" placeholder="Zorblax The Conqueror" required>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="alien@network.space" required>
+      </div>
+      <div class="field">
+        <label>Password <span style="opacity:0.6">(min 8 chars)</span></label>
+        <input type="password" id="signup-pass" placeholder="••••••••" required>
+      </div>
+      <button class="btn" type="submit">Create Vessel</button>
+    </form>
+
+    <div class="toggle" id="toggle-text">
+      New to the network? <a onclick="toggleForm()">Create an account</a>
+    </div>
+
+    <div class="mode-note" id="mode-note">Simulated demo — switching soon</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Identity locked, founder</div>
+</div>
+
+<script>
+  // ============ SHARED MODE CHECK (single source of truth) ============
+  const MODE_KEY = 'afn_mode';
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  // ============ STORAGE ============
+  const USERS_KEY = 'afn_users';
+  const SESSION_KEY = 'afn_session';
+
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+  async function hashPassword(pw) {
+    // Same salt as Settings brick — keeps hashes compatible
+    const data = new TextEncoder().encode(pw + '::afn_salt_v1');
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  const authIsLive = isServiceLive('auth');
+  document.getElementById('mode-note').textContent = authIsLive
+    ? '⚡ LIVE auth — Firebase / Supabase'
+    : 'Simulated demo — switching soon';
+
+  // ============ AUTH ============
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const pass = document.getElementById('login-pass').value;
+
+    if (authIsLive) {
+      // LIVE path → Firebase / Supabase Auth
+      // const user = await firebase.auth().signInWithEmailAndPassword(email, pass);
+      // on success: set session from the returned user object
+      showMsg('error', 'LIVE auth not wired yet — switch is on but backend isn\'t deployed.');
+      return;
+    }
+
+    // DEMO path → local hashing
+    const users = getUsers();
+    const user = users[email];
+    if (!user) { showMsg('error', 'No vessel found with that email. Create an account first.'); return; }
+    const hash = await hashPassword(pass);
+    if (hash !== user.passwordHash) { showMsg('error', 'Wrong password. Try again.'); return; }
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ email, token: makeToken() }));
+    window.location.href = 'index.html';
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    const name = document.getElementById('signup-name').value.trim();
+    const email = document.getElementById('signup-email').value.trim().toLowerCase();
+    const pass = document.getElementById('signup-pass').value;
+
+    if (!name || name.length < 2) { showMsg('error', 'Name needs at least 2 characters.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('error', 'That email looks off.'); return; }
+    if (pass.length < 8) { showMsg('error', 'Password must be at least 8 characters.'); return; }
+
+    if (authIsLive) {
+      // LIVE path → Firebase / Supabase Auth
+      // const user = await firebase.auth().createUserWithEmailAndPassword(email, pass);
+      // then write the profile row (id = user.uid) with the tier default
+      showMsg('error', 'LIVE auth not wired yet — switch is on but backend isn\'t deployed.');
+      return;
+    }
+
+    // DEMO path
+    const users = getUsers();
+    if (users[email]) { showMsg('error', 'That email is already in the network.'); return; }
+
+    users[email] = {
+      name, email,
+      passwordHash: await hashPassword(pass),
+      createdAt: Date.now(),
+      plan: 'free',            // matches Membership brick default
+      views: 0,                // matches HQ / Alien Tube stats
+      prefs: { notif: true, digest: true, dark: true }
+    };
+    saveUsers(users);
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ email, token: makeToken() }));
+    window.location.href = 'index.html';
+  }
+
+  function makeToken() {
+    return 'tok_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+
+  function toggleForm() {
+    const login = document.getElementById('login-form');
+    const signup = document.getElementById('signup-form');
+    const t = document.getElementById('toggle-text');
+    const showingSignup = signup.style.display !== 'none';
+    login.style.display = showingSignup ? 'block' : 'none';
+    signup.style.display = showingSignup ? 'none' : 'block';
+    t.innerHTML = showingSignup
+      ? 'Already in the network? <a onclick="toggleForm()">Log in</a>'
+      : 'New to the network? <a onclick="toggleForm()">Create an account</a>';
+    clearMsg();
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('auth-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+  function clearMsg() {
+    const el = document.getElementById('auth-msg');
+    el.textContent = '';
+    el.className = 'msg';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Sandbox — Test Ground 🏗️👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#04110b; color:#eafff4; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 90%, rgba(0,229,255,.06), transparent 50%); }
+  header { text-align:center; padding:28px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#00e5ff,#7ff3ff,#ffd700);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#9fe8c8; margin-top:8px; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px 40px; }
+  h2 { color:#7ff3ff; letter-spacing:1px; border-bottom:1px solid #1d4b33; padding-bottom:8px; margin:20px 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+  .box { background:linear-gradient(145deg,#0e2c1d,#0a1f14); border:2px dashed #1d5a4a;
+    border-radius:14px; padding:18px; text-align:center; transition:.2s; cursor:pointer; user-select:none; }
+  .box:hover { border-color:#00e5ff; box-shadow:0 0 20px rgba(0,229,255,.3); }
+  .box.run { border-color:#2fce7a; border-style:solid; box-shadow:0 0 24px rgba(47,206,122,.4); }
+  .box .icon { font-size:2.4rem; display:block; margin-bottom:8px; }
+  .box b { color:#fff; display:block; font-size:1rem; margin-bottom:4px; }
+  .box small { color:#5f8f77; font-size:.72rem; line-height:1.4; display:block; }
+  .live { border-color:#ffd700; border-style:solid; }
+  .live small { color:#ffd700; }
+  .tag { display:inline-block; margin-top:10px; font-size:.7rem; padding:4px 12px; border-radius:30px;
+    background:rgba(0,229,255,.1); color:#7ff3ff; border:1px solid #00e5ff; }
+  .tag.warn { background:rgba(255,215,0,.1); color:#ffd700; border-color:#ffd700; }
+  .tag.ok { background:rgba(47,206,122,.1); color:#2fce7a; border-color:#2fce7a; }
+  .console { background:#000; border:2px solid #1d4b33; border-radius:12px; padding:16px;
+    font-family:monospace; font-size:.8rem; color:#2fce7a; margin:16px 0; min-height:120px; }
+  .console .c { color:#00e5ff; }
+  .console .g { color:#ffd700; }
+  .console .r { color:#ff5f6d; }
+  .console .dim { color:#5f8f77; }
+  .btn { display:inline-block; background:rgba(0,229,255,.1); border:1px solid #00e5ff; color:#7ff3ff;
+    padding:10px 20px; border-radius:30px; cursor:pointer; font-size:.85rem; transition:.2s; margin:4px; }
+  .btn:hover { background:rgba(0,229,255,.2); }
+  .btn.gold { border-color:#ffd700; color:#ffd700; background:rgba(255,215,0,.08); }
+  .btn.red { border-color:#ff5f6d; color:#ff5f6d; background:rgba(255,95,109,.08); }
+  footer { text-align:center; padding:22px; color:#5f8f77; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏗️ ALIEN SANDBOX</h1>
+  <p>Test ground · click a bed to run it · break it before it ships</p>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <h2>🧪 TEST BEDS</h2>
+  <div class="grid" id="beds"></div>
+
+  <h2>🛠️ ACTIONS</h2>
+  <div style="text-align:center;">
+    <span class="btn" onclick="newExp()">🧪 New Experiment</span>
+    <span class="btn gold" onclick="promote()">🚀 Promote to Live</span>
+    <span class="btn red" onclick="reset()">🗑️ Reset Sandbox</span>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · SANDBOX · TEST BEFORE YOU FLEX 🛸👽</footer>
+
+<script>
+  var beds = [
+    {icon:'📦', name:'Live Sandbox', desc:'Ship to the real vault', tag:'PRODUCTION', cls:'warn'},
+    {icon:'🧪', name:'Experiment Bed', desc:'New ideas, no risk', tag:'TEST', cls:''},
+    {icon:'🔬', name:'Beta Zone', desc:'Nearly ready, half-tested', tag:'BETA', cls:''},
+    {icon:'🐛', name:'Bug Trench', desc:'Break it on purpose', tag:'SAFE', cls:''},
+    {icon:'🎨', name:'UI Lab', desc:'Test skins & styles', tag:'TEST', cls:''},
+    {icon:'⚡', name:'Stress Test', desc:'Push it till it cracks', tag:'SAFE', cls:''}
+  ];
+  var log = ['<span class="c">[SANDBOX]</span> initializing test beds... <span class="g">OK</span>',
+             '<span class="c">[SANDBOX]</span> all zones isolated · <span class="g">live vault untouched ✓</span>',
+             '<span class="c">[SANDBOX]</span> click a bed to run a test 🛸'];
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function render(){
+    document.getElementById('beds').innerHTML = beds.map((b,i)=>
+      '<div class="box'+(b.name==='Live Sandbox'?' live':'')+'" onclick="run('+i+')">'+
+        '<span class="icon">'+b.icon+'</span><b>'+b.name+'</b><small>'+b.desc+'</small>'+
+        '<span class="tag '+b.cls+'">'+b.tag+'</span></div>').join('');
+  }
+  function run(i){
+    var b = beds[i];
+    logline('<span class="c">['+b.name+']</span> running test...');
+    setTimeout(function(){
+      var pass = Math.random() > 0.25;
+      logline(pass ? '<span class="g">PASS ✓</span> '+b.name+' stable · no leaks' :
+                      '<span class="r">FAIL ✗</span> '+b.name+' broke · captured to Bug Trench');
+    }, 800);
+  }
+  function newExp(){ logline('<span class="c">[SANDBOX]</span> 🧪 new experiment spawned in <span class="g">Experiment Bed</span>'); }
+  function promote(){
+    logline('<span class="c">[SANDBOX]</span> 🚀 promoting cleanest build to <span class="g">Live Sandbox</span>...');
+    setTimeout(function(){ logline('<span class="g">SHIPPED ✓</span> now part of the live vault'); }, 900);
+  }
+  function reset(){ log = ['<span class="c">[SANDBOX]</span> 🗑️ reset complete · all beds cleared <span class="g">OK</span>']; paint(); }
+  render(); paint();
+</script>
+</body>
+</html>

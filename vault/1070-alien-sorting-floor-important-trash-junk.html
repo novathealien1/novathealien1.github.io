@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Sorting Floor — Important · Trash · Junk 🗂️👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 20% 90%, rgba(255,215,0,.05), transparent 50%); }
+  header { text-align:center; padding:28px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#7dff9b,#ffd700,#ff7f7f);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d8c98a; margin-top:8px; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #4a3a12; border-radius:12px; padding:16px;
+    font-family:monospace; font-size:.8rem; color:#e8c65a; margin:16px 0; min-height:100px; }
+  .console .c { color:#ffd700; } .console .g { color:#7dff9b; }
+  .console .r { color:#ff7f7f; } .console .dim { color:#8a7a45; } .console .b { color:#5fa8ff; }
+  .zone { background:linear-gradient(145deg,#17130a,#100d06); border:1px solid #3a2f10;
+    border-radius:14px; padding:16px; margin-bottom:18px; }
+  .zone h2 { color:#ffd700; letter-spacing:1px; border-bottom:1px solid #4a3a12; padding-bottom:8px; margin-bottom:12px; }
+  .zone.imp h2 { color:#7dff9b; border-color:#1f4a2c; }
+  .zone.junk h2 { color:#5fa8ff; border-color:#1f3a4a; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:linear-gradient(145deg,#1c1507,#120e05); border:1px solid #3a2f10;
+    border-radius:10px; padding:11px 14px; margin-bottom:9px; }
+  .row .name { font-weight:700; }
+  .row .meta { color:#8a7a45; font-size:.74rem; margin-top:2px; }
+  .row.empty { justify-content:center; color:#8a7a45; border-style:dashed; font-style:italic; }
+  .pill { font-size:.68rem; padding:3px 10px; border-radius:30px; border:1px solid #ff7f7f;
+    color:#ff7f7f; background:rgba(255,127,127,.08); margin-left:5px; }
+  .btn { display:inline-block; border:1px solid #ffd700; color:#ffd700;
+    padding:7px 13px; border-radius:30px; cursor:pointer; font-size:.78rem; transition:.2s; margin:3px; }
+  .btn:hover { background:rgba(255,215,0,.15); }
+  .btn.green { border-color:#7dff9b; color:#7dff9b; }
+  .btn.green:hover { background:rgba(125,255,155,.12); }
+  .btn.blue { border-color:#5fa8ff; color:#5fa8ff; }
+  .btn.blue:hover { background:rgba(95,168,255,.12); }
+  .btn.red { border-color:#ff7f7f; color:#ff7f7f; }
+  .btn.red:hover { background:rgba(255,127,127,.12); }
+  .actions { text-align:center; margin:6px 0 4px; }
+  .add { text-align:center; margin-bottom:12px; }
+  footer { text-align:center; padding:22px; color:#8a7a45; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🗂️ ALIEN SORTING FLOOR</h1>
+  <p>Important · Trash · Junk · nothing slips through</p>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <div class="zone imp">
+    <h2>📌 IMPORTANT — KEEP FOREVER</h2>
+    <div class="list" id="imp"></div>
+    <div class="add"><span class="btn green" onclick="addTo('imp')">＋ Add Important Item</span></div>
+  </div>
+
+  <div class="zone">
+    <h2>🗑️ TRASH — DELETED / RECYCLE</h2>
+    <div class="list" id="bin"></div>
+    <div class="add"><span class="btn" onclick="toss()">🗑️ Toss a Build</span>
+      <span class="btn green" onclick="restoreLast()">♻️ Restore Last</span>
+      <span class="btn red" onclick="empty()">💥 Empty Bin</span></div>
+  </div>
+
+  <div class="zone junk">
+    <h2>📐 JUNK — BLUEPRINT LATER</h2>
+    <p style="color:#8a7a45; font-size:.8rem; margin-bottom:10px;">Ideas &amp; drafts to build later. Stored, not lost.</p>
+    <div class="list" id="junk"></div>
+    <div class="add"><span class="btn blue" onclick="addTo('junk')">＋ Add Blueprint</span></div>
+  </div>
+
+  <div class="actions">
+    <span class="btn red big" onclick="clearAll()">🧹 Clear Everything</span>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · SORTING FLOOR · SAVE IT, JUNK IT, OR BIN IT 🛸👽</footer>
+
+<script>
+  var S = {
+    imp: [
+      {name:'novathealien1 — the crown', meta:'identity · keep forever'},
+      {name:'Nova Birthday — Dec 15, 2026', meta:'origin date · given by founder'},
+      {name:'Alien 2.0 Master Vault v8', meta:'core empire bundle'}
+    ],
+    bin: [
+      {name:'Old Launch Brick v1', meta:'superseded'},
+      {name:'First UI skin', meta:'replaced'}
+    ],
+    junk: [
+      {name:'Alien Token idea', meta:'blueprint · build later'},
+      {name:'Tube monetization v2', meta:'blueprint · build later'}
+    ]
+  };
+  var log = ['<span class="c">[FLOOR]</span> sorting floor online <span class="g">✓</span>',
+             '<span class="c">[FLOOR]</span> 3 zones ready · important · trash · junk'];
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function render(key, cls){
+    var el = document.getElementById(key);
+    var z = S[key];
+    if(!z.length){ el.innerHTML = '<div class="row empty">🧹 empty</div>'; return; }
+    el.innerHTML = z.map(function(it,i){
+      return '<div class="row"><div><div class="name">'+it.name+'</div>'+
+        '<div class="meta">'+it.meta+'</div></div>'+
+        '<div><span class="btn '+(key==='bin'?'green':'')+'" onclick="moveTo(\''+key+'\','+i+',\''+(key==='bin'?'imp':'bin')+'\')">↪ Move</span>'+
+        '<span class="btn red" onclick="removeFrom(\''+key+'\','+i+')">✕</span></div></div>';
+    }).join('');
+  }
+  function renderAll(){ ['imp','bin','junk'].forEach(function(k){ render(k); }); }
+  function moveTo(from,i,to){
+    var it = S[from].splice(i,1)[0]; S[to].push(it);
+    logline('<span class="c">[FLOOR]</span> moved <span class="g">'+it.name+'</span> → '+to);
+    renderAll();
+  }
+  function removeFrom(key,i){
+    var it = S[key].splice(i,1)[0];
+    logline('<span class="r">✕ removed</span> <span class="c">'+it.name+'</span> from '+key);
+    renderAll();
+  }
+  function addTo(key){
+    var label = key==='imp'?'Important note':(key==='junk'?'Blueprint draft':'Draft');
+    var n = label + ' #' + (Math.floor(Math.random()*90)+10);
+    S[key].unshift({name:n, meta:key==='imp'?'keep forever':(key==='junk'?'build later':'just added')});
+    logline('<span class="c">[FLOOR]</span> ＋ added <span class="g">'+n+'</span> to '+key);
+    renderAll();
+  }
+  function toss(){ var n='Draft '+(Math.floor(Math.random()*90)+10); S.bin.unshift({name:n,meta:'just trashed'});
+    logline('<span class="c">[FLOOR]</span> 🗑️ tossed <span class="r">'+n+'</span>'); renderAll(); }
+  function restoreLast(){ if(!S.bin.length){logline('<span class="c">[FLOOR]</span> nothing to restore');return;}
+    var it=S.bin.splice(0,1)[0]; S.imp.push(it); logline('<span class="g">♻️ RESTORED</span> <span class="c">'+it.name+'</span> → important'); renderAll(); }
+  function empty(){ S.bin=[]; logline('<span class="r">💥 BIN EMPTIED</span> trash purged'); renderAll(); }
+  function clearAll(){ S.imp=[];S.bin=[];S.junk=[]; logline('<span class="r">🧹 CLEARED</span> every zone emptied'); renderAll(); }
+  renderAll(); paint();
+</script>
+</body>
+</html>

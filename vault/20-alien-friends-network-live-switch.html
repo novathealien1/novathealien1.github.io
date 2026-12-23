@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Live Switch</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 520px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  /* MASTER MODE CARD */
+  .mode-banner {
+    border-radius: 14px; padding: 18px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px;
+    border: 1px solid;
+    transition: all 0.3s;
+  }
+  .mode-banner.demo { background: rgba(45,212,191,0.08); border-color: rgba(45,212,191,0.4); }
+  .mode-banner.live { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.5); }
+
+  .mode-icon { font-size: 34px; flex-shrink: 0; }
+  .mode-text { flex: 1; }
+  .mode-label { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .mode-name { font-size: 20px; font-weight: 800; margin-top: 2px; }
+  .mode-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .mode-badge {
+    font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 20px;
+    letter-spacing: 0.5px; white-space: nowrap;
+  }
+  .mode-badge.demo { background: rgba(45,212,191,0.15); color: var(--teal); }
+  .mode-badge.live { background: rgba(74,222,128,0.15); color: var(--green); animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(74,222,128,0); }
+  }
+
+  /* THE SWITCH */
+  .switch-box { text-align: center; margin-bottom: 22px; }
+  .switch-box p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  .switch {
+    position: relative; display: inline-block; width: 120px; height: 56px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0;
+    background: rgba(0,0,0,0.45); border: 1px solid var(--panel-border);
+    border-radius: 30px; transition: all 0.3s;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; font-size: 12px; font-weight: 800; letter-spacing: 0.5px;
+  }
+  .slider .off-label { color: var(--teal); }
+  .slider .on-label { color: var(--muted); }
+
+  .slider::before {
+    content: ''; position: absolute; height: 44px; width: 44px; left: 5px; top: 5px;
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    border-radius: 50%; transition: transform 0.3s; box-shadow: 0 0 14px rgba(45,212,191,0.5);
+  }
+
+  .switch input:checked + .slider { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.5); }
+  .switch input:checked + .slider .off-label { color: var(--muted); }
+  .switch input:checked + .slider .on-label { color: var(--green); }
+  .switch input:checked + .slider::before { transform: translateX(64px); background: linear-gradient(135deg, var(--green), #86efac); }
+
+  .switch-note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+
+  /* PER-SERVICE SWITCHES */
+  .section-title {
+    font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+    margin: 6px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+
+  .svc {
+    display: flex; align-items: center; gap: 14px; padding: 14px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .svc:last-child { border-bottom: none; }
+  .svc .s-icon { font-size: 24px; }
+  .svc .s-info { flex: 1; }
+  .svc .s-name { font-weight: 700; font-size: 14px; }
+  .svc .s-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .svc .s-state { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 14px; }
+  .s-state.demo { background: rgba(45,212,191,0.12); color: var(--teal); }
+  .s-state.live { background: rgba(74,222,128,0.12); color: var(--green); }
+
+  .mini-switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .mini-switch input { opacity: 0; width: 0; height: 0; }
+  .mini-slider {
+    position: absolute; cursor: pointer; inset: 0; border-radius: 20px;
+    background: rgba(0,0,0,0.4); border: 1px solid var(--panel-border); transition: all 0.2s;
+  }
+  .mini-slider::before {
+    content: ''; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px;
+    background: var(--muted); border-radius: 50%; transition: all 0.2s;
+  }
+  .mini-switch input:checked + .mini-slider { background: rgba(74,222,128,0.25); border-color: rgba(74,222,128,0.5); }
+  .mini-switch input:checked + .mini-slider::before { transform: translateX(20px); background: var(--green); }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    letter-spacing: 0.5px; margin-top: 14px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); }
+  .btn-danger {
+    background: rgba(248,113,113,0.12); color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.3);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .msg.warn { background: rgba(251,191,36,0.1); color: var(--gold); display: block; }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">🎛️</div>
+    <h1>LIVE SWITCH</h1>
+    <p>Flip the empire between demo and production</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="goBack()">← Back to HQ</a>
+
+    <div id="live-msg" class="msg"></div>
+
+    <!-- MASTER MODE -->
+    <div id="mode-banner" class="mode-banner demo">
+      <div class="mode-icon" id="mode-icon">🧪</div>
+      <div class="mode-text">
+        <div class="mode-label">Current Mode</div>
+        <div class="mode-name" id="mode-name">Demo</div>
+        <div class="mode-sub" id="mode-sub">Simulated data, local storage. Safe to experiment.</div>
+      </div>
+      <div class="mode-badge" id="mode-badge">DEMO</div>
+    </div>
+
+    <div class="switch-box">
+      <p>Master switch — flips every service at once</p>
+      <label class="switch">
+        <input type="checkbox" id="master-switch" onchange="flipMaster(this)">
+        <span class="slider">
+          <span class="off-label">DEMO</span>
+          <span class="on-label">LIVE</span>
+        </span>
+      </label>
+      <div class="switch-note" id="switch-note">DEMO — all systems simulated</div>
+    </div>
+
+    <!-- PER-SERVICE CONTROLS -->
+    <div class="section-title">Individual Services</div>
+
+    <div class="svc">
+      <div class="s-icon">🔐</div>
+      <div class="s-info">
+        <div class="s-name">Auth</div>
+        <div class="s-desc" id="auth-desc">localStorage · SHA-256 hash</div>
+      </div>
+      <span class="s-state demo" id="auth-state">DEMO</span>
+      <label class="mini-switch">
+        <input type="checkbox" id="svc-auth" onchange="flipService('auth', this)">
+        <span class="mini-slider"></span>
+      </label>
+    </div>
+
+    <div class="svc">
+      <div class="s-icon">💰</div>
+      <div class="s-info">
+        <div class="s-name">Billing</div>
+        <div class="s-desc" id="billing-desc">Simulated · no card processed</div>
+      </div>
+      <span class="s-state demo" id="billing-state">DEMO</span>
+      <label class="mini-switch">
+        <input type="checkbox" id="svc-billing" onchange="flipService('billing', this)">
+        <span class="mini-slider"></span>
+      </label>
+    </div>
+
+    <div class="svc">
+      <div class="s-icon">🎥</div>
+      <div class="s-info">
+        <div class="s-name">Alien Tube Stats</div>
+        <div class="s-desc" id="stats-desc">Random demo view counts</div>
+      </div>
+      <span class="s-state demo" id="stats-state">DEMO</span>
+      <label class="mini-switch">
+        <input type="checkbox" id="svc-stats" onchange="flipService('stats', this)">
+        <span class="mini-slider"></span>
+      </label>
+    </div>
+
+    <div class="svc">
+      <div class="s-icon">✉️</div>
+      <div class="s-info">
+        <div class="s-name">Messaging</div>
+        <div class="s-desc" id="msg-desc">Local mock inbox</div>
+      </div>
+      <span class="s-state demo" id="msg-state">DEMO</span>
+      <label class="mini-switch">
+        <input type="checkbox" id="svc-msg" onchange="flipService('msg', this)">
+        <span class="mini-slider"></span>
+      </label>
+    </div>
+
+    <button class="btn" onclick="saveAndGoHQ()">Save Mode & Return to HQ</button>
+    <button class="btn btn-danger" onclick="resetAll()">Reset Everything to Demo</button>
+
+    <div class="secure-note">⚠️ Going LIVE points services at production keys. Only flip it when your backend is deployed and tested — never on a demo build headed to production by accident.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · The switch lives in the engine room</div>
+</div>
+
+<script>
+  const MODE_KEY = 'afn_mode';
+
+  const SERVICES = {
+    auth:    { demoDesc: 'localStorage · SHA-256 hash',      liveDesc: 'Firebase / Supabase Auth' },
+    billing: { demoDesc: 'Simulated · no card processed',    liveDesc: 'Stripe Checkout' },
+    stats:   { demoDesc: 'Random demo view counts',          liveDesc: 'Live analytics API' },
+    msg:     { demoDesc: 'Local mock inbox',                 liveDesc: 'Push + server inbox' }
+  };
+
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || defaultMode(); } catch { return defaultMode(); }
+  }
+
+  function defaultMode() {
+    return {
+      master: false,
+      services: { auth: false, billing: false, stats: false, msg: false }
+    };
+  }
+
+  function saveMode(mode) {
+    localStorage.setItem(MODE_KEY, JSON.stringify(mode));
+  }
+
+  let mode = getMode();
+
+  // ============ RENDER ============
+  function render() {
+    const live = mode.master;
+
+    // Master banner
+    const banner = document.getElementById('mode-banner');
+    const badge = document.getElementById('mode-badge');
+    banner.className = 'mode-banner ' + (live ? 'live' : 'demo');
+    document.getElementById('mode-icon').textContent = live ? '🟢' : '🧪';
+    document.getElementById('mode-name').textContent = live ? 'Live' : 'Demo';
+    document.getElementById('mode-sub').textContent = live
+      ? 'Production services. Real data, real money. Handle with care.'
+      : 'Simulated data, local storage. Safe to experiment.';
+    badge.textContent = live ? '● LIVE' : 'DEMO';
+    badge.className = 'mode-badge ' + (live ? 'live' : 'demo');
+
+    // Master switch
+    document.getElementById('master-switch').checked = live;
+    document.getElementById('switch-note').textContent = live
+      ? 'LIVE — all systems in production mode'
+      : 'DEMO — all systems simulated';
+
+    // Per-service
+    renderService('auth', live, mode.services.auth);
+    renderService('billing', live, mode.services.billing);
+    renderService('stats', live, mode.services.stats);
+    renderService('msg', live, mode.services.msg);
+  }
+
+  function renderService(key, live, serviceLive) {
+    const active = live || serviceLive; // master overrides everything
+    const s = SERVICES[key];
+
+    document.getElementById(key + '-desc').textContent = active ? s.liveDesc : s.demoDesc;
+    const state = document.getElementById(key + '-state');
+    state.textContent = active ? 'LIVE' : 'DEMO';
+    state.className = 's-state ' + (active ? 'live' : 'demo');
+
+    const checkbox = document.getElementById('svc-' + key);
+    checkbox.checked = active;
+    checkbox.disabled = live; // when master is live, individual switches lock
+  }
+
+  // ============ ACTIONS ============
+  function flipMaster(el) {
+    const goingLive = el.checked;
+
+    // Safety confirmation when going live
+    if (goingLive && !confirm('Switch the ENTIRE network to LIVE mode?\n\nReal auth, real billing, real data. This is production.')) {
+      el.checked = false;
+      render();
+      return;
+    }
+
+    mode.master = goingLive;
+    if (goingLive) {
+      // Going live forces all services live
+      Object.keys(SERVICES).forEach(k => mode.services[k] = true);
+    } else {
+      // Back to demo: reset services to demo too
+      Object.keys(SERVICES).forEach(k => mode.services[k] = false);
+    }
+    saveMode(mode);
+    render();
+
+    const el2 = document.getElementById('live-msg');
+    if (goingLive) {
+      el2.className = 'msg warn';
+      el2.textContent = '⚠️ Network switched to LIVE. All services now hit production endpoints.';
+    } else {
+      el2.className = 'msg success';
+      el2.textContent = 'Network back to DEMO. All systems simulated again.';
+    }
+  }
+
+  function flipService(key, el) {
+    if (mode.master) { el.checked = true; return; } // locked under master
+    mode.services[key] = el.checked;
+    saveMode(mode);
+    render();
+
+    const el2 = document.getElementById('live-msg');
+    const s = SERVICES[key];
+    el2.className = 'msg ' + (el.checked ? 'warn' : 'success');
+    el2.textContent = el.checked
+      ? key.toUpperCase() + ' switched to LIVE → ' + s.liveDesc
+      : key.toUpperCase() + ' back to DEMO → ' + s.demoDesc;
+  }
+
+  function saveAndGoHQ() {
+    goBack();
+  }
+
+  function resetAll() {
+    if (!confirm('Reset everything back to DEMO? All production pointers will be cleared.')) return;
+    mode = defaultMode();
+    saveMode(mode);
+    render();
+    const el2 = document.getElementById('live-msg');
+    el2.className = 'msg success';
+    el2.textContent = 'Everything reset to DEMO. Engine room is safe again.';
+  }
+
+  function goBack() { history.back(); }
+
+  render();
+</script>
+</body>
+</html>

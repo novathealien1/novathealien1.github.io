@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Settings</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 520px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+
+  /* PROFILE HEADER */
+  .profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+  .avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 800; color: #06100e; flex-shrink: 0;
+    border: 2px solid rgba(45,212,191,0.4);
+  }
+  .p-name { font-size: 19px; font-weight: 800; }
+  .p-email { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  .p-mode {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 14px;
+    margin-top: 8px; display: inline-block;
+  }
+  .p-mode.demo { background: rgba(45,212,191,0.12); color: var(--teal); }
+  .p-mode.live { background: rgba(74,222,128,0.12); color: var(--green); }
+
+  .section-title {
+    font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+    margin: 22px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+
+  .card { background: rgba(0,0,0,0.25); border: 1px solid var(--panel-border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; padding: 11px 13px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+  .field select option { background: #0d211d; }
+
+  /* Preference rows (toggle switches) */
+  .pref { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .pref:last-child { border-bottom: none; }
+  .pref .p-icon { font-size: 22px; }
+  .pref .p-info { flex: 1; }
+  .pref .p-name { font-weight: 600; font-size: 14px; }
+  .pref .p-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .mini-switch { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .mini-switch input { opacity: 0; width: 0; height: 0; }
+  .mini-slider {
+    position: absolute; cursor: pointer; inset: 0; border-radius: 20px;
+    background: rgba(0,0,0,0.4); border: 1px solid var(--panel-border); transition: all 0.2s;
+  }
+  .mini-slider::before {
+    content: ''; position: absolute; height: 18px; width: 18px; left: 3px; top: 3px;
+    background: var(--muted); border-radius: 50%; transition: all 0.2s;
+  }
+  .mini-switch input:checked + .mini-slider { background: rgba(74,222,128,0.25); border-color: rgba(74,222,128,0.5); }
+  .mini-switch input:checked + .mini-slider::before { transform: translateX(20px); background: var(--green); }
+
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    letter-spacing: 0.5px; margin-top: 4px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); transform: translateY(-1px); }
+  .btn-secondary { background: rgba(0,0,0,0.3); color: var(--text); border: 1px solid var(--panel-border); }
+  .btn-danger { background: rgba(248,113,113,0.12); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+
+  .danger-zone { border-color: rgba(248,113,113,0.25); }
+  .danger-zone .section-title { color: var(--danger); }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">⚙️</div>
+    <h1>SETTINGS</h1>
+    <p>Tune your vessel · Manage your account</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="settings-msg" class="msg"></div>
+
+    <!-- PROFILE HEADER -->
+    <div class="profile-head">
+      <div class="avatar" id="set-avatar">Z</div>
+      <div>
+        <div class="p-name" id="set-name">—</div>
+        <div class="p-email" id="set-email">—</div>
+        <span class="p-mode demo" id="set-mode">DEMO</span>
+      </div>
+    </div>
+
+    <!-- PROFILE EDIT -->
+    <div class="section-title">Profile</div>
+    <div class="card">
+      <div class="field">
+        <label>Alien Name</label>
+        <input type="text" id="edit-name" placeholder="Zorblax The Conqueror">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="edit-email" placeholder="alien@network.space">
+      </div>
+      <button class="btn" onclick="saveProfile()">Save Changes</button>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="section-title">Security</div>
+    <div class="card">
+      <div class="field">
+        <label>Current Password</label>
+        <input type="password" id="cur-pass" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label>New Password <span style="opacity:0.6">(min 8 chars)</span></label>
+        <input type="password" id="new-pass" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label>Confirm New Password</label>
+        <input type="password" id="confirm-pass" placeholder="••••••••">
+      </div>
+      <button class="btn" onclick="changePassword()">Update Password</button>
+    </div>
+
+    <!-- PREFERENCES -->
+    <div class="section-title">Preferences</div>
+    <div class="card">
+      <div class="pref">
+        <div class="p-icon">🔔</div>
+        <div class="p-info">
+          <div class="p-name">Notifications</div>
+          <div class="p-desc">View milestones, new followers, beam alerts</div>
+        </div>
+        <label class="mini-switch">
+          <input type="checkbox" id="pref-notif" onchange="savePref('notif', this.checked)">
+          <span class="mini-slider"></span>
+        </label>
+      </div>
+      <div class="pref">
+        <div class="p-icon">📬</div>
+        <div class="p-info">
+          <div class="p-name">Email Digests</div>
+          <div class="p-desc">Weekly earnings & network roundup</div>
+        </div>
+        <label class="mini-switch">
+          <input type="checkbox" id="pref-digest" onchange="savePref('digest', this.checked)">
+          <span class="mini-slider"></span>
+        </label>
+      </div>
+      <div class="pref">
+        <div class="p-icon">🌙</div>
+        <div class="p-info">
+          <div class="p-name">Dark Mode</div>
+          <div class="p-desc">The vessel is always dark — keep it that way</div>
+        </div>
+        <label class="mini-switch">
+          <input type="checkbox" id="pref-dark" checked onchange="savePref('dark', this.checked)">
+          <span class="mini-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ENGINE ROOM -->
+    <div class="section-title">Engine Room</div>
+    <div class="card">
+      <button class="btn btn-secondary" onclick="window.location.href='liveswitch.html'">🎛️ Open Live Switch</button>
+    </div>
+
+    <!-- DANGER ZONE -->
+    <div class="card danger-zone">
+      <div class="section-title">Danger Zone</div>
+      <button class="btn btn-danger" onclick="handleLogout()">Sign Out</button>
+      <button class="btn btn-danger" style="margin-top:10px; background:rgba(248,113,113,0.2);" onclick="handleDelete()">Delete Account Permanently</button>
+    </div>
+
+    <div class="secure-note">🔐 Passwords stay hashed. Profile edits write back to your local vault until the Live Switch flips Auth.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Settings tuned in the engine room</div>
+</div>
+
+<script>
+  const USERS_KEY = 'afn_users';
+  const SESSION_KEY = 'afn_session';
+  const MODE_KEY = 'afn_mode';
+
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+  async function hashPassword(pw) {
+    const data = new TextEncoder().encode(pw + '::afn_salt_v1');
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  let currentUser = null;
+
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('settings-msg').className = 'msg error';
+      document.getElementById('settings-msg').textContent = 'Log in to manage your settings.';
+      return;
+    }
+
+    currentUser = getUsers()[session.email];
+
+    // Header
+    document.getElementById('set-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('set-name').textContent = currentUser.name;
+    document.getElementById('set-email').textContent = currentUser.email;
+
+    // Mode pill
+    const mode = document.getElementById('set-mode');
+    const live = getMode().master;
+    mode.textContent = live ? 'LIVE' : 'DEMO';
+    mode.className = 'p-mode ' + (live ? 'live' : 'demo');
+
+    // Edit fields
+    document.getElementById('edit-name').value = currentUser.name;
+    document.getElementById('edit-email').value = currentUser.email;
+
+    // Preferences
+    const prefs = currentUser.prefs || {};
+    document.getElementById('pref-notif').checked = prefs.notif !== false;
+    document.getElementById('pref-digest').checked = prefs.digest !== false;
+    document.getElementById('pref-dark').checked = prefs.dark !== false;
+  }
+
+  function saveProfile() {
+    if (!currentUser) return;
+    const name = document.getElementById('edit-name').value.trim();
+    const email = document.getElementById('edit-email').value.trim().toLowerCase();
+
+    if (!name || name.length < 2) { showMsg('error', 'Name needs at least 2 characters.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('error', 'That email looks off.'); return; }
+
+    const users = getUsers();
+    const session = getSession();
+
+    // If email changed, migrate the session to the new key
+    if (email !== currentUser.email) {
+      if (users[email]) { showMsg('error', 'That email is already taken.'); return; }
+      const old = users[currentUser.email];
+      delete users[currentUser.email];
+      old.name = name; old.email = email;
+      users[email] = old;
+      session.email = email;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    } else {
+      users[email].name = name;
+    }
+
+    saveUsers(users);
+    currentUser = getUsers()[session.email];
+
+    // Refresh header
+    document.getElementById('set-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('set-name').textContent = currentUser.name;
+    document.getElementById('set-email').textContent = currentUser.email;
+
+    showMsg('success', 'Profile updated. The galaxy knows who you are.');
+  }
+
+  async function changePassword() {
+    if (!currentUser) return;
+    const cur = document.getElementById('cur-pass').value;
+    const next = document.getElementById('new-pass').value;
+    const confirm = document.getElementById('confirm-pass').value;
+
+    if (!cur) { showMsg('error', 'Enter your current password.'); return; }
+    if (next.length < 8) { showMsg('error', 'New password must be at least 8 characters.'); return; }
+    if (next !== confirm) { showMsg('error', 'New passwords do not match.'); return; }
+
+    const curHash = await hashPassword(cur);
+    if (curHash !== currentUser.passwordHash) { showMsg('error', 'Current password is incorrect.'); return; }
+
+    const users = getUsers();
+    users[currentUser.email].passwordHash = await hashPassword(next);
+    saveUsers(users);
+
+    document.getElementById('cur-pass').value = '';
+    document.getElementById('new-pass').value = '';
+    document.getElementById('confirm-pass').value = '';
+    showMsg('success', 'Password updated. Vault is sealed tighter now.');
+  }
+
+  function savePref(key, val) {
+    if (!currentUser) return;
+    const users = getUsers();
+    const user = users[currentUser.email];
+    user.prefs = user.prefs || {};
+    user.prefs[key] = val;
+    saveUsers(users);
+  }
+
+  function handleLogout() {
+    if (isServiceLive('auth')) { /* firebase.auth().signOut(); */ }
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = 'login.html';
+  }
+
+  function handleDelete() {
+    if (!currentUser) return;
+    if (!confirm('Delete your account permanently? This wipes your profile, inbox, and wallet. Cannot be undone.')) return;
+
+    const users = getUsers();
+    delete users[currentUser.email];
+    saveUsers(users);
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = 'login.html';
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('settings-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  init();
+</script>
+</body>
+</html>

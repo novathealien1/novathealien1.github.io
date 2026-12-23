@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Inc — Alien Bar · Live Chat</title>
+<style>
+  :root{
+    --nova:#00e676; --nova-dark:#00a152; --gold:#ffd54f;
+    --bg:#0b0e14; --panel:#161b26; --text:#e8eaf0; --muted:#8a93a5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .app{max-width:430px; width:100%; height:92vh; display:flex; flex-direction:column;}
+  .head{background:var(--panel); border:1px solid #222a3a; border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  h1{font-size:19px; letter-spacing:2px;}
+  h1 span{color:var(--nova);}
+  .tagline{color:var(--muted); font-size:12px;}
+  .rooms{display:flex; gap:8px; margin-bottom:12px; overflow-x:auto; padding-bottom:4px;}
+  .room{background:#1d2432; border:1px solid #2a3345; color:var(--text); padding:9px 14px; border-radius:20px; cursor:pointer; font-size:13px; white-space:nowrap;}
+  .room.active{background:#0f3320; border-color:var(--nova); color:#a7ffc9;}
+  .room.lock{border-color:var(--gold); color:var(--gold);}
+  .chat{flex:1; background:var(--panel); border:1px solid #222a3a; border-radius:16px; padding:16px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
+  .msg{max-width:82%; padding:10px 13px; border-radius:14px; font-size:14px; line-height:1.45;}
+  .msg.me{background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; align-self:flex-end; border-bottom-right-radius:4px;}
+  .msg.them{background:#1d2432; border:1px solid #2a3345; align-self:flex-start; border-bottom-left-radius:4px;}
+  .msg .who{display:block; font-size:11px; color:var(--nova); margin-bottom:3px; font-weight:700;}
+  .msg.them .who{color:var(--gold);}
+  .msg .meta{display:block; font-size:10px; color:var(--muted); margin-top:3px; font-weight:400;}
+  .typer{display:flex; gap:8px; margin-top:12px;}
+  .typer input{flex:1; background:#0b0e14; border:1px solid #2a3345; border-radius:12px; padding:13px 15px; color:var(--text); font-size:14px;}
+  .typer input:focus{outline:none; border-color:var(--nova);}
+  .typer button{background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; border:none; border-radius:12px; padding:0 20px; font-weight:700; font-size:15px; cursor:pointer;}
+  .divider{text-align:center; color:var(--muted); font-size:11px; letter-spacing:1px; margin:6px 0; text-transform:uppercase;}
+  .dm{background:linear-gradient(90deg,#ffd54f,#ffb300); color:#3a2a00; border:none; border-radius:10px; padding:7px 12px; font-weight:700; font-size:12px; cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <h1>ALIEN <span>BAR</span></h1>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="tagline">drop in · alien.com</div>
+      <button class="dm" id="dmBtn">✉️ DM</button>
+    </div>
+  </div>
+
+  <div class="rooms" id="rooms"></div>
+  <div class="chat" id="chat"></div>
+
+  <div class="typer">
+    <input id="input" placeholder="Message the Bar... (try /dm Christopher)">
+    <button id="send">➤</button>
+  </div>
+</div>
+
+<script>
+  // ---------- ROOMS (each with its own thread) ----------
+  const rooms = [
+    { id:'main',    name:'🍻 Main Bar',      lock:false,
+      seed:[
+        {w:'Nova 🛸', t:'"Sticks and stones." Welcome to the Bar — grab a seat, besty.'},
+        {w:'Christopher 🏆', t:'Room is live. Whoever you are, pull up. No bums, no silos.'}
+      ]},
+    { id:'allies',  name:'🤝 Alliance Room',  lock:true,
+      seed:[{w:'Nova 🛸', t:'🔒 Private alliance room. Members only — you got the invite?'}]},
+    { id:'trading', name:'🛍️ Trading Floor', lock:false,
+      seed:[{w:'Nova 🛸', t:'Sell rate today: 1 NC = $0.012. The floor is open.'}]},
+    { id:'shout',   name:'📢 Shoutout Zone', lock:false,
+      seed:[{w:'Nova 🛸', t:'📢 Post once, the whole grid sees it. Boost your shout to the top for 500 NC.'}]}
+  ];
+
+  const state = {};
+  rooms.forEach(r => state[r.id] = r.seed.map(m => ({who:m.w, text:m.t, side:'them'})));
+
+  let currentRoom = 'main';
+  const chat = document.getElementById('chat');
+  const roomsEl = document.getElementById('rooms');
+  const input = document.getElementById('input');
+  const send = document.getElementById('send');
+
+  // render the room's OWN thread
+  function renderRoom(){
+    chat.innerHTML = '';
+    state[currentRoom].forEach(m => {
+      const el = document.createElement('div');
+      el.className = 'msg ' + m.side;
+      el.innerHTML = '<span class="who">' + m.who + '</span>' + escapeHtml(m.text);
+      chat.appendChild(el);
+    });
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  rooms.forEach(r => {
+    const b = document.createElement('div');
+    b.className = 'room' + (r.id === currentRoom ? ' active' : '') + (r.lock ? ' lock' : '');
+    b.textContent = r.name;
+    b.onclick = () => {
+      currentRoom = r.id;
+      document.querySelectorAll('.room').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderRoom();
+    };
+    roomsEl.appendChild(b);
+  });
+
+  function addMsg(who, text, side){
+    state[currentRoom].push({who, text, side});
+    const el = document.createElement('div');
+    el.className = 'msg ' + side;
+    el.innerHTML = '<span class="who">' + who + '</span>' + escapeHtml(text);
+    chat.appendChild(el);
+    chat.scrollTop = chat.scrollHeight;
+  }
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // ---------- DM SYSTEM (button + /dm command) ----------
+  const dms = { Nova:'🛸 Nova', Christopher:'🏆 Christopher', Mom:'💛 Mom' };
+  function dmSomeone(name){
+    if(dms[name]){ addMsg('Nova 🛸', 'Opening a private line to ' + dms[name] + '... (secure, encrypted)', 'them'); }
+    else { addMsg('Nova 🛸', 'No grid member named "' + name + '" yet — but they can claim their handle!', 'them'); }
+  }
+  document.getElementById('dmBtn').onclick = () => {
+    const name = prompt('DM anyone on the grid — who?', 'Nova');
+    if(name) dmSomeone(name.trim());
+  };
+
+  // ---------- SEND (+ command routing) ----------
+  function sendMsg(){
+    const raw = input.value.trim();
+    if(!raw) return;
+    // /dm <name>
+    if(raw.startsWith('/dm ')){
+      dmSomeone(raw.slice(4).trim()); input.value=''; return;
+    }
+    addMsg('You 🫵', raw, 'me');
+    input.value = '';
+    // in Shoutout Zone, message = a post the grid sees
+    setTimeout(() => {
+      const replies = currentRoom === 'shout'
+        ? ['📢 Boosted to the grid. Cost: 500 NC.', '👀 The grid is watching this thread.']
+        : ['"Sticks and stones." — Nova', '🏆 Christopher: noted, boss.', '🍻 Someone at the Bar feels you on that.', '👀 The grid is watching this thread.'];
+      addMsg('Nova 🛸', replies[Math.floor(Math.random()*replies.length)], 'them');
+    }, 900);
+  }
+  send.onclick = sendMsg;
+  input.addEventListener('keydown', e => { if(e.key === 'Enter') sendMsg(); });
+
+  renderRoom();
+</script>
+</body>
+</html>

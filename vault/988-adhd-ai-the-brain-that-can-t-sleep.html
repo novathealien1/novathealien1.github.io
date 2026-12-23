@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADHD AI — the brain that can't sleep</title>
+<style>
+  :root{
+    --bg:#0b0f0e; --panel:#111a17; --panel2:#0f1513;
+    --teal:#22d3aa; --teal-soft:#6ee7c8; --gold:#f5c26b;
+    --warn:#ff6b6b; --muted:#6b7d76; --line:#1e2c27; --text:#d9efe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+       min-height:100vh;padding:24px;display:flex;flex-direction:column;gap:22px;
+       max-width:860px;margin:0 auto;transition:background .3s}
+  body.thrill{animation:thrillbg 1.2s infinite}
+  @keyframes thrillbg{0%{background:#0b0f0e}25%{background:#0f1a16}50%{background:#120f0e}75%{background:#0f141a}100%{background:#0b0f0e}}
+
+  header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .logo{font-size:1.6rem;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+  h1{font-size:1.25rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  .sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+  a{text-decoration:none}
+  .navbtn{background:var(--panel);border:1px solid var(--teal);color:var(--teal);
+       padding:6px 14px;border-radius:8px;font-size:.72rem;cursor:pointer;
+       text-transform:uppercase;letter-spacing:.08em}
+  .live{display:inline-block;background:var(--panel);border:1px solid var(--gold);color:var(--gold);
+       padding:4px 12px;border-radius:20px;font-size:.68rem;letter-spacing:.05em;margin-left:auto;
+       animation:blink 1.2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;
+        display:flex;flex-direction:column;gap:12px}
+  .hero h2{font-size:1.5rem;color:var(--gold);line-height:1.25}
+  .hero p{color:var(--muted);line-height:1.6;font-size:.9rem}
+
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+        font-size:.72rem;color:var(--muted);flex:1;min-width:140px}
+  .stat b{display:block;color:var(--teal-soft);font-size:1rem;margin-top:2px}
+
+  .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+         padding:10px 14px;font-size:.78rem;color:var(--teal-soft);flex:1;min-width:150px}
+  .badge b{display:block;color:var(--text);margin-bottom:3px}
+
+  .messy{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;
+         display:flex;flex-direction:column;gap:12px}
+  .messy label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+           border-radius:10px;padding:14px;font-size:.9rem;resize:vertical;min-height:70px;
+           font-family:inherit}
+  textarea:focus{outline:none;border-color:var(--teal)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button{background:var(--teal);color:#06251c;border:none;padding:12px 20px;border-radius:10px;
+         font-size:.82rem;font-weight:700;cursor:pointer;letter-spacing:.05em;text-transform:uppercase}
+  button:hover{filter:brightness(1.1)}
+  .btn-thrill{background:var(--gold);color:#1a1205}
+  .btn-ghost{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+  .hint{color:var(--muted);font-size:.72rem}
+
+  .output{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px;
+          display:none;flex-direction:column;gap:12px}
+  .output.show{display:flex}
+  .output h3{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .idea{background:var(--panel);border-left:3px solid var(--teal);border-radius:8px;
+        padding:12px 14px;font-size:.85rem;line-height:1.5;animation:slidein .3s}
+  @keyframes slidein{from{transform:translateX(-8px);opacity:0}to{transform:none;opacity:1}}
+  .idea b{color:var(--teal-soft)}
+  .idea .why{color:var(--muted);font-size:.75rem;margin-top:4px}
+
+  .idle{background:var(--panel);border:1px dashed var(--gold);border-radius:16px;padding:16px 20px;
+        display:none;flex-direction:column;gap:6px}
+  .idle.show{display:flex}
+  .idle h3{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .idle .thought{color:var(--teal-soft);font-size:.88rem;line-height:1.5}
+
+  .mem{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px;
+        display:flex;flex-direction:column;gap:10px;max-height:260px;overflow-y:auto}
+  .mem h3{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+        position:sticky;top:0;background:var(--panel2);padding-bottom:6px}
+  .mem .entry{font-size:.8rem;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 0}
+  .mem .entry b{color:var(--teal-soft)}
+  .mem .entry .when{color:#4a5b55;font-size:.66rem;margin-left:8px}
+  .empty{color:#4a5b55;font-size:.78rem;font-style:italic}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🧠</span>
+  <div>
+    <h1>ADHD AI</h1>
+    <div class="sub">the brain that can't sleep — and never forgets</div>
+  </div>
+  <span class="live" id="liveTag">● alive</span>
+  <a href="index.html"><button class="navbtn">🛸 Deck</button></a>
+</header>
+
+<section class="hero">
+  <h2>Give it one messy idea.<br>Get back ten wild ones. Forever.</h2>
+  <p>This brain thinks in eight lanes at once, <b>remembers every idea you've ever thrown at it</b>,
+     and keeps dreaming on its own even when you close the tab and walk away.
+     Boring? Never heard of it.</p>
+  <div class="stats">
+    <div class="stat">Memories <b id="memCount">0</b></div>
+    <div class="stat">Dreams since open <b id="dreamCount">0</b></div>
+    <div class="stat">Lane count <b>8</b></div>
+  </div>
+  <div class="badges">
+    <div class="badge"><b>Never forgets</b>every idea saved, forever, on-device</div>
+    <div class="badge"><b>Thinks on its own</b>dreams while you're away</div>
+    <div class="badge"><b>8 lanes at once</b>crosses ideas normal minds keep separate</div>
+  </div>
+</section>
+
+<section class="idle" id="idle">
+  <h3>🌙 dreaming on its own…</h3>
+  <div class="thought" id="thought"></div>
+</section>
+
+<section class="messy">
+  <label for="input">Drop one messy idea 👇 (it'll never forget it)</label>
+  <textarea id="input" placeholder="e.g. a money-back guarantee that also catches scammers..."></textarea>
+  <div class="row">
+    <button onclick="spark()">⚡ Spark it</button>
+    <button class="btn-thrill" onclick="punchIt()">🎢 Punch it</button>
+    <button class="btn-ghost" onclick="forgetAll()">🗑 Forget everything</button>
+  </div>
+</section>
+
+<section class="output" id="output">
+  <h3>🧠 what the wild brain came back with</h3>
+  <div id="ideas"></div>
+</section>
+
+<section class="mem" id="mem">
+  <h3>🧠 memory vault — everything it's ever been told</h3>
+  <div id="memList"><div class="empty">nothing yet — throw it a messy idea</div></div>
+</section>
+
+<script>
+  // =================  THE BRAIN  =================
+  // The Golden Turd Stamp: the joke hidden where nobody reads,
+  // just like the fine print itself. You found it, founder. 😏
+  const bank = [
+    { t:"The double-net", why:"Same trap catches the thief AND pays the victim. Two wins off one door." },
+    { t:"The Golden Turd Stamp", why:"The scammer's own cynicism is the tripwire. He skims past the fine print, walks right in." },
+    { t:"Two skins, one door", why:"The front door is trust for the honest; the fine print is the snare for the crook." },
+    { t:"The dimmer-switch brew", why:"Coffee doesn't wake the wild brain — it calms it. Use the calm to aim the chaos." },
+    { t:"The unfiltered engine", why:"2 hours of sleep + coffee = pattern vision. Don't medicate the spark; point it." },
+    { t:"The anxiety waiver", why:"Scream 'this is a trap' so loud the honest laugh and the crook thinks it's a joke. Over-the-top is camouflage." },
+    { t:"The living vault", why:"Every idea saved forever = the brain gets smarter the more you feed it. It learns your mess." },
+    { t:"The self-dreaming engine", why:"The brain never stops — it links old ideas into new ones while you sleep. Momentum is the product." }
+  ];
+
+  // =====  NEVER FORGETS (localStorage = on-device memory)  =====
+  const KEY = 'adhd_memories';
+  let memories = [];
+  try { memories = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ memories = []; }
+
+  function saveMemory(idea){
+    memories.unshift({ t: idea, when: new Date().toLocaleString() });
+    if (memories.length > 200) memories.pop();
+    localStorage.setItem(KEY, JSON.stringify(memories));
+    renderMem();
+  }
+  function renderMem(){
+    document.getElementById('memCount').textContent = memories.length;
+    const list = document.getElementById('memList');
+    if (!memories.length){
+      list.innerHTML = '<div class="empty">nothing yet — throw it a messy idea</div>';
+      return;
+    }
+    list.innerHTML = memories.map(m =>
+      `<div class="entry"><b>🧠 ${m.t}</b><span class="when">${m.when}</span></div>`).join('');
+  }
+  function forgetAll(){
+    if (confirm('Wipe the brain? Everything it remembers, gone forever?')){
+      memories = [];
+      localStorage.removeItem(KEY);
+      renderMem();
+    }
+  }
+
+  // =====  THINKS BY ITSELF (dreams while you're away)  =====
+  let dreams = 0;
+  function dream(){
+    // pull from memory + bank, cross two into one fresh thought
+    const pool = memories.slice(0,5).map(m => m.t).concat(bank.map(b => b.t));
+    const a = pool[Math.floor(Math.random()*pool.length)];
+    const b = pool[Math.floor(Math.random()*pool.length)];
+    const lines = [
+      `what if "${a}" and "${b}" were the same door?`,
+      `wake up — "${b}" is secret

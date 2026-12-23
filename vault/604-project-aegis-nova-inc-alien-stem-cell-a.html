@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project AEGIS — Nova Inc. | Alien Stem-Cell Armor</title>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"Product",
+  "name":"Project AEGIS","brand":{"@type":"Brand","name":"Nova Inc."},
+  "description":"Alien stem-cell self-regenerating exoskeleton armor.",
+  "material":"Alien alloy carapace + regenerative biotech lattice"
+}
+</script>
+<style>
+:root{--bg:#04120f;--surface:#07231c;--fg:#d6f5ea;--alt:#22d3ee;--alt2:#34d399;--line:#0e4a3c;--glow:#22d3ee}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at 50% -10%,#0a3a2e 0%,var(--bg) 60%);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:2rem}
+.logo{font-weight:900;letter-spacing:.2em;color:var(--alt2);font-size:.8rem;text-transform:uppercase}
+h1{font-size:clamp(2.5rem,7vw,4.5rem);font-weight:900;background:linear-gradient(135deg,var(--alt),var(--alt2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+.tag{display:inline-block;margin-top:.5rem;padding:.3rem .8rem;border:1px solid var(--alt2);color:var(--alt2);border-radius:99px;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase}
+.motto{font-style:italic;color:var(--alt);margin-top:1rem;font-size:1.1rem}
+.layer{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.5rem;margin-top:1.5rem}
+.layer h2{color:var(--alt);font-size:1.1rem;letter-spacing:.05em;text-transform:uppercase}
+.bar{height:16px;border-radius:99px;background:#0e2e26;overflow:hidden;margin-top:1rem;border:1px solid var(--line)}
+.bar>div{height:100%;width:70%;border-radius:99px;background:linear-gradient(90deg,var(--alt2),var(--alt));animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1rem}
+.card{border:1px solid var(--line);border-radius:12px;padding:1rem;background:rgba(6,30,25,.6)}
+.card h3{color:var(--alt2);font-size:1rem;margin-bottom:.4rem}
+.hud{display:flex;gap:1rem;align-items:center;background:#04120f;border:1px solid var(--line);border-radius:12px;padding:1rem;margin-top:1rem;font-family:ui-monospace,monospace}
+.hud span{color:var(--alt);font-weight:700}
+.foot{margin-top:2rem;text-align:center;color:#5a7d72;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo">Nova Inc. — Project AEGIS</div>
+  <h1>It doesn't break.<br>It rebuilds.</h1>
+  <span class="tag">Alien Stem-Cell Armor</span>
+  <p class="motto">A living suit that heals itself — every hit feeds the repair lattice.</p>
+
+  <!-- LAYER A -->
+  <section class="layer">
+    <h2>Carapace · Alien Alloy</h2>
+    <p>Bioluminescent teal/green plating that feels incoming damage before it lands. Cracks knit closed in seconds.</p>
+  </section>
+
+  <!-- LAYER B -->
+  <section class="layer">
+    <h2>Stem-Cell Repair Lattice</h2>
+    <p>Nanite/biotech slurry floods any breach and re-grows the material. Repeat hits make that zone stronger, not weaker.</p>
+  </section>
+
+  <!-- LAYER C -->
+  <section class="layer">
+    <h2>Nova Core · Energy Frame</h2>
+    <p>The crystal heart drives regen speed. More energy = faster healing = near-unkillable.</p>
+    <div class="hud">REGEN <span>▮▮▮▮▮▮▮▯▯ 70%</span></div>
+    <div class="bar"><div></div></div>
+  </section>
+
+  <!-- LAYER D -->
+  <section class="layer">
+    <h2>Pilot Link</h2>
+    <p>Reads vitals, stress, and intent. The armor fights <em>with</em> you.</p>
+    <div class="grid">
+      <div class="card"><h3>Adaptive</h3>Grows where it's struck.</div>
+      <div class="card"><h3>Self-Healing</h3>Live regen, no patch.</div>
+      <div class="card"><h3>Pilot-Synced</h3>Moves with intent.</div>
+    </div>
+  </section>
+
+  <div class="foot">Nova Inc. · Regenframe · https-ready</div>
+</div>
+</body>
+</html>

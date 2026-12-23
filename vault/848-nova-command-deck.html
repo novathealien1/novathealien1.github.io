@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA Command Deck 🛸</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:#0a1512;color:#eafff7;min-height:100vh;padding:24px}
+  .logo{color:#2fd6a3;font-weight:800;letter-spacing:1px;font-size:1.2rem;margin-bottom:20px}
+  .logo span{color:#8affd1}
+  .chatbar{display:flex;gap:10px;margin-bottom:24px}
+  input{flex:1;background:#10221c;border:1px solid #1c3a30;color:#eafff7;padding:14px 16px;border-radius:10px;font-size:1rem}
+  button{background:#2fd6a3;border:none;color:#0a1512;padding:14px 22px;border-radius:10px;font-weight:700;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .panel{background:#10221c;border:1px solid #1c3a30;border-radius:12px;padding:16px}
+  .panel h2{color:#2fd6a3;font-size:0.9rem;letter-spacing:1px;margin-bottom:12px}
+  .item{background:#0a1512;border:1px solid #1c3a30;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:0.85rem}
+  .item small{color:#7fa79a;display:block;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:0.8rem}
+  td,th{border:1px solid #1c3a30;padding:6px 8px;text-align:left}
+  th{color:#2fd6a3}
+</style>
+</head>
+<body>
+  <div class="logo">NOVA <span>COMMAND DECK</span> 🛸</div>
+
+  <div class="chatbar">
+    <input id="prompt" placeholder="Ask Nova… e.g. 'create a sheet of mission targets'">
+    <button onclick="ask()">Send</button>
+  </div>
+  <p id="reply" style="margin-bottom:20px;color:#8affd1;min-height:20px"></p>
+
+  <div class="grid">
+    <div class="panel"><h2>📄 FILES</h2><div id="files"></div></div>
+    <div class="panel"><h2>📊 SHEETS</h2><div id="sheets"></div></div>
+    <div class="panel"><h2>✍️ DRAFTS</h2><div id="drafts"></div></div>
+  </div>
+
+<script>
+  const $ = s => document.querySelector(s);
+  const load = () => Promise.all(
+    ['files','sheets','drafts'].map(k =>
+      fetch('/api/'+k).then(r=>r.json()).then(d=>render(k,d)))
+  );
+
+  function render(kind, data) {
+    const box = $('#'+kind); const items = Object.values(data);
+    box.innerHTML = items.length ? items.map(i=>{
+      if (kind==='sheets') {
+        const cols = (i.columns||[]).map(c=>`<th>${c}</th>`).join('');
+        const rows = (i.rows||[]).slice(0,3).map(r=>
+          `<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+        return `<div class="item">${i.name}
+          <table>${cols?`<tr>${cols}</tr>`:''}${rows}</table>
+          <small>${(i.rows||[]).length} rows</small></div>`;
+      }
+      return `<div class="item">${i.title||i.name}<small>${(i.content||'').slice(0,60)}</small></div>`;
+    }).join('') : '<div class="item"><small>empty — tell Nova to make one</small></div>';
+  }
+
+  async function ask() {
+    const p = $('prompt').value; if(!p) return;
+    const r = await fetch('/api/brain/ask', { method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({prompt:p}) });
+    const data = await r.json();
+    $('reply').textContent = data.text || '🧠…';
+    // auto-commit what Nova created
+    if (data.action==='create_file')  await fetch('/api/files', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data.file)});
+    if (data.action==='create_sheet') await fetch('/api/sheets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data.sheet)});
+    if (data.action==='create_draft') await fetch('/api/drafts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data.draft)});
+    load();
+  }
+
+  load();
+</script>
+</body>
+</html>

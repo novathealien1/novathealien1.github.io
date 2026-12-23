@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien 2.0 — Launchpad</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --card: #141b30;
+    --border: #22304f;
+    --accent: #2ee6a8;      /* alien energy green */
+    --accent2: #00d4ff;     /* teal */
+    --text: #e8eefc;
+    --muted: #8b96b5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  /* header */
+  header { text-align: center; padding: 24px 0 32px; }
+  .logo { font-size: clamp(2rem, 8vw, 3.4rem); }
+  h1 { font-size: clamp(1.4rem, 5vw, 2.2rem); letter-spacing: 2px; }
+  .tag { color: var(--muted); margin-top: 6px; font-size: .95rem; }
+
+  /* live status dot */
+  .status {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 14px; padding: 6px 14px;
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: .85rem; color: var(--muted);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #555; transition: .3s; }
+  .status.live .dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .status.live { color: var(--accent); border-color: var(--accent); }
+
+  /* launchpad */
+  .launchpad {
+    display: grid; gap: 14px;
+    grid-template-columns: 1fr;
+  }
+  .tile {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px;
+    text-decoration: none; color: var(--text);
+    transition: .2s; display: flex; flex-direction: column; gap: 6px;
+  }
+  .tile:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  .tile .ic { font-size: 1.6rem; }
+  .tile .ttl { font-weight: 700; font-size: 1.1rem; }
+  .tile .sub { color: var(--muted); font-size: .88rem; }
+
+  /* action buttons */
+  .actions {
+    display: grid; gap: 12px;
+    grid-template-columns: 1fr;
+    margin-top: 28px;
+  }
+  .btn {
+    border: none; border-radius: 12px;
+    padding: 16px; font-size: 1.05rem; font-weight: 700;
+    cursor: pointer; color: #06121a;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    transition: .15s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .55; cursor: wait; }
+
+  /* toast */
+  #toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: var(--card); border: 1px solid var(--accent);
+    padding: 12px 20px; border-radius: 10px; font-size: .9rem;
+    opacity: 0; pointer-events: none; transition: .25s; z-index: 50;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* tablet+ */
+  @media (min-width: 600px) {
+    .launchpad { grid-template-columns: repeat(2, 1fr); }
+    .actions { grid-template-columns: repeat(3, 1fr); }
+  }
+  /* desktop */
+  @media (min-width: 1024px) {
+    .launchpad { grid-template-columns: repeat(3, 1fr); }
+    body { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">🛸</div>
+    <h1>ALIEN 2.0</h1>
+    <p class="tag">Homebase · Launchpad · Codex</p>
+    <div class="status" id="status"><span class="dot"></span><span id="statusTxt">offline</span></div>
+  </header>
+
+  <!-- Launchpad -->
+  <div class="launchpad">
+    <a class="tile" href="codex.html">
+      <span class="ic">📜</span>
+      <span class="ttl">Alien 2.0 Codex</span>
+      <span class="sub">The full build spec · master vault</span>
+    </a>
+    <a class="tile" href="#">
+      <span class="ic">🌐</span>
+      <span class="ttl">Mission Brief</span>
+      <span class="sub">Coming soon</span>
+    </a>
+    <a class="tile" href="#">
+      <span class="ic">🗺️</span>
+      <span class="ttl">Alien Map</span>
+      <span class="sub">Coming soon</span>
+    </a>
+  </div>
+
+  <!-- Go / Live / Run -->
+  <div class="actions">
+    <button class="btn" id="go">🚀 Go</button>
+    <button class="btn" id="live">📡 Live</button>
+    <button class="btn" id="run">⚡ Run</button>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ===== CONFIG — paste your values here ===== */
+const OWNER    = "novathealien1";
+const REPO     = "novathealien1.github.io";
+const WORKFLOW = "build.yml";
+const TOKEN    = "YOUR_PAT_TOKEN";  // ← fine-grained PAT (Actions: write)
+const REF      = "main";
+/* ============================================ */
+
+const $ = (id) => document.getElementById(id);
+const toast = $("toast");
+let busy = false;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+async function fireBuild(action) {
+  if (busy) return;
+  busy = true;
+  disable(true, action);
+  showToast("⏳ Triggering " + action.toUpperCase() + " build…");
+
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${WORKFLOW}/dispatches`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + TOKEN,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ref: REF, inputs: { action } })
+      }
+    );
+
+    if (res.ok || res.status === 204) {
+      showToast("✅ Build fired — deploying…");
+      if (action === "live") {
+        $("status").classList.add("live");
+        $("statusTxt").textContent = "live";
+      }
+    } else {
+      const err = await res.json().catch(() => ({}));
+      showToast("⚠️ " + (err.message || "HTTP " + res.status));
+    }
+  } catch (e) {
+    showToast("⚠️ Network error — check token & connection");
+  } finally {
+    busy = false;
+    disable(false);
+  }
+}
+
+function disable(on, active) {
+  ["go", "live", "run"].forEach(id => {
+    const b = $(id);
+    b.disabled = on;
+    if (on) b.textContent = (id === active ? "building… " : "⏳") + (id === active ? " " : "");
+    else b.textContent = { go: "🚀 Go", live: "📡 Live", run: "⚡ Run" }[id];
+  });
+}
+
+$("go").onclick   = () => fireBuild("go");
+$("live").onclick = () => fireBuild("live");
+$("run").onclick  = () => fireBuild("run");
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE EMPIRE — Nova Inc. · Living Brain</title>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"WebApplication",
+  "name":"The Empire","publisher":{"@type":"Organization","name":"Nova Inc."},
+  "applicationCategory":"WebApplication",
+  "hasPart":[
+    {"@type":"WebPage","name":"Launch Brick"},
+    {"@type":"WebPage","name":"White Pages Directory"},
+    {"@type":"WebPage","name":"Alien Tube"},
+    {"@type":"WebPage","name":"Front Door"},
+    {"@type":"WebPage","name":"Project AEGIS"},
+    {"@type":"WebPage","name":"Living Brain Core"}
+  ],
+  "featureList":["Flow Engine","Live Graphs","Open API","File Library","Knowledge Graph","Self-Healing Armor"]
+}
+</script>
+<style>
+:root{--bg:#05080d;--surface:#0b1018;--surface2:#0f1a26;--fg:#e6f1ff;--muted:#7d92ad;
+--alt:#22d3ee;--alt2:#34d399;--core:#7c3aed;--line:#16263b;--node:#0f2a3f;--amber:#fbbf24}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at 50% -20%,#0b2540 0%,var(--bg) 60%);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:1150px;margin:0 auto;padding:2.5rem 1.5rem}
+.kicker{letter-spacing:.3em;text-transform:uppercase;font-size:.75rem;color:var(--alt);text-align:center}
+h1{font-size:clamp(2.8rem,8vw,5.5rem);font-weight:900;text-align:center;line-height:1.02;
+background:linear-gradient(135deg,var(--alt),var(--alt2),var(--core));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);margin:1rem auto 2.5rem;max-width:680px}
+h2{font-size:1.25rem;letter-spacing:.08em;text-transform:uppercase;color:var(--alt);margin-bottom:1rem}
+h2 em{color:var(--alt2);font-style:normal}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.6rem;margin-bottom:1.8rem}
+/* ===== LAUNCH ===== */
+.hero{font-size:clamp(2rem,6vw,4rem);font-weight:900;text-align:center;line-height:1.05;
+background:linear-gradient(135deg,var(--alt),var(--alt2),var(--core));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:.6rem}
+.btn{display:inline-block;margin-top:1rem;padding:.8rem 1.6rem;border-radius:12px;background:var(--core);color:#fff;text-decoration:none;font-weight:700;border:none;cursor:pointer}
+/* ===== FLOW ===== */
+.flow{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem}
+.node{background:var(--node);border:1px solid var(--alt);border-radius:12px;padding:.7rem 1.1rem;text-align:center;min-width:120px;font-size:.85rem}
+.node b{display:block}.node small{color:var(--muted)}
+.node.core{border-color:var(--core);box-shadow:0 0 18px rgba(124,58,237,.5)}
+.arrow{color:var(--alt2);font-weight:900;font-size:1.2rem}
+/* ===== GRAPH ===== */
+.bars{display:flex;align-items:flex-end;gap:1rem;height:160px;margin-top:1.5rem}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.4rem}
+.bar>div{width:100%;background:linear-gradient(180deg,var(--alt2),var(--alt));border-radius:6px 6px 0 0;animation:grow 1.2s ease}
+@keyframes grow{from{height:0}}
+.bar small{color:var(--muted);font-size:.7rem}
+/* ===== API ===== */
+.endpoint{display:flex;gap:.8rem;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.method{font-family:ui-monospace,monospace;font-size:.7rem;font-weight:800;padding:.25rem .6rem;border-radius:6px}
+.get{background:#0f3a2f;color:var(--alt2)}.post{background:#0f2a4a;color:var(--alt)}
+code{font-family:ui-monospace,monospace;color:var(--alt2);background:#081018;padding:.2rem .5rem;border-radius:6px;font-size:.85rem}
+.endpoint small{color:var(--muted)}
+/* ===== LIBRARY ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-top:1rem}
+.file{background:rgba(10,20,32,.6);border:1px solid var(--line);border-radius:12px;padding:1rem;text-align:center;transition:transform .2s}
+.file:hover{transform:translateY(-3px);border-color:var(--alt)}
+.file .ico{font-size:1.6rem}.file b{display:block;margin-top:.4rem;font-size:.85rem}.file small{color:var(--muted);font-size:.7rem}
+.status{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--alt2);margin-top:.4rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--alt2);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+/* ===== AEGIS ===== */
+.bar-hp{height:16px;border-radius:99px;background:#0e2e26;overflow:hidden;margin-top:1rem;border:1px solid var(--line)}
+.bar-hp>div{height:100%;width:88%;border-radius:99px;background:linear-gradient(90deg,var(--alt2),var(--alt));animation:pulse 2.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+/* ===== STATUS PILL ===== */
+.pill{display:inline-block;margin-top:1rem;padding:.25rem .7rem;border:1px solid var(--alt2);color:var(--alt2);border-radius:99px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+.pill.lock{border-color:var(--core);color:var(--core)}
+.foot{margin-top:2rem;text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.15em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Nova Inc. · The Whole Organism</div>
+  <h1>THE EMPIRE</h1>
+  <p class="sub">One living document — every brick, the brain, the flow, the API, and the memory. Alive, connected, and https-ready.</p>
+
+  <!-- 01 LAUNCH -->
+  <section class="panel" data-layer="1" data-name="launch">
+    <h2>01 · Launch Brick</h2>
+    <div class="hero">It doesn't break. It rebuilds.</div>
+    <p style="text-align:center;color:var(--muted)">The soul of the empire. One idea, one call to action, zero noise.</p>
+    <div style="text-align:center"><a class="btn" href="#brain">Enter the Brain →</a></div>
+    <span class="pill">Sealed</span>
+  </section>
+
+  <!-- 02 WHITE PAGES -->
+  <section class="panel" data-layer="2" data-name="white-pages">
+    <h2>02 · White Pages</h2>
+    <p>Dual-type directory — <strong>members</strong> and <strong>creators</strong>. The empire gets its people here, filter-driven.</p>
+    <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
+      <span class="pill">Members</span><span class="pill">Creators</span><span class="pill">Synced</span>
+    </div>
+  </section>
+
+  <!-- 03 ALIEN TUBE -->
+  <section class="panel" data-layer="3" data-name="alien-tube">
+    <h2>03 · Alien Tube</h2>
+    <p>The video engine. Post, watch views climb, hit the <strong style="color:var(--amber)">100K = money</strong> moment.</p>
+    <div class="bar-hp"><div></div></div>
+    <p style="margin-top:.5rem;font-size:.8rem;color:var(--muted)">Monetization threshold tracker</p>
+  </section>
+
+  <!-- 04 FRONT DOOR -->
+  <section class="panel" data-layer="4" data-name="front-door">
+    <h2>04 · Front Door</h2>
+    <p style="text-align:center">🚪 Sealed and proven. Nobody sees the roadmap until they're already in.</p>
+    <div style="text-align:center"><span class="pill lock">Locked</span></div>
+  </section>
+
+  <!-- 05 AEGIS -->
+  <section class="panel" data-layer="5" data-name="aegis">
+    <h2>05 · Project AEGIS</h2>
+    <p>Alien stem-cell armor. A living suit that heals itself — every hit feeds the repair lattice.</p>
+    <div class="bar-hp"><div></div></div>
+    <p style="margin-top:.5rem;font-size:.8rem;color:var(--muted)">Regen health · live-healing exosuit</p>
+  </section>
+
+  <!-- 06 FLOW ENGINE -->
+  <section class="panel" data-layer="flow">
+    <h2>06 · Flow Engine <em>— how a visitor becomes a creator</em></h2>
+    <div class="flow">
+      <div class="node"><b>Front Door</b><small>sealed</small></div><div class="arrow">→</div>
+      <div class="node"><b>White Pages</b><small>signup</small></div><div class="arrow">→</div>
+      <div class="node"><b>Member</b><small>profile</small></div><div class="arrow">→</div>
+      <div class="node"><b>Alien Tube</b><small>upload</small></div><div class="arrow">→</div>
+      <div class="node core"><b>100K</b><small>monetize</small></div><div class="arrow">→</div>
+      <div class="node"><b>Creator</b><small>tier up</small></div>
+    </div>
+  </section>
+
+  <!-- 07 LIVE GRAPH -->
+  <section class="panel" data-layer="graph">
+    <h2>07 · Live Graph <em>— empire activity (weekly)</em></h2>
+    <div class="bars">
+      <div class="bar"><div style="height:35%"></div><small>Mon</small></div>
+      <div class="bar"><div style="height:55%"></div><small>Tue</small></div>
+      <div class="bar"><div style="height:48%"></div><small>Wed</small></div>
+      <div class="bar"><div style="height:72%"></div><small>Thu</small></div>
+      <div class="bar"><div style="height:90%"></div><small>Fri</small></div>
+      <div class="bar"><div style="height:64%"></div><small>Sat</small></div>
+      <div class="bar"><div style="height:80%"></div><small>Sun</small></div>
+    </div>
+    <p style="margin-top:1rem;font-size:.8rem;color:var(--muted)">Views climbing toward the 100K threshold.</p>
+  </section>
+
+  <!-- 08 API -->
+  <section class="panel" data-layer="api">
+    <h2>08 · Open API <em>— the brain's neural ports</em></h2>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/members</code><small>list all members</small></div>
+    <div class="endpoint"><span class="method post">POST</span><code>/api/v1/creators</code><small>promote member → creator</small></div>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/videos?views=100K</code><small>monetized videos</small></div>
+    <div class="endpoint"><span class="method post">POST</span><code>/api/v1/library/files</code><small>store a file</small></div>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/graph</code><small>pull the knowledge graph</small></div>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/aegis</code><small>armor rege

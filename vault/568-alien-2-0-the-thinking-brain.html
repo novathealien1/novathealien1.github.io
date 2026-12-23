@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIEN 2.0 — THE THINKING BRAIN</title>
+<style>
+  :root{
+    --deep:#07110E; --deep2:#0B1A15; --teal:#2BE7C8; --green:#3DFF88;
+    --white:#EAFBF5; --muted:#7FA99B; --card:#0F221B; --lilac:#B79CFF;
+    --border:rgba(43,231,200,.2); --glow:0 0 24px rgba(43,231,200,.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--deep);color:var(--white);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;line-height:1.5;}
+  .wrap{max-width:720px;margin:0 auto;padding:24px 20px 40px;}
+  .head{text-align:center;padding:24px 0 8px;}
+  .head .brain{font-size:54px;filter:drop-shadow(0 0 22px rgba(43,231,200,.55));}
+  .head h1{font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:8px;background:linear-gradient(90deg,var(--teal),var(--lilac));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .head .status{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 16px;border:1px solid var(--border);border-radius:999px;color:var(--teal);font-size:13px;background:rgba(43,231,200,.07);}
+  .head .status .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .kb{margin-top:22px;border:1px solid var(--border);border-radius:14px;background:var(--card);padding:16px 18px;}
+  .kb h3{font-size:13px;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .kb .tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .kb .tag{font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted);}
+  .kb .tag.on{color:var(--deep);background:linear-gradient(90deg,var(--teal),var(--green));border-color:transparent;font-weight:700;}
+  .chat{margin-top:18px;border:1px solid var(--border);border-radius:18px;background:var(--deep2);display:flex;flex-direction:column;height:460px;overflow:hidden;}
+  .chat-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--card);}
+  .chat-head .avatar{font-size:26px;}
+  .chat-head .name{font-size:15px;font-weight:700;}
+  .chat-head .state{font-size:12px;color:var(--muted);}
+  .chat-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;}
+  .msg{max-width:84%;padding:11px 15px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .msg.bot{background:var(--card);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;}
+  .msg.user{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);font-weight:600;align-self:flex-end;border-bottom-right-radius:4px;}
+  .msg.think{background:rgba(183,156,255,.08);border:1px dashed rgba(183,156,255,.35);color:var(--lilac);align-self:flex-start;font-size:13px;}
+  .chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--border);background:var(--card);}
+  .chat-input input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--deep);color:var(--white);font-size:14px;outline:none;}
+  .chat-input input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(43,231,200,.15);}
+  .send-btn{padding:12px 20px;border:none;border-radius:12px;cursor:pointer;font-weight:800;background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);transition:all .15s ease;}
+  .send-btn:hover{box-shadow:var(--glow);}
+  .foot{text-align:center;margin-top:20px;color:var(--muted);font-size:12px;}
+  .disclaimer{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="brain">🧠👽</div>
+    <h1>ALIEN 2.0 THINKING BRAIN</h1>
+    <div class="status"><span class="dot"></span> BRAIN ONLINE · REASONING ACTIVE</div>
+  </div>
+
+  <div class="kb">
+    <h3>🧠 Loaded Memory</h3>
+    <div class="tags">
+      <span class="tag on">Alien Tube</span><span class="tag on">100K = Money</span>
+      <span class="tag on">White Pages</span><span class="tag on">ZIPS UNZIPS™</span>
+      <span class="tag on">Membership</span><span class="tag on">Stem Cells 🧬</span><span class="tag on">The Lore</span>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="chat-head">
+      <div class="avatar">👽</div>
+      <div><div class="name">NOVA — Thinking Brain</div><div class="state">Remembers context · reasons · follows up</div></div>
+    </div>
+    <div class="chat-body" id="body">
+      <div class="msg bot">Hey, alien 👽 I'm Nova v3. I can remember what you asked, reason across topics, and follow up on follow-ups. Ask me about Alien Tube, 100K = money, White Pages, ZIPS UNZIPS™, membership, or stem cells 🧬 — or just talk to me.</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="input" placeholder="Ask Nova anything...">
+      <button class="send-btn" onclick="send()">→</button>
+    </div>
+  </div>
+
+  <div class="foot">Alien 2.0 · Thinking Brain v3 🛸</div>
+  <div class="disclaimer">⚠️ Stem-cell content is educational only — not medical advice.</div>
+</div>
+
+<script>
+/* ============================================================
+   THE THINKING BRAIN v3
+   Layers: 1) KNOWLEDGE 2) MEMORY 3) REASONER 4) OPTIONAL REAL AI
+   ============================================================ */
+
+/* ---- 1. KNOWLEDGE BASE (empire + stem cells) ---- */
+const KNOWLEDGE = {
+  tube: "Alien Tube is the video engine. Aliens post videos, watch views climb, and once a video crosses 100,000 views the monetization engine switches on and the content starts paying them — that's the 100K = money rule.",
+  pages: "White Pages is the network's address book — the full directory where every verified alien gets a profile. Find anyone in the fleet and connect.",
+  zips: "ZIPS UNZIPS™ is the flagship product lane — the zip that locks itself tight and pops open with one pull. Physical + digital revenue.",
+  member: "Membership has 3 ranks: Stowaway (free), Insider ($9.99/mo — full Alien Tube + 100K monetization), and Founder ($29.99/mo — badges, early access, direct line to the builder). Cancel anytime, 30-day money-back guarantee.",
+  empire: "Alien 2.0 is one ecosystem: Alien Tube (video), White Pages (network), ZIPS UNZIPS™ (product), membership tiers, and the stem cell research lane. One home base where creators build, post, and turn views into real money.",
+  stem_what: "A stem cell is an unspecialized cell with two superpowers: it can renew itself by dividing, and it can become a specialized cell — muscle, nerve, blood, bone.",
+  stem_types: "Four main kinds: Totipotent (can form a whole organism), Pluripotent (any cell type, not a whole organism — embryonic & iPSCs), Multipotent (a family, like blood cells), and Unipotent (one cell type, like skin). Plus iPSCs — adult cells rewound to a stem-like state.",
+  stem_process: "The process: Isolate (harvest or reprogram cells) → Culture (grow in a lab) → Direct (steer them into the cell type you need) → Transplant (deliver to the patient) → Monitor (track safety & function).",
+  stem_use: "Stem cells power regenerative medicine — repairing damaged tissue, growing lab models for drug testing, and studying how diseases develop."
+};
+
+/* ---- 2. MEMORY (multi-turn conversation context) ---- */
+const memory = { lastTopic: null, askedAbout: [] };
+
+/* ---- 3. REASONER: score intents by weighted keyword hits ---- */
+const INTENTS = [
+  { id:'tube',   w:{tube:3,video:2,post:1,view:2,viral:2,monet:1,100k:2,money:2} },
+  { id:'pages',  w:{white:3,page:2,directory:2,address:2,profile:1,find:1,connect:1} },
+  { id:'zips',   w:{zip:3,product:2,pull:1,lock:1} },
+  { id:'member', w:{member:3,insider:3,founder:3,stowaway:2,price:2,cost:2,pay:1,subscribe:2,tier:2,plan:2} },
+  { id:'stem_what',  w:{stem:2,cell:3,what:1,define:2,explain:2} },
+  { id:'stem_types', w:{type:2,kind:2,pluripotent:3,multipotent:3,totipotent:3,ipsc:3,diff:1} },
+  { id:'stem_process',w:{process:2,how:2,work:1,isolate:2,culture:2,transplant:2,make:1} },
+  { id:'stem_use',   w:{use:2,medicine:2,repair:2,regener:2,help:1,health:2,treat:2} },
+  { id:'empire', w:{empire:2,about:1,what:1,all:1} }
+];
+
+function reason(q){
+  const t = q.toLowerCase();
+  // greeting / small talk
+  if(/^(hi|hey|hello|yo|sup|what'?s up)\b/.test(t)) return {id:'hello', score:99};
+  if(t.includes('thank')) return {id:'thanks', score:99};
+  // if user says "what about" + a topic we last discussed, lean on memory
+  let best = {id:null, score:0};
+  for(const it of INTENTS){
+    let s = 0;
+    for(const [k,v] of Object.entries(it.w)) if(t.includes(k)) s += v;
+    if(s > best.score) best = {id:it.id, score:s};
+  }
+  return best;
+}
+
+function think(q){
+  const {id, score} = reason(q);
+  if(score === 0 && memory.lastTopic){
+    // no strong signal — try to continue the last topic
+    return { id: memory.lastTopic, followup: true };
+  }
+  return { id: id && score > 0 ? id : 'fallback', followup:false };
+}
+
+/* ---- Build a reply, referencing memory when relevant ---- */
+function respond(q, intent){
+  const t = q.toLowerCase();
+  let reply;
+  switch(intent.id){
+    case 'hello': reply = "Hey, founder 👽 Good to see you. I've got the whole empire loaded — and the stem cell lane 🧬 is online too. What's on your mind?"; break;
+    case 'thanks': reply = "Anytime, founder 🛸 That's what the brain's for. What else should we crack open?"; break;
+    case 'tube': reply = KNOWLEDGE.tube; break;
+    case 'pages': reply = KNOWLEDGE.pages; break;
+    case 'zips': reply = KNOWLEDGE.zips; break;
+    case 'member': reply = KNOWLEDGE.member; break;
+    case 'stem_what': reply = KNOWLEDGE.stem_what + " Want the types, the process, or how t

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Sandbox — Test Ground 🏗️👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#04110b; color:#eafff4; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 90%, rgba(0,229,255,.06), transparent 50%); }
+  header { text-align:center; padding:28px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#00e5ff,#7ff3ff,#ffd700);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#9fe8c8; margin-top:8px; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px 40px; }
+  h2 { color:#7ff3ff; letter-spacing:1px; border-bottom:1px solid #1d4b33; padding-bottom:8px; margin:20px 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+  .box { background:linear-gradient(145deg,#0e2c1d,#0a1f14); border:2px dashed #1d5a4a;
+    border-radius:14px; padding:18px; text-align:center; transition:.2s; cursor:pointer; }
+  .box:hover { border-color:#00e5ff; box-shadow:0 0 20px rgba(0,229,255,.3); }
+  .box .icon { font-size:2.4rem; display:block; margin-bottom:8px; }
+  .box b { color:#fff; display:block; font-size:1rem; margin-bottom:4px; }
+  .box small { color:#5f8f77; font-size:.72rem; line-height:1.4; display:block; }
+  .live { border-color:#ffd700; border-style:solid; }
+  .live small { color:#ffd700; }
+  .tag { display:inline-block; margin-top:10px; font-size:.7rem; padding:4px 12px; border-radius:30px;
+    background:rgba(0,229,255,.1); color:#7ff3ff; border:1px solid #00e5ff; }
+  .tag.warn { background:rgba(255,215,0,.1); color:#ffd700; border-color:#ffd700; }
+  .console { background:#000; border:2px solid #1d4b33; border-radius:12px; padding:16px;
+    font-family:monospace; font-size:.8rem; color:#2fce7a; margin:16px 0; }
+  .console .c { color:#00e5ff; }
+  .console .g { color:#ffd700; }
+  .btn { display:inline-block; background:rgba(0,229,255,.1); border:1px solid #00e5ff; color:#7ff3ff;
+    padding:10px 20px; border-radius:30px; cursor:pointer; font-size:.85rem; transition:.2s; margin:4px; }
+  .btn:hover { background:rgba(0,229,255,.2); }
+  .btn.gold { border-color:#ffd700; color:#ffd700; background:rgba(255,215,0,.08); }
+  footer { text-align:center; padding:22px; color:#5f8f77; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏗️ ALIEN SANDBOX</h1>
+  <p>Test ground · break it here before it ships to the live vault</p>
+</header>
+
+<div class="wrap">
+  <div class="console">
+    <span class="c">[SANDBOX]</span> initializing test beds... <span class="g">OK</span><br>
+    <span class="c">[SANDBOX]</span> all zones isolated · <span class="g">live vault untouched ✓</span><br>
+    <span class="c">[SANDBOX]</span> ready for experiments 🛸
+  </div>
+
+  <h2>🧪 TEST BEDS</h2>
+  <div class="grid">
+    <div class="box live"><span class="icon">📦</span><b>Live Sandbox</b><small>Ship to the real vault</small><span class="tag warn">PRODUCTION</span></div>
+    <div class="box"><span class="icon">🧪</span><b>Experiment Bed</b><small>New ideas, no risk</small><span class="tag">TEST</span></div>
+    <div class="box"><span class="icon">🔬</span><b>Beta Zone</b><small>Nearly ready, half-tested</small><span class="tag">BETA</span></div>
+    <div class="box"><span class="icon">🐛</span><b>Bug Trench</b><small>Break it on purpose</small><span class="tag">SAFE</span></div>
+    <div class="box"><span class="icon">🎨</span><b>UI Lab</b><small>Test skins &amp; styles</small><span class="tag">TEST</span></div>
+    <div class="box"><span class="icon">⚡</span><b>Stress Test</b><small>Push it till it cracks</small><span class="tag">SAFE</span></div>
+  </div>
+
+  <h2>🛠️ ACTIONS</h2>
+  <div style="text-align:center;">
+    <span class="btn">🧪 New Experiment</span>
+    <span class="btn">🚀 Promote to Live</span>
+    <span class="btn gold">🗑️ Reset Sandbox</span>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · SANDBOX · TEST BEFORE YOU FLEX 🛸👽</footer>
+</body>
+</html>

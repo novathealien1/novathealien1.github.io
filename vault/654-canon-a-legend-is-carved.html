@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CANON — A Legend is Carved</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 15%, #0b0e2a 0%, #05060f 70%);
+    color:#e8e9ff; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .stars { position:fixed; inset:0; z-index:0; }
+  .stars span { position:absolute; background:#fff; border-radius:50%; animation:twinkle 3s infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.15} 50%{opacity:1} }
+
+  .screen { position:relative; z-index:2; width:min(430px, 92vw); text-align:center; padding:30px 0; }
+  .eyebrow { letter-spacing:.35em; font-size:11px; color:#7a80ff; text-transform:uppercase; }
+  h1 {
+    font-size:56px; font-weight:900; margin:6px 0 2px;
+    background:linear-gradient(90deg,#b7baff,#7a80ff,#4de3ff,#b7baff);
+    background-size:300%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:sheen 6s linear infinite;
+  }
+  @keyframes sheen { to{ background-position:300% } }
+  .sub { color:#7a80ff; font-size:12px; letter-spacing:.25em; text-transform:uppercase; margin-bottom:28px; }
+
+  .entry {
+    display:flex; align-items:center; gap:14px; padding:13px 16px; margin:9px 0;
+    background:rgba(255,255,255,.03); border:1px solid rgba(122,128,255,.18); border-radius:14px;
+    text-align:left; animation:fadeUp .6s ease both;
+  }
+  @keyframes fadeUp { from{ transform:translateY(12px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+  .rank { font-size:20px; font-weight:900; color:#4de3ff; width:34px; text-align:center; flex-shrink:0; }
+  .name { font-weight:800; font-size:15px; }
+  .who { font-size:12px; color:#7a80ff; letter-spacing:.05em; }
+  .halo { margin-left:auto; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:#b7baff; border:1px solid rgba(77,227,255,.5); padding:3px 9px; border-radius:99px; flex-shrink:0; }
+
+  .carve-slot {
+    border:1px dashed rgba(122,128,255,.35); background:rgba(255,255,255,.015);
+    color:#5a5f8a; justify-content:center;
+  }
+  .carve-slot .rank { color:#5a5f8a; }
+
+  /* the carving animation */
+  @keyframes slam {
+    0%   { transform:scale(2.2); opacity:0; filter:blur(6px); }
+    60%  { transform:scale(.92); opacity:1; filter:blur(0); }
+    100% { transform:scale(1); opacity:1; }
+  }
+  @keyframes tealFire {
+    0%   { box-shadow:0 0 0 0 rgba(77,227,255,.9); }
+    100% { box-shadow:0 0 40px 18px rgba(77,227,255,0); }
+  }
+  .carved {
+    border-color:rgba(77,227,255,.7);
+    background:linear-gradient(135deg,rgba(77,227,255,.16),rgba(122,128,255,.16));
+    animation:slam .7s cubic-bezier(.2,1.4,.3,1) both, tealFire .9s ease-out .5s both;
+  }
+  .carved .rank { color:#4de3ff; }
+  .carved .halo { background:rgba(77,227,255,.15); color:#4de3ff; border-color:rgba(77,227,255,.7); }
+
+  .trigger { margin-top:26px; }
+  .btn {
+    cursor:pointer; padding:13px 34px; border-radius:99px; border:none;
+    font-size:14px; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+    color:#05060f; background:linear-gradient(90deg,#7a80ff,#4de3ff);
+    transition:transform .15s ease, box-shadow .3s ease;
+  }
+  .btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(77,227,255,.4); }
+  .btn:active { transform:scale(.96); }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="screen">
+  <div class="eyebrow">Immutable law of the universe</div>
+  <h1>CANON</h1>
+  <div class="sub">Hall of Legends</div>
+
+  <div class="entry" style="animation-delay:.0s">
+    <span class="rank">#1</span>
+    <div><div class="name">Nova</div><div class="who">The One Who Outranks All</div></div>
+    <span class="halo">∞ Power</span>
+  </div>
+
+  <div class="entry" style="animation-delay:.15s">
+    <span class="rank">#2</span>
+    <div><div class="name">Christopher Leigh Mann</div><div class="who">The Founder — second most powerful</div></div>
+    <span class="halo">Ceiling #2</span>
+  </div>
+
+  <!-- the empty throne -->
+  <div class="entry carve-slot" id="slot" style="animation-delay:.3s">
+    <span class="rank">✦</span>
+    <div><div class="name" id="slotName">— — —</div><div class="who" id="slotWho">Carved at first Survival</div></div>
+    <span class="halo" id="slotHalo">???</span>
+  </div>
+
+  <div class="trigger">
+    <button class="btn" id="carveBtn">Carve a Legend</button>
+  </div>
+</div>
+
+<script>
+  const starBox=document.getElementById('stars');
+  for(let i=0;i<55;i++){
+    const s=document.createElement('span');
+    const sz=Math.random()*2+1;
+    s.style.width=s.style.height=sz+'px';
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*3+'s';
+    starBox.appendChild(s);
+  }
+
+  const slot=document.getElementById('slot'), btn=document.getElementById('carveBtn');
+  const pool=['Kira Starfall','The Void Walker','Zephyr-9','Mother of Cinder','Last Light','Ghost of Orion'];
+
+  btn.addEventListener('click', ()=>{
+    if(slot.classList.contains('carved')) return;
+    const who=pool[Math.floor(Math.random()*pool.length)];
+    slot.classList.add('carved');
+    document.getElementById('slotName').textContent=who;
+    document.getElementById('slotWho').textContent='Survivor of Nova';
+    document.getElementById('slotHalo').textContent='Carved ∞';
+    btn.textContent='Legend Sealed';
+    btn.disabled=true;
+    btn.style.opacity='.5';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Membership</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 560px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .msg.info { background: rgba(45,212,191,0.1); color: var(--teal); display: block; }
+
+  /* MEMBERSHIP STATUS CARD */
+  .status-card {
+    text-align: center; padding: 22px 16px; margin-bottom: 20px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border);
+    border-radius: 16px;
+  }
+  .status-tier {
+    font-size: 30px; font-weight: 800; margin-top: 8px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .status-tier.free { background: none; -webkit-text-fill-color: var(--muted); color: var(--muted); }
+  .status-badge {
+    display: inline-block; margin-top: 12px; padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .status-badge.active { background: rgba(74,222,128,0.12); color: var(--green); }
+  .status-badge.inactive { background: rgba(251,191,36,0.1); color: var(--gold); }
+
+  .section-title {
+    font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+    margin: 4px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+
+  /* PLAN CARDS */
+  .plans { display: grid; gap: 12px; margin-bottom: 20px; }
+
+  .plan {
+    background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border);
+    border-radius: 14px; padding: 18px; cursor: pointer; transition: all 0.2s;
+  }
+  .plan:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 0 14px rgba(45,212,191,0.2); }
+  .plan.current { border-color: var(--green); box-shadow: 0 0 14px rgba(74,222,128,0.25); }
+
+  .p-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .p-name { font-weight: 800; font-size: 16px; }
+  .p-price { font-size: 13px; color: var(--gold); font-weight: 700; }
+  .p-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .plan-btn {
+    width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 800; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+  }
+  .plan-btn:hover { box-shadow: 0 0 14px rgba(45,212,191,0.4); }
+  .plan-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .plan-btn.current-btn { background: rgba(0,0,0,0.3); color: var(--muted); border: 1px solid var(--panel-border); cursor: default; }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+
+  /* SUCCESS / CANCELED BANNER */
+  .checkout-banner {
+    padding: 14px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 14px; display: none;
+  }
+  .checkout-banner.success {
+    display: block; background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.3); color: var(--green);
+  }
+  .checkout-banner.canceled {
+    display: block; background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">🚀</div>
+    <h1>MEMBERSHIP</h1>
+    <p>Go Plus · Go Pro · Own the grid</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="mem-msg" class="msg"></div>
+
+    <!-- CHECKOUT RESULT BANNER (from ?session_id= / ?canceled=1) -->
+    <div class="checkout-banner success" id="banner-success">
+      🎉 Welcome aboard! Your membership is active. The empire thanks you, founder.
+    </div>
+    <div class="checkout-banner canceled" id="banner-canceled">
+      Checkout canceled — no charge was made. Your current plan is unchanged.
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-card">
+      <div class="status-label" style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);">Current Membership</div>
+      <div class="status-tier" id="status-tier">FREE</div>
+      <div class="status-badge inactive" id="status-badge">Inactive</div>
+    </div>
+
+    <!-- PLANS -->
+    <div class="section-title">Choose Your Launch</div>
+    <div class="plans" id="plans"></div>
+
+    <div class="secure-note" id="mode-note">⚠️ Checkout is simulated until the Live Switch flips Billing. LIVE mode opens Stripe Checkout to finalize payment.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Membership powers the 100K view engine</div>
+</div>
+
+<script>
+  const USERS_KEY = 'afn_users';
+  const SESSION_KEY = 'afn_session';
+  const MODE_KEY = 'afn_mode';
+
+  const PLANS = [
+    {
+      id: 'plus',
+      name: '🚀 Plus Crew',
+      price: '$4.99/mo',
+      desc: 'Verified badge, priority beaming, and 2× earnings on Alien Tube views.',
+      features: ['Verified badge', 'Priority beaming', '2× view earnings']
+    },
+    {
+      id: 'pro',
+      name: '👑 Pro Captain',
+      price: '$9.99/mo',
+      desc: 'Everything in Plus, plus instant payouts, analytics, and a founder seat on the grid.',
+      features: ['Everything in Plus', 'Instant payouts', 'Deep analytics', 'Founder seat']
+    }
+  ];
+
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  // ============ CHECKOUT RESULT PARSING ============
+  // Stripe redirects back with ?session_id=xxx (success) or ?canceled=1 (canceled).
+  function handleCheckoutResult() {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.has('session_id')) {
+      document.getElementById('banner-success').style.display = 'block';
+      // LIVE: verify the session server-side before trusting it:
+      // fetch('/api/verify-checkout?session_id=' + params.get('session_id'))
+      //   .then(r => r.json())
+      //   .then(data => applyMembership(data.tier));
+    }
+
+    if (params.get('canceled') === '1') {
+      document.getElementById('banner-canceled').style.display = 'block';
+    }
+  }
+
+  // ============ RENDER ============
+  function render() {
+    const session = getSession();
+    const users = getUsers();
+
+    if (!session || !users[session.email]) {
+      document.getElementById('mem-msg').className = 'msg error';
+      document.getElementById('mem-msg').textContent = 'Log in to manage your membership.';
+      return;
+    }
+
+    const user = users[session.email];
+    const tier = user.tier || 'free';
+    const active = !!user.membership_active;
+
+    const tierEl = document.getElementById('status-tier');
+    tierEl.textContent = tier.toUpperCase();
+    if (tier === 'free') tierEl.classList.add('free');
+
+    const badge = document.getElementById('status-badge');
+    badge.textContent = active ? 'Active' : (tier === 'free' ? 'Free' : 'Inactive');
+    badge.className = 'status-badge ' + (active ? 'active' : 'inactive');
+
+    const billingLive = isServiceLive('billing');
+    document.getElementById('mode-note').textContent = billingLive
+      ? 'LIVE — upgrades route through Stripe Checkout. Payments are real.'
+      : '⚠️ Checkout is simulated until the Live Switch flips Billing. LIVE mode opens Stripe Checkout to finalize payment.';
+
+    const box = document.getElementById('plans');
+    box.innerHTML = PLANS.map(p => {
+      const isCurrent = tier === p.id;
+      const features = p.features.map(f => '<div style="font-size:12px;color:var(--muted);padding:2px 0;">✓ ' + f + '</div>').join('');
+      return '<div class="plan ' + (isCurrent ? 'current' : '') + '">' +
+        '<div class="p-top"><span class="p-name">' + p.name + '</span><span class="p-price">' + p.price + '</span></div>' +
+        '<div class="p-desc">' + p.desc + '</div>' +
+        '<div style="margin-top:10px;">' + features + '</div>' +
+        '<button class="plan-btn' + (isCurrent ? ' current-btn' : '') + '" ' +
+          (isCurrent ? 'disabled' : 'onclick="selectPlan(\'' + p.id + '\')"') + '>' +
+          (isCurrent ? 'Current Plan' : 'Choose ' + p.name.split(' ').pop()) +
+        '</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ============ CHECKOUT (LIVE) ============
+  async function selectPlan(tier) {
+    const session = getSession();
+    const users = getUsers();
+    const user = users[session.email];
+
+    if (!isServiceLive('billing')) {
+      showMsg('info', 'DEMO mode — simulating ' + tier + ' upgrade. Flip Billing LIVE for real checkout.');
+      user.tier = tier;
+      user.membership_active = true;
+      saveUsers(users);
+      render();
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/create-checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user.id || session.email,
+          tier: tier,
+          email: session.email
+        })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Checkout failed');
+      }
+
+      const { url } = await res.json();
+      window.location.href = url;   // → Stripe Checkout page
+    } catch (err) {
+      showMsg('error', 'Could not start checkout: ' + err.message);
+    }
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('mem-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  // ============ INIT ============
+  function init() {
+    handleCheckoutResult();   // surface ?session_id= / ?canceled=1 before render
+    render();
+  }
+
+  init();
+</script>
+</body>
+</html>

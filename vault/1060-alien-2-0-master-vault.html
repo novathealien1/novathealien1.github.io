@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien 2.0 — Master Vault 💎👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#04110b; color:#eafff4; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 90%, rgba(0,229,255,.06), transparent 50%); }
+  header { text-align:center; padding:30px 20px; }
+  header h1 { font-size:2.2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#00e5ff,#7ff3ff,#ffd700);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#9fe8c8; margin-top:8px; }
+  .nav { max-width:760px; margin:0 auto; padding:0 20px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .nav button { background:rgba(0,229,255,.08); border:1px solid #1d5a4a; color:#7ff3ff;
+    padding:8px 16px; border-radius:30px; cursor:pointer; font-size:.8rem; transition:.2s; }
+  .nav button:hover { background:rgba(0,229,255,.18); }
+  .nav button.active { border-color:#00e5ff; background:rgba(0,229,255,.18); color:#fff; }
+  .page { max-width:760px; margin:24px auto 30px; padding:0 20px; display:none; }
+  .page.show { display:block; }
+  h2 { color:#7ff3ff; letter-spacing:1px; border-bottom:1px solid #1d4b33; padding-bottom:8px; margin-bottom:16px; }
+  .card { background:linear-gradient(145deg,#0e2c1d,#0a1f14); border:2px solid #1d4b33;
+    border-radius:14px; padding:18px; margin-bottom:14px; }
+  .card h3 { color:#ffd700; margin-bottom:6px; }
+  .card p { color:#b8d9c8; font-size:.95rem; line-height:1.5; }
+  .tag { display:inline-block; background:rgba(0,229,255,.1); border:1px solid #00e5ff;
+    color:#7ff3ff; padding:4px 12px; border-radius:30px; font-size:.75rem; margin:2px 4px 2px 0; }
+  .gold { color:#ffd700; font-weight:700; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+  .file { background:linear-gradient(145deg,#0e2c1d,#0a1f14); border:2px solid #1d4b33;
+    border-radius:14px; padding:14px; text-align:center; }
+  .file .icon { font-size:2.4rem; display:block; margin-bottom:6px; }
+  .file p { font-size:.8rem; color:#b8d9c8; }
+  .file small { color:#5f8f77; font-size:.7rem; display:block; margin-top:4px; }
+  footer { text-align:center; padding:22px; color:#5f8f77; font-size:.8rem; letter-spacing:1px; }
+  .log { display:flex; align-items:center; gap:12px; background:#0a1f14; border:1px solid #1d4b33;
+    border-radius:10px; padding:10px 14px; margin-bottom:8px; font-size:.85rem; }
+  .log .status { width:10px; height:10px; border-radius:50%; background:#2fce7a; flex-shrink:0; }
+  .log .time { color:#5f8f77; margin-left:auto; white-space:nowrap; }
+  .tunnel { display:flex; align-items:center; gap:14px; margin:14px 0; }
+  .end { flex:1; background:#0a1f14; border:1px solid #00e5ff; border-radius:10px; text-align:center; padding:14px; }
+  .end .icon { font-size:1.8rem; display:block; }
+  .end small { color:#5f8f77; font-size:.68rem; }
+  .pipe { text-align:center; color:#ffd700; font-size:.72rem; letter-spacing:1px; }
+  .row { display:flex; align-items:center; gap:10px; padding:6px 0; font-size:.82rem; }
+  .row .ok { color:#2fce7a; }
+  .row .stamp { margin-left:auto; color:#5f8f77; font-size:.7rem; }
+  .searchwrap { position:relative; margin-bottom:14px; }
+  .searchbar { width:100%; background:#0a1f14; border:2px solid #00e5ff; border-radius:40px;
+    padding:15px 52px 15px 22px; color:#eafff4; font-size:1rem; outline:none;
+    box-shadow:0 0 20px rgba(0,229,255,.2); }
+  .searchbar::placeholder { color:#5f8f77; }
+  .searchbtn { position:absolute; right:6px; top:6px; background:linear-gradient(90deg,#00e5ff,#7ff3ff);
+    border:none; border-radius:50%; width:44px; height:44px; font-size:1.2rem; cursor:pointer; }
+  .sugg { display:flex; gap:8px; flex-wrap:wrap; }
+  .sugg span { background:rgba(0,229,255,.08); border:1px solid #1d5a4a; color:#7ff3ff;
+    padding:6px 14px; border-radius:30px; font-size:.78rem; cursor:pointer; }
+  /* IDENTITY */
+  .idcard { text-align:center; padding:26px 18px; border:2px solid #ffd700; }
+  .avatar { width:84px; height:84px; margin:0 auto 12px; border-radius:50%; display:flex;
+    align-items:center; justify-content:center; font-size:2.6rem;
+    background:radial-gradient(circle at 50% 30%, #1d5a4a, #04110b);
+    border:2px solid #00e5ff; box-shadow:0 0 30px rgba(0,229,255,.5); }
+  .idname { font-size:1.5rem; letter-spacing:2px; font-weight:800;
+    background:linear-gradient(90deg,#00e5ff,#7ff3ff,#ffd700);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .idtag { color:#5f8f77; font-size:.75rem; letter-spacing:3px; margin-top:4px; }
+  .idstat { margin-top:14px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .idstat span { background:rgba(0,229,255,.1); border:1px solid #00e5ff; color:#7ff3ff;
+    padding:6px 14px; border-radius:30px; font-size:.75rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👽 ALIEN 2.0 — MASTER VAULT</h1>
+  <p>Every brick ever poured, all in one file. 💎</p>
+</header>
+
+<div class="nav">
+  <button class="active" onclick="go('identity')">👽 Identity</button>
+  <button onclick="go('search')">🔍 Search</button>
+  <button onclick="go('security')">🔒 Security</button>
+  <button onclick="go('core')">🧱 Core</button>
+  <button onclick="go('shop')">🛍️ Gift Shop</button>
+  <button onclick="go('media')">🎥 Media</button>
+  <button onclick="go('files')">📁 Files</button>
+  <button onclick="go('roadmap')">📌 Roadmap</button>
+</div>
+
+<!-- IDENTITY -->
+<div class="page show" id="identity">
+  <h2>👽 THE IDENTITY — THE CROWN</h2>
+  <div class="card idcard">
+    <div class="avatar">👽</div>
+    <div class="idname">NOVATHEALIEN1</div>
+    <div class="idtag">FOUNDER · THE ALIEN 2.0 EMPIRE</div>
+    <div class="idstat">
+      <span>✅ Verified</span>
+      <span>🖐️ Fingerprint enrolled</span>
+      <span>🤖 Face enrolled</span>
+      <span>🔐 Access: FULL</span>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="search">
+  <h2>🔍 ALIEN SEARCH ENGINE</h2>
+  <div class="card">
+    <h3>Search the Alien Empire</h3>
+    <div class="searchwrap">
+      <input class="searchbar" id="q" type="text" placeholder="Search bricks, files, anything...">
+      <button class="searchbtn" onclick="alienSearch()">🔎</button>
+    </div>
+    <div class="sugg">
+      <span onclick="fill('novathealien1')">novathealien1</span>
+      <span onclick="fill('Codex')">Codex</span>
+      <span onclick="fill('Secure Transfer')">Secure Transfer</span>
+      <span onclick="fill('Alien Tube')">Alien Tube</span>
+      <span onclick="fill('Platinum')">Platinum</span>
+    </div>
+    <p id="qout" style="color:#7ff3ff; margin-top:14px; font-size:.9rem;"></p>
+  </div>
+</div>
+
+<div class="page" id="security">
+  <h2>🔒 IDENTITY &amp; SECURITY</h2>
+  <div class="card">
+    <h3>⚡ Alien Secure Transfer</h3>
+    <div class="tunnel">
+      <div class="end"><span class="icon">📱</span><p style="font-size:.75rem; color:#7ff3ff;">YOU</p><small>novathealien1</small></div>
+      <div class="pipe">🔒<br>E2E · NO STORAGE</div>
+      <div class="end"><span class="icon">🛸</span><p style="font-size:.75rem; color:#7ff3ff;">THEM</p><small>Point B</small></div>
+    </div>
+    <div class="row"><span class="ok">✓</span> End-to-end encrypted tunnel<span class="stamp">AES-256</span></div>
+    <div class="row"><span class="ok">✓</span> Instantaneous delivery<span class="stamp">~0.01s</span></div>
+    <div class="row"><span class="ok">✓</span> Zero storage · no middleman<span class="stamp">A → B</span></div>
+    <div class="row"><span class="ok">✓</span> Fingerprint + face verified<span class="stamp">novathealien1</span></div>
+  </div>
+  <div class="card"><h3>🖐️ Fingerprint Scan</h3><p>Touch to verify — <span class="gold">novathealien1</span> · matched ✓</p></div>
+  <div class="card">
+    <h3>🤖 Face Recognition Logs</h3>
+    <div class="log"><span class="status"></span><span>🔓 Face unlock</span><span class="time">09:42 AM</span></div>
+    <div class="log"><span class="status"></span><span>🔓 Face unlock</span><span class="time">09:15 AM</span></div>
+    <div class="log"><span class="status"></span><span>🔓 Face unlock</span><span class="time">08:58 AM</span></div>
+    <div class="log"><span class="status"></span><span>🔓 Fingerprint match</span><span class="time">07:02 AM</span></div>
+    <div class="log"><span class="status"></span><span>🔓 Face unlock</span><span class="time">04:12 AM</span></div>
+    <div class="log"><span class="status"></span><span>🔓 Face unlock</span><span class="time">04:00 AM</span></div>
+  </div>
+  <div class="card"><h3>👤 Identity Locked</h3><p><span class="gold">novathealien1</span> — verified, enrolled, access granted. 💎</p></div>
+</div>
+
+<div class="page" id="core">
+  <h2>🧱 THE CORE BRICKS</h2>
+  <div class="card"><h3>Alien 2.0 Codex</h3><p>The full build spec — every brick laid, the soul baked in.</p></div>
+  <div class="card"><h3>Launch Brick</h3><p>The one-pager. The whole pitch, on the record.</p></div>
+  <div class="card"><h3>Alien Keyboard</h3><p>The empire's own keyboard brick. 🎹🛸</p></div>
+  <div class="card"><h3>Alien Memory Vault</h3><p>Deep storage — every detail remembered, nothing lost.</p></div>
+</div>
+
+<div class="page" id="shop">
+  <h2>🛍️ GIFT SHOP &amp; NETWORK</h2>
+  <div class="card"><h3>Alien Friends Network</h3><p>Onboarding screen — members join the trail.</p></div>
+  <div class="card"><h3>Platinum CLM '26</h3><p>Top-tier membership. Owners flex the <span class="gold">platinum badge</span>.</p></div>
+  <div class="card"><h3>Diamond on the G</h3><p>The rare one. The flex that turns heads on the trail. 💎</p></div>
+</div>
+
+<div class="page" id="media">
+  <h2>🎥 MEDIA &amp; TUBE</h2>
+  <div class="card"><h3>Alien Tube 🎥</h3><p>The video engine — post, watch views climb, hit the <span class="gold">1

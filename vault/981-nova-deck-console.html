@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA — Deck Console</title>
+<style>
+  :root{
+    --bg:#0b0f0e; --panel:#111a17; --panel2:#0f1513;
+    --teal:#22d3aa; --teal-soft:#6ee7c8; --gold:#f5c26b;
+    --warn:#ff6b6b; --muted:#6b7d76; --line:#1e2c27; --text:#d9efe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+       min-height:100vh;padding:24px;display:flex;flex-direction:column;gap:18px}
+  header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .logo{font-size:1.6rem}
+  h1{font-size:1.1rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  .sub{font-size:.75rem;color:var(--muted)}
+  .status{display:flex;gap:8px;margin-left:auto;align-items:center;font-size:.75rem}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .dot.ok{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+  .dot.bad{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+
+  .grid{display:grid;grid-template-columns:260px 1fr;gap:18px;flex:1}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+
+  /* left rail — boot state */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h3{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;
+           color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between}
+  .steps{display:flex;flex-direction:column;gap:8px;font-family:'Consolas',monospace;font-size:.72rem}
+  .step{display:flex;align-items:center;gap:8px;color:var(--muted)}
+  .step.ok{color:var(--teal-soft)}
+  .step.bad{color:var(--warn)}
+  .step .ms{margin-left:auto;opacity:.6}
+  .meta{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);
+        font-size:.68rem;color:var(--muted);display:grid;gap:4px}
+
+  /* right — the log viewer */
+  .logs{background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+        padding:16px;flex:1;display:flex;flex-direction:column;min-height:60vh}
+  .logs-head{display:flex;justify-content:space-between;align-items:center;
+             margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .logs-head h2{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .count{color:var(--teal);font-family:'Consolas',monospace;font-size:.72rem}
+  .log-body{font-family:'Consolas',monospace;font-size:.72rem;line-height:1.8;overflow-y:auto;
+            flex:1;max-height:62vh;white-space:pre-wrap}
+  .log-body .info{color:var(--text)}
+  .log-body .warn{color:var(--gold)}
+  .log-body .error{color:var(--warn)}
+  .log-body .ts{color:var(--muted);margin-right:6px}
+  .log-body .scope{color:var(--teal);margin:0 6px}
+  button{background:transparent;border:1px solid var(--teal);color:var(--teal);
+         padding:6px 14px;border-radius:8px;font-size:.72rem;cursor:pointer;
+         text-transform:uppercase;letter-spacing:.08em}
+  button:hover{background:var(--teal);color:#06251c}
+
+  /* the whisper — bottom-left, fades */
+  .whisper{position:fixed;bottom:22px;left:22px;z-index:300;background:var(--panel);
+           border:1px solid var(--teal);color:var(--teal-soft);padding:10px 16px;
+           border-radius:10px;font-size:.78rem;opacity:0;transition:opacity .5s;
+           box-shadow:0 8px 30px rgba(0,0,0,.5);pointer-events:none}
+  .whisper.show{opacity:1}
+  .whisper.bad{border-color:var(--warn);color:var(--warn)}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🛸</span>
+  <div>
+    <h1>NOVA Deck Console</h1>
+    <div class="sub">whisper boot · black box · sting watch</div>
+  </div>
+  <div class="status">
+    <span class="dot" id="dot"></span>
+    <span id="statusText">connecting…</span>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- BOOT RAIL -->
+  <aside class="card">
+    <h3>Boot <span id="bootMs" style="font-family:monospace"></span></h3>
+    <div class="steps" id="steps"></div>
+    <div class="meta" id="meta"></div>
+  </aside>
+
+  <!-- LOG VIEWER -->
+  <section class="logs">
+    <div class="logs-head">
+      <h2>🖥️ System Log</h2>
+      <span class="count" id="count">0 lines</span>
+      <button onclick="loadLogs()">🔄 Refresh</button>
+    </div>
+    <div class="log-body" id="logs"></div>
+  </section>
+</div>
+
+<!-- whisper toast -->
+<div class="whisper" id="whisper"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function whisper(msg, bad=false){
+    const w = $('whisper');
+    w.textContent = msg;
+    w.className = 'whisper show' + (bad ? ' bad' : '');
+    setTimeout(()=>{ w.className = 'whisper'; }, 2200);   // fades — nobody sees it when healthy
+  }
+
+  // ── BOOT STATE ──────────────────────────────────────────
+  async function loadBoot(){
+    try{
+      const b = await fetch('/api/boot').then(r=>r.json());
+      $('bootMs').textContent = b.ms + 'ms';
+      const bad = (b.steps||[]).filter(s => s.ok === false);
+      $('steps').innerHTML = (b.steps||[]).map(s =>
+        `<div class="step ${s.ok?'ok':'bad'}">
+           ${s.ok?'✓':'✗'} ${s.name}
+           <span class="ms">${s.ms? s.ms+'ms':''}</span>
+         </div>`).join('');
+      $('dot').className = 'dot ' + (bad.length ? 'bad' : 'ok');
+      $('statusText').textContent = bad.length ? `${bad.length} failed` : 'all systems nominal';
+      $('meta').innerHTML = `
+        <span>uptime: ${(await fetch('/api/health').then(r=>r.json()).then(h=>h.uptime)).catch?.(0) || '—'}</span>
+        <span>steps: ${(b.steps||[]).length}</span>`;
+      if (bad.length){
+        whisper(`⚠️ ${bad.length} organ(s) didn't wake: ${bad.map(s=>s.name).join(', ')}`, true);
+      } else {
+        whisper('✓ all systems nominal');   // quiet — fades in 2s
+      }
+    }catch(e){
+      $('dot').className = 'dot bad';
+      $('statusText').textContent = 'no connection';
+      whisper('⚠️ The deck isn\'t answering — is it running?', true);
+    }
+  }
+
+  // ── LOG VIEWER ──────────────────────────────────────────
+  async function loadLogs(){
+    try{
+      const { lines } = await fetch('/api/logs?n=150').then(r=>r.json());
+      $('count').textContent = `${lines.length} lines`;
+      $('logs').innerHTML = lines.map(l => {
+        const cls = l.level==='error'||l.level==='fatal' ? 'error'
+                  : l.level==='warn' ? 'warn' : 'info';
+        return `<div class="${cls}">
+          <span class="ts">${(l.ts||'').slice(11,19)}</span>
+          [${(l.level||'').toUpperCase().padEnd(5)}]
+          <span class="scope">${l.scope||''}</span>
+          ${l.msg||''}
+          ${l.data?.err ? `<small style="opacity:.7"> ${l.data.err.slice(0,80)}</small>` : ''}
+        </div>`;
+      }).join('') || '<div style="color:var(--muted)">No log lines yet.</div>';
+    }catch(e){
+      $('logs').innerHTML = '<div class="error">Could not reach /api/logs</div>';
+    }
+  }
+
+  // ── GO ──────────────────────────────────────────────────
+  loadBoot();
+  loadLogs();
+  setInterval(()=>{ loadBoot(); loadLogs(); }, 5000);   // auto-hum every 5s
+</script>
+</body>
+</html>

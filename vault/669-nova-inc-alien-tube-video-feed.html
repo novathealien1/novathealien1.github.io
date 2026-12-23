@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Inc — Alien Tube · Video Feed</title>
+<style>
+  :root{
+    --nova:#00e676; --nova-dark:#00a152; --gold:#ffd54f;
+    --bg:#0b0e14; --panel:#161b26; --text:#e8eaf0; --muted:#8a93a5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .app{max-width:430px; width:100%;}
+  .head{background:var(--panel); border:1px solid #222a3a; border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  h1{font-size:19px; letter-spacing:2px;}
+  h1 span{color:var(--nova);}
+  .tagline{color:var(--muted); font-size:12px;}
+  .wallet{display:inline-block; background:#0f1d16; border:1px solid var(--nova); color:#a7ffc9; font-size:12px; font-weight:700; padding:5px 11px; border-radius:20px;}
+  .upload{width:100%; background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; border:none; border-radius:12px; padding:13px; font-weight:700; font-size:14px; cursor:pointer; margin-bottom:12px;}
+  .card{background:var(--panel); border:1px solid #222a3a; border-radius:16px; overflow:hidden; margin-bottom:14px;}
+  .thumb{height:200px; display:flex; align-items:center; justify-content:center; font-size:44px; position:relative; overflow:hidden;}
+  .thumb::after{content:""; position:absolute; inset:0; opacity:.35;}
+  .v1{background:linear-gradient(160deg,#7e57c2,#12062a);}
+  .v2{background:linear-gradient(160deg,#00e676,#004d2a);}
+  .v3{background:linear-gradient(160deg,#ff7043,#7a2a1a);}
+  .v4{background:linear-gradient(160deg,#29b6f6,#0d2a4a);}
+  .thumb .play{background:rgba(0,0,0,.45); width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; border:2px solid rgba(255,255,255,.6); cursor:pointer;}
+  .meta{padding:14px 16px;}
+  .meta .title{font-size:15px; font-weight:700; margin-bottom:4px;}
+  .meta .creator{color:var(--gold); font-size:12.5px; margin-bottom:10px;}
+  .views{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .views .num{color:var(--nova); font-weight:800; font-size:14px;}
+  .views .tag{font-size:11px; color:var(--muted);}
+  .earning{background:linear-gradient(90deg,#ffd54f,#ffb300); color:#3a2a00; font-size:12px; font-weight:700; padding:4px 9px; border-radius:20px;}
+  .paid{background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; font-size:12px; font-weight:700; padding:4px 9px; border-radius:20px;}
+  .note{color:var(--muted); font-size:12px; line-height:1.6; margin-top:8px;}
+  .viewer{background:#0b0e14; border-top:1px solid #222a3a; padding:10px 16px; font-size:12.5px; color:var(--muted); display:flex; justify-content:space-between;}
+  .payout{display:inline-block; background:#0f1d16; border:1px solid var(--nova); color:#a7ffc9; font-size:11px; font-weight:700; padding:3px 9px; border-radius:20px; margin-left:6px;}
+  /* progress bar to 100K */
+  .prog{height:8px; background:#0b0e14; border-radius:6px; overflow:hidden; margin:10px 0 2px;}
+  .prog > div{height:100%; background:linear-gradient(90deg,#00e676,#ffd54f); width:0%; transition:width .5s;}
+  .goaltxt{font-size:11px; color:var(--muted);}
+  /* upload overlay */
+  .overlay{position:fixed; inset:0; background:rgba(5,8,14,.92); display:none; align-items:center; justify-content:center; z-index:50; padding:20px;}
+  .overlay.show{display:flex;}
+  .overlay .box{background:var(--panel); border:1px solid #222a3a; border-radius:18px; padding:22px; width:100%; max-width:400px;}
+  .overlay h2{font-size:18px; margin-bottom:6px;}
+  .overlay h2 span{color:var(--nova);}
+  .overlay .field{background:#0b0e14; border:1px solid #2a3345; border-radius:10px; padding:13px 14px; width:100%; color:var(--text); font-size:14px; margin:10px 0;}
+  .overlay .field:focus{outline:none; border-color:var(--nova);}
+  .colorrow{display:flex; gap:8px; margin-bottom:12px;}
+  .colorrow .c{flex:1; height:44px; border-radius:10px; cursor:pointer; border:2px solid transparent;}
+  .colorrow .c.sel{border-color:#fff;}
+  .overlay .actions{display:flex; gap:8px; margin-top:14px;}
+  .btn{flex:1; background:#1d2432; border:1px solid #2a3345; color:var(--text); padding:11px; border-radius:10px; text-align:center; cursor:pointer; font-size:13px; font-weight:600;}
+  .btn:hover{border-color:var(--nova);}
+  .btn.green{background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; border:none; font-weight:700;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <h1>ALIEN <span>TUBE</span></h1>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="wallet">💰 <span id="wallet">0</span> NC</div>
+      <div class="tagline">the grid's screen</div>
+    </div>
+  </div>
+
+  <button class="upload" id="upload">🎥 Upload Your Video</button>
+  <div id="feed"></div>
+
+  <div class="note" style="padding:0 4px 10px;">
+    🎁 <b style="color:var(--text)">Every video pays at 100K views</b> — the creator banks the payout in Nova Coins, cashed out through the wallet at 1 NC = $0.012. Views trickle in live. Watch the grid breathe.
+  </div>
+</div>
+
+<!-- UPLOAD OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="box">
+    <h2>🎥 DROP ON <span>THE GRID</span></h2>
+    <div class="note">Name your video and pick a color — it goes live on the feed instantly.</div>
+    <input class="field" id="vTitle" placeholder="Video title...">
+    <div class="colorrow">
+      <div class="c sel" data-c="purple" style="background:linear-gradient(160deg,#7e57c2,#12062a)"></div>
+      <div class="c" data-c="green" style="background:linear-gradient(160deg,#00e676,#004d2a)"></div>
+      <div class="c" data-c="orange" style="background:linear-gradient(160deg,#ff7043,#7a2a1a)"></div>
+      <div class="c" data-c="blue" style="background:linear-gradient(160deg,#29b6f6,#0d2a4a)"></div>
+    </div>
+    <div class="actions">
+      <div class="btn" id="cancel">Cancel</div>
+      <div class="btn green" id="publish">🚀 Publish</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- NOVA COIN ECONOMY ----------
+  const NC_RATE = 0.012;      // 1 Nova Coin = $0.012
+  const GOAL = 100000;        // views to payout
+  const PAYOUT_NC = 500;      // coins banked at payout
+
+  let wallet = 0;             // Nova Coin balance (shared with the wallet brick)
+
+  // ---------- VIDEOS ----------
+  // Each video: base views + earned flag. Views trickle in via timer.
+  const videos = [
+    { id:1, title:'Nova Inc Grand Opening 🛸', creator:'Christopher 🏆', color:'v1', base:48210, earned:false },
+    { id:2, title:'Beach Drop Tour 🏖️',       creator:'Nova 🛸',        color:'v2', base:12905, earned:false },
+    { id:3, title:'Alien Bar: Night One 🍻',   creator:'The Grid',        color:'v3', base:97440, earned:false },
+    { id:4, title:'Marketplace Starter Guide 🛍️', creator:'Alien Sales', color:'v4', base:2118,  earned:false }
+  ];
+
+  const feed = document.getElementById('feed');
+
+  // Build the feed
+  videos.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card' + v.id;
+    card.innerHTML = `
+      <div class="thumb ${v.color}"><div class="play" data-v="${v.id}">▶</div></div>
+      <div class="meta">
+        <div class="title">${v.title}</div>
+        <div class="creator">${v.creator}</div>
+        <div class="views">
+          <span class="num" id="num${v.id}">${v.base.toLocaleString()}</span>
+          <span class="tag">views</span>
+          <span class="paid" id="earn${v.id}">💰 +0 NC</span>
+        </div>
+        <div class="prog"><div id="prog${v.id}"></div></div>
+        <div class="goaltxt" id="goal${v.id}"></div>
+      </div>
+      <div class="viewer"><span>👀 watching live</span><span id="you${v.id}">0 from you</span></div>`;
+    feed.appendChild(card);
+  });
+
+  // ---------- PROGRESS + GOAL TEXT ----------
+  function pct(v){ return Math.min(100, Math.round(v.base / GOAL * 100)); }
+  videos.forEach(v => {
+    document.getElementById('prog' + v.id).style.width = pct(v) + '%';
+    document.getElementById('goal' + v.id).textContent = v.base >= GOAL
+      ? '🎉 PAID OUT'
+      : (GOAL - v.base).toLocaleString() + ' views to 100K';
+  });
+
+  // ---------- VIEW + PAYOUT ENGINE ----------
+  function addView(id, fromYou){
+    const v = videos.find(x => x.id === id);
+    if(fromYou) v.y = (v.y||0) + 1;
+    v.base += 1;
+    const num = document.getElementById('num' + id);
+    num.textContent = v.base.toLocaleString();
+    const prog = document.getElementById('prog' + id);
+    prog.style.width = pct(v) + '%';
+    const goal = document.getElementById('goal' + id);
+    goal.textContent = v.base >= GOAL ? '🎉 PAID OUT' : (GOAL - v.base).toLocaleString() + ' views to 100K';
+    if(fromYou) document.getElementById('you' + id).textContent = v.y + ' from you';
+
+    // THE 100K MOMENT — bank coins through the wallet economy
+    if(v.base >= GOAL && !v.earned){
+      v.earned = true;
+      wallet += PAYOUT_NC;
+      document.getElementById('wallet').textContent = wallet.toLocaleString();
+      const earn = document.getElementById('earn' + id);
+      earn.textContent = '💰 ' + PAYOUT_NC + ' NC PAID 🎉';
+      earn.className = 'earning';
+      const dollar = (PAYOUT_NC * NC_RATE).toFixed(2);
+      alert('🎉 100,000 VIEWS! ' + v.creator + ' just banked ' + PAYOUT_NC + ' Nova Coins ($' + dollar + '). The grid is ALIVE!');
+    } else if(v.earned){
+      document.getElementById('earn' + id).textContent = '💰 ' + PAYOUT_NC + ' NC PAID 🎉';
+    }
+  }
+
+  // Manual tap = a view from you
+  document.addEventListener('click', e => {
+    if(e.target.classList.contains('play')){
+      addView(+e.target.dataset.v, true);
+    }
+  });
+
+  // ---------- AUTO-TRICKLE (the grid breathes) ----------
+  // Video 3 sits at 97,440 — just 2,560 from payout. Trickle pulls it across on its own.
+  setInterval(() => {
+    addView(3, false);                 // the near-miss climbs live
+  }, 400);
+  setInterval(() => {
+    const r = 1 + Math.floor(Math.random()*4);
+    if(r !== 3) addView(r, false);     // others drift too, but slower
+  }, 2500);
+
+  // ---------- UPLOAD FLOW ----------
+  const overlay = document.getElementById('overlay');
+  const title = document.getElementById('vTitle');
+  let chosenColor = 'purple';
+
+  document.getElementById('upload').onclick = () => overlay.classList.add('show');
+  document.getElementById('cancel').onclick = () => {
+    overlay.classList.remove('show'); title.value='';
+  };
+  document.querySelectorAll('.colorrow .c').forEach(c => {
+    c.onclick = () => {
+      document.querySelectorAll('.colorrow .c').forEach(x => x.classList.remove('sel'));
+      c.classList.add('sel'); chosenColor = c.dataset.c;
+    };
+  });
+  document.getElementById('publish').onclick = () => {
+    const t = title.value.trim() || 'Untitled Drop';
+    const map = { purple:'v1', green:'v2', orange:'v3', blue:'v4' };
+    const newId = Date.now();
+    const v = { id:newId, title:t, creator:'You 🫵', color:map[chosenColor], base:0, earned:false };
+    videos.push(v);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card' + newId;
+    card.innerHTML = `
+      <div class="thumb ${v.color}"><div class="play" data-v="${newId}">▶</div></div>
+      <div class="meta">
+        <div class="title">${t}</div>
+        <div class="creator">You 🫵</div>
+        <div class="views"><span class="num" id="num${newId}">0</span><span class="tag">views</span><span class="paid" id="earn${newId}">💰 +0 NC</span></div>
+        <div class="prog"><div id="prog${newId}"></div></div>
+        <div class="goaltxt" id="goal${newId}"></div>
+      </div>
+      <div class="viewer"><span>👀 watching live</span><span id="you${newId}">0 from you</span></div>`;
+    feed.insertBefore(card, feed.firstChild);
+    document.getElementById('goal' + newId).textContent = 'Fresh drop. 100K views = payout. Go get it.';
+
+    overlay.classList.remove('show'); title.value='';
+  };
+</script>
+</body>
+</html>

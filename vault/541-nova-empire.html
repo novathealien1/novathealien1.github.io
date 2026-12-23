@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- BOOT.html -->
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nova Empire</title>
+<style>
+:root{--bg:#0a0a12;--fg:#e8f0ff;--nav:#11142a;--line:#2a3;--acc:#7df}
+body[data-mode=light]{--bg:#f5f7ff;--fg:#111;--nav:#e3e8fa;--acc:#06a}
+body{font-family:system-ui;margin:0;background:var(--bg);color:var(--fg);min-height:100dvh}
+.tab{display:none;padding:20px}.tab.on{display:block}
+nav{position:sticky;top:0;background:var(--nav);padding:12px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+nav a{color:var(--acc);text-decoration:none;padding:8px 14px;border:1px solid var(--line);border-radius:8px}
+nav a:hover{background:var(--line)}
+h1,h2{color:var(--acc)}
+#views{font-size:28px;color:#0f0}
+.bar{display:flex;align-items:flex-end;gap:4px;height:140px}
+.bar div{background:#4af;border-radius:4px 4px 0 0}
+#door{font-size:40px;text-align:center;padding:60px 20px}
+#door input,#door button{font-size:18px;padding:8px}
+#ask{width:min(320px,70%)}
+</style></head><body>
+<nav><a href="#home">Home</a><a href="#tube">Tube</a><a href="#vault">Vault</a><a href="#settings">Settings</a></nav>
+
+<div id="home" class="tab on"><h1>Nova Empire</h1>
+<p>Views: <span id="views">0</span></p><div class="bar" id="chart"></div>
+<p><button onclick="NOVA.say('Welcome to Nova Empire')">🔊 Say Hi</button>
+<button onclick="NOVA.hear()">🎤 Listen</button>
+<button onclick="NOVA.stop()">⏹ Stop</button></p>
+<p><input id="ask" placeholder="define lucid · who was Ada Lovelace"><button id="askGo">Ask</button></p>
+<p id="ans"></p></div>
+
+<div id="tube" class="tab"><h1>Alien Tube</h1><p>Counter here. Money lives here.</p></div>
+
+<div id="vault" class="tab"><h1>Memory Vault</h1>
+<div id="door"><p id="lockMsg">🔒 LOCKED — Nova holds the key.</p>
+<input id="pw" type="password" placeholder="Password" autocomplete="off"><button id="go">Unlock</button></div>
+<div id="vaultBody" hidden><textarea id="notes" rows="10" style="width:100%" placeholder="Private notes…"></textarea></div></div>
+
+<div id="settings" class="tab"><h1>Settings</h1><div id="setbox"></div></div>
+
+<script src="CORE.js"></script><script src="ROUTES.js"></script>
+<script src="TALK.js"></script><script src="VOICE.js"></script>
+<script>
+AI.say=APP.cc.say;
+document.body.dataset.mode=APP.get('mode')||'dark';
+APP.chart('#chart',[40,70,55,90,65]);
+q('#setbox').innerHTML=APP.settings();
+APP.view(APP.load('views')||123456);
+
+const ask=async()=>{
+  const t=q('#ask').value.trim();if(!t)return;
+  q('#ans').textContent='…';q('#ans').textContent=await AI.think(t);
+};
+on('#askGo','click',ask);
+on('#ask','keydown',e=>{if(e.key==='Enter')ask()});
+
+on('#go','click',async()=>{
+  if(!await APP.unlock(q('#pw').value))q('#lockMsg').textContent='❌ Wrong password';
+  q('#pw').value='';
+});
+q('#notes').value=APP.load('notes')||'';
+on('#notes','input',e=>APP.save('notes',e.target.value));
+if(!APP.load('pass'))q('#lockMsg').textContent='🔒 Choose a password to lock the vault';
+</script>
+</body></html>

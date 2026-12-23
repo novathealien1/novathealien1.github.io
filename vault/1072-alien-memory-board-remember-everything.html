@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Memory Board — Remember Everything 📌🧠👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#04110b; color:#eafff4; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 90%, rgba(0,229,255,.06), transparent 50%); }
+  header { text-align:center; padding:26px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#00e5ff,#7ff3ff,#ffd700);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#9fe8c8; margin-top:8px; }
+  header .time { color:#ffd700; font-size:.85rem; margin-top:6px; letter-spacing:1px; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #1d4b33; border-radius:12px; padding:14px;
+    font-family:monospace; font-size:.78rem; color:#2fce7a; margin:16px 0; min-height:80px; }
+  .console .c { color:#00e5ff; } .console .g { color:#2fce7a; }
+  .console .r { color:#ff5f6d; } .console .dim { color:#5f8f77; } .console .y { color:#ffd700; }
+  .addbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:18px; }
+  .addbar input { flex:1; min-width:200px; background:#0a1f14; border:1px solid #1d4b33; color:#eafff4;
+    padding:11px 14px; border-radius:8px; font-size:.9rem; }
+  .addbar input:focus { outline:none; border-color:#00e5ff; }
+  .btn { display:inline-block; border:1px solid #00e5ff; color:#7ff3ff; background:rgba(0,229,255,.08);
+    padding:9px 15px; border-radius:30px; cursor:pointer; font-size:.8rem; transition:.2s; }
+  .btn:hover { background:rgba(0,229,255,.2); }
+  .btn.gold { border-color:#ffd700; color:#ffd700; background:rgba(255,215,0,.08); }
+  .btn.red { border-color:#ff5f6d; color:#ff5f6d; background:rgba(255,95,109,.08); }
+  .btn.pin { border-color:#2fce7a; color:#2fce7a; background:rgba(47,206,122,.08); }
+  .board { display:flex; flex-wrap:wrap; gap:16px; }
+  .note { width:200px; min-height:150px; border-radius:5px; padding:16px 14px 30px;
+    box-shadow:4px 5px 12px rgba(0,0,0,.5); position:relative; font-size:.88rem; color:#1f2a1f;
+    transform:rotate(var(--t,-1deg)); transition:.15s; cursor:pointer; word-break:break-word; }
+  .note:hover { transform:rotate(0deg) scale(1.04); box-shadow:0 8px 20px rgba(0,0,0,.6); z-index:2; }
+  .note::before { content:''; position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    width:36px; height:13px; background:rgba(255,255,255,.6); border-radius:2px; }
+  .note .x { position:absolute; top:6px; right:9px; cursor:pointer; font-weight:800; color:rgba(0,0,0,.4); }
+  .note .x:hover { color:rgba(0,0,0,.85); }
+  .note .edit { position:absolute; top:6px; right:24px; cursor:pointer; font-size:.7rem; color:rgba(0,0,0,.35); }
+  .note .time { position:absolute; bottom:6px; left:12px; font-size:.62rem; color:rgba(0,0,0,.45); }
+  .note .lvl { position:absolute; bottom:6px; right:10px; font-size:.62rem; font-weight:700; letter-spacing:.5px; }
+  .note.yellow { background:#ffe066; } .note.green { background:#b8f0b0; }
+  .note.blue { background:#9ecbff; } .note.pink { background:#ff9ecb; }
+  .note.orange { background:#ffc46b; }
+  .note.pinned { border:3px solid #ffd700; }
+  .lvl.hi { color:#c0392b; } .lvl.mid { color:#b9770e; } .lvl.low { color:#6c8a5a; }
+  .empty { width:100%; text-align:center; color:#5f8f77; font-style:italic; padding:40px 0; border:2px dashed #1d4b33; border-radius:14px; }
+  .legend { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 4px; align-items:center; }
+  .legend .lbl { color:#5f8f77; font-size:.75rem; margin-right:4px; }
+  .swatch { width:14px; height:14px; border-radius:3px; display:inline-block; }
+  footer { text-align:center; padding:22px; color:#5f8f77; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧠 ALIEN MEMORY BOARD</h1>
+  <p>Sticky notes that remember everything · autosaved to your device</p>
+  <div class="time" id="clock"></div>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <div class="addbar">
+    <input id="txt" placeholder="Write something to remember... e.g. '10:30 — Master Vault Final Save'" maxlength="120">
+    <span class="btn gold" onclick="addNote('yellow')">💛</span>
+    <span class="btn pin" onclick="addNote('green')">💚</span>
+    <span class="btn" onclick="addNote('blue')">💙</span>
+    <span class="btn red" onclick="addNote('pink')">💗</span>
+    <span class="btn" style="border-color:#ffc46b;color:#ffc46b;" onclick="addNote('orange')">🧡</span>
+    <span class="btn red" onclick="clearAll()">🧹 Clear</span>
+  </div>
+
+  <div class="legend">
+    <span class="lbl">Priority:</span>
+    <span class="swatch" style="background:#ff5f6d;"></span> High
+    <span class="swatch" style="background:#ffc46b;"></span> Mid
+    <span class="swatch" style="background:#2fce7a;"></span> Low
+  </div>
+
+  <div class="board" id="board"></div>
+</div>
+
+<footer>ALIEN 2.0 · MEMORY BOARD · IT NEVER FORGETS 🛸👽</footer>
+
+<script>
+  var notes = JSON.parse(localStorage.getItem('alienMem') || '[]');
+  var log = ['<span class="c">[MEMORY]</span> board online <span class="g">✓</span>',
+             '<span class="c">[MEMORY]</span> '+notes.length+' note(s) remembered · autosaved'];
+  var LEVELS = {yellow:'MID', green:'LOW', blue:'MID', pink:'HIGH', orange:'MID'};
+
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function save(){ localStorage.setItem('alienMem', JSON.stringify(notes)); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function rot(){ return (Math.random()*5-2.5).toFixed(1)+'deg'; }
+  function cls(l){ return l==='HIGH'?'hi':(l==='LOW'?'low':'mid'); }
+
+  function render(){
+    var el = document.getElementById('board');
+    if(!notes.length){
+      el.innerHTML = '<div class="empty">🧠 Nothing yet — write a note above and it sticks here forever.</div>';
+      return;
+    }
+    el.innerHTML = notes.map(function(n,i){
+      var l = LEVELS[n.c]||'MID';
+      return '<div class="note '+n.c+(n.pin?' pinned':'')+'" style="--t:'+rot()+'" onclick="togglePin('+i+')">'+
+        '<span class="edit" onclick="event.stopPropagation();editNote('+i+')">✎</span>'+
+        '<span class="x" onclick="event.stopPropagation();removeNote('+i+')">✕</span>'+
+        n.t+
+        '<span class="time">'+n.when+'</span>'+
+        '<span class="lvl '+cls(l)+'">'+l+'</span></div>';
+    }).join('');
+  }
+
+  function addNote(color){
+    var v = document.getElementById('txt').value.trim();
+    if(!v){ logline('<span class="r">✕</span> type something to remember first'); return; }
+    notes.unshift({t:v, c:color, when:stamp(), pin:false});
+    document.getElementById('txt').value='';
+    save(); render();
+    logline('<span class="g">📌 remembered</span> <span class="c">"'+v+'"</span>');
+  }
+  function togglePin(i){ notes[i].pin=!notes[i].pin; save(); render(); }
+  function removeNote(i){
+    var n = notes.splice(i,1)[0]; save(); render();
+    logline('<span class="r">✕ forgot</span> <span class="c">"'+n.t+'"</span>');
+  }
+  function editNote(i){
+    var nv = prompt('Edit note:', notes[i].t);
+    if(nv && nv.trim()){ notes[i].t = nv.trim(); save(); render(); logline('<span class="c">✎</span> note updated'); }
+  }
+  function clearAll(){
+    if(!notes.length){ logline('<span class="c">[MEMORY]</span> nothing to clear'); return; }
+    notes=[]; save(); render();
+    logline('<span class="r">🧹 board cleared</span> all notes forgotten');
+  }
+  function tick(){ document.getElementById('clock').textContent = '⏰ ' + new Date().toLocaleString(); }
+  setInterval(tick,1000); tick();
+  render(); paint();
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Live Beams</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 560px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .msg.warn { background: rgba(251,191,36,0.1); color: var(--gold); display: block; }
+
+  /* VIEWER / STREAMER TABS */
+  .tabs { display: flex; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 4px; margin-bottom: 20px; }
+  .tab {
+    flex: 1; text-align: center; padding: 10px; border-radius: 9px; cursor: pointer;
+    color: var(--muted); font-weight: 600; font-size: 14px; transition: all 0.2s;
+    border: none; background: none;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    color: #06100e; box-shadow: 0 0 12px rgba(45,212,191,0.4);
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* LIVE NOW banner */
+  .live-banner {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.35);
+    border-radius: 12px; margin-bottom: 18px; font-size: 13px;
+  }
+  .live-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--danger);
+    animation: blink 1.2s infinite; flex-shrink: 0;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+  .live-banner strong { color: var(--danger); }
+
+  /* STREAM GRID */
+  .stream-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+  .stream-card {
+    background: rgba(0,0,0,0.35); border: 1px solid var(--panel-border);
+    border-radius: 14px; overflow: hidden; cursor: pointer; transition: all 0.2s;
+  }
+  .stream-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 0 14px rgba(45,212,191,0.2); }
+
+  .thumb {
+    position: relative; height: 110px; background: linear-gradient(135deg, #0d211d, #123a31);
+    display: flex; align-items: center; justify-content: center; font-size: 40px;
+  }
+  .thumb .live-chip {
+    position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 5px;
+    font-size: 9px; font-weight: 800; color: #fff; background: var(--danger);
+    padding: 3px 8px; border-radius: 8px; letter-spacing: 0.5px;
+  }
+  .thumb .live-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1.2s infinite; }
+  .thumb .viewer-count {
+    position: absolute; bottom: 8px; right: 8px; font-size: 10px; color: var(--text);
+    background: rgba(0,0,0,0.6); padding: 3px 8px; border-radius: 8px;
+  }
+
+  .stream-meta { padding: 12px; }
+  .stream-title { font-size: 13px; font-weight: 700; }
+  .stream-host { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* STREAMER PANEL */
+  .studio {
+    background: rgba(0,0,0,0.35); border: 1px solid var(--panel-border);
+    border-radius: 14px; padding: 20px; margin-bottom: 16px; text-align: center;
+  }
+  .studio-preview {
+    height: 180px; border-radius: 12px; margin-bottom: 16px;
+    background: linear-gradient(135deg, #0d211d, #123a31);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    border: 1px dashed var(--panel-border);
+  }
+  .studio-preview .cam-icon { font-size: 48px; }
+  .studio-preview .preview-tag { font-size: 12px; color: var(--muted); }
+  .studio-status {
+    font-size: 12px; color: var(--muted); margin-bottom: 16px; display: flex;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .status-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 14px; }
+  .status-pill.off { background: rgba(139,184,176,0.12); color: var(--muted); }
+  .status-pill.on { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+  .field { margin-bottom: 14px; text-align: left; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input {
+    width: 100%; padding: 11px 13px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); transform: translateY(-1px); }
+  .btn-stop {
+    background: rgba(248,113,113,0.15); color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.35);
+  }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">📡</div>
+    <h1>LIVE BEAMS</h1>
+    <p>Stream to the network · Watch the crew go live</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="beam-msg" class="msg"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchView('watch')">Watch</button>
+      <button class="tab" onclick="switchView('studio')">Studio</button>
+    </div>
+
+    <!-- ===== WATCH VIEW ===== -->
+    <div id="view-watch" class="view active">
+      <div class="live-banner">
+        <span class="live-dot"></span>
+        <span><strong>3 captains</strong> broadcasting right now across the network</span>
+      </div>
+
+      <div class="stream-grid" id="stream-grid">
+        <div class="stream-card" onclick="joinBeam('Zorblax')">
+          <div class="thumb">👾
+            <span class="live-chip"><span class="dot"></span>LIVE</span>
+            <span class="viewer-count">👁 1.2K</span>
+          </div>
+          <div class="stream-meta">
+            <div class="stream-title">Invading the Oort Cloud</div>
+            <div class="stream-host">Zorblax The Conqueror</div>
+          </div>
+        </div>
+
+        <div class="stream-card" onclick="joinBeam('Nova')">
+          <div class="thumb">🛸
+            <span class="live-chip"><span class="dot"></span>LIVE</span>
+            <span class="viewer-count">👁 856</span>
+          </div>
+          <div class="stream-meta">
+            <div class="stream-title">Zero-G Cooking Show</div>
+            <div class="stream-host">Nova Spark</div>
+          </div>
+        </div>
+
+        <div class="stream-card" onclick="joinBeam('Gloop')">
+          <div class="thumb">🐙
+            <span class="live-chip"><span class="dot"></span>LIVE</span>
+            <span class="viewer-count">👁 402</span>
+          </div>
+          <div class="stream-meta">
+            <div class="stream-title">Slime Theory Chat</div>
+            <div class="stream-host">Gloop Prime</div>
+          </div>
+        </div>
+
+        <div class="stream-card" style="opacity:0.6; cursor:default;">
+          <div class="thumb">🔒</div>
+          <div class="stream-meta">
+            <div class="stream-title">Members-only beam</div>
+            <div class="stream-host">Pro Captains only</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STUDIO VIEW ===== -->
+    <div id="view-studio" class="view">
+      <div class="studio">
+        <div class="studio-preview" id="studio-preview">
+          <div class="cam-icon">🎥</div>
+          <div class="preview-tag" id="preview-tag">Camera preview idle</div>
+        </div>
+
+        <div class="studio-status">
+          <span>Broadcast status:</span>
+          <span class="status-pill off" id="studio-status">OFFLINE</span>
+        </div>
+
+        <div class="field">
+          <label>Beam Title</label>
+          <input type="text" id="beam-title" placeholder="Give your beam a name…">
+        </div>
+
+        <button class="btn" id="go-live-btn" onclick="toggleBeam()">🚀 Go Live</button>
+      </div>
+    </div>
+
+    <div class="secure-note">⚠️ Beams are simulated until the Live Switch flips. LIVE mode wires into your streaming provider (Mux / Twitch / WebRTC).</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Broadcasting from orbit</div>
+</div>
+
+<script>
+  const SESSION_KEY = 'afn_session';
+  const USERS_KEY = 'afn_users';
+  const MODE_KEY = 'afn_mode';
+
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  let streaming = false;
+
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('beam-msg').className = 'msg error';
+      document.getElementById('beam-msg').textContent = 'Log in to beam into the network.';
+      return;
+    }
+    // Demo: refresh viewer counts occasionally to feel alive
+    setInterval(() => {
+      if (!streaming) refreshViewerCounts();
+    }, 4000);
+  }
+
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active');
+      if (t.textContent.toLowerCase().includes(view === 'watch' ? 'watch' : 'studio')) t.classList.add('active');
+    });
+    clearMsg();
+  }
+
+  function refreshViewerCounts() {
+    // Simulate viewers drifting — swap to live socket counts when LIVE
+    if (isServiceLive('stats')) return; // live path pulls real counts
+    document.querySelectorAll('.stream-card .viewer-count').forEach(el => {
+      const n = parseInt(el.textContent.replace(/\D/g, '')) || 100;
+      const drift = Math.floor(Math.random() * 40) - 15;
+      const next = Math.max(50, n + drift);
+      el.textContent = '👁 ' + next.toLocaleString();
+    });
+  }
+
+  function joinBeam(host) {
+    showMsg('info', 'Joining ' + host + '\'s beam… (player opens in LIVE mode)');
+  }
+
+  function toggleBeam() {
+    if (!streaming) {
+      const title = document.getElementById('beam-title').value.trim();
+      if (!title) {
+        showMsg('error', 'Name your beam before going live.');
+        return;
+      }
+      if (!confirm('Go live with "' + title + '"? The whole network can watch.')) return;
+
+      streaming = true;
+      document.getElementById('studio-status').textContent = 'ON AIR';
+      document.getElementById('studio-status').className = 'status-pill on';
+      document.getElementById('go-live-btn').textContent = '⏹ End Beam';
+      document.getElementById('go-live-btn').className = 'btn btn-stop';
+      document.getElementById('studio-preview').innerHTML =
+        '<div class="cam-icon">🛸</div><div class="preview-tag" style="color:var(--danger); font-weight:700;">● ON AIR — ' + title + '</div>';
+      showMsg('success', 'You\'re live, captain! 📡 The network can see you now.');
+    } else {
+      streaming = false;
+      document.getElementById('studio-status').textContent = 'OFFLINE';
+      document.getElementById('studio-status').className = 'status-pill off';
+      document.getElementById('go-live-btn').textContent = '🚀 Go Live';
+      document.getElementById('go-live-btn').className = 'btn';
+      document.getElementById('studio-preview').innerHTML =
+        '<div class="cam-icon">🎥</div><div class="preview-tag">Camera preview idle</div>';
+      showMsg('success', 'Beam ended. Good show, captain.');
+    }
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('beam-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+  function clearMsg() {
+    const el = document.getElementById('beam-msg');
+    el.textContent = '';
+    el.className = 'msg';
+  }
+
+  init();
+</script>
+</body>
+</html>

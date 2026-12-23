@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Cloud Network — $25/mo or $100/yr ☁️📦👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 10%, rgba(0,229,255,.06), transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(125,255,155,.05), transparent 50%); }
+  header { text-align:center; padding:26px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#00e5ff,#7dff9b,#ffd700);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d8c98a; margin-top:8px; }
+  .status { display:inline-flex; align-items:center; gap:8px; margin-top:12px;
+    background:linear-gradient(145deg,#0e1f18,#08120c); border:1px solid #00e5ff;
+    border-radius:40px; padding:8px 20px; font-size:.9rem; }
+  .status .used { color:#7dff9b; font-weight:800; }
+  .wrap { max-width:900px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #134a3a; border-radius:12px; padding:14px;
+    font-family:monospace; font-size:.78rem; color:#7ae0c9; margin:16px 0; min-height:80px; }
+  .console .c { color:#00e5ff; } .console .g { color:#7dff9b; }
+  .console .r { color:#ff7f7f; } .console .dim { color:#3f7a68; } .console .y { color:#ffd700; }
+  .meter-wrap { background:linear-gradient(180deg,#0e1f18,#08120c); border:1px solid #134a3a;
+    border-radius:14px; padding:20px; margin:16px 0; }
+  .meter-wrap h2 { color:#00e5ff; letter-spacing:1px; font-size:1rem; margin-bottom:12px; }
+  .meter { height:22px; background:#03100b; border:1px solid #1d5a45; border-radius:30px; overflow:hidden; }
+  .meter .fill { height:100%; width:0%; background:linear-gradient(90deg,#00e5ff,#7dff9b);
+    transition:width .5s; border-radius:30px; }
+  .meter-label { display:flex; justify-content:space-between; color:#8a7a45; font-size:.75rem; margin-top:8px; }
+  .meter-label b { color:#7dff9b; }
+  .files { display:flex; flex-direction:column; gap:10px; }
+  .file { display:flex; align-items:center; gap:12px; background:linear-gradient(145deg,#0e1f18,#08120c);
+    border:1px solid #134a3a; border-radius:12px; padding:12px 14px; }
+  .file .ic { font-size:1.4rem; }
+  .file .nm { flex:1; font-weight:700; color:#f5ecc9; }
+  .file .sz { color:#8a7a45; font-size:.75rem; }
+  .file .del { cursor:pointer; color:#ff7f7f; font-size:.9rem; border:none; background:none; }
+  .empty { text-align:center; color:#3f7a68; font-style:italic; padding:24px; border:2px dashed #1d4a38; border-radius:14px; }
+  h2.sec { color:#ffd700; letter-spacing:1px; border-bottom:1px solid #134a3a; padding-bottom:8px; margin:22px 0 14px; }
+  .plans { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+  .plan { background:linear-gradient(145deg,#0e1f18,#08120c); border:1px solid #134a3a; border-radius:16px;
+    padding:20px; text-align:center; transition:.2s; position:relative; }
+  .plan:hover { transform:translateY(-3px); border-color:#00e5ff; }
+  .plan.hot { border-color:#ffd700; box-shadow:0 0 20px rgba(255,215,0,.15); }
+  .plan .tag { position:absolute; top:-11px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(90deg,#ffd700,#ff6bcb); color:#1a1000; font-size:.62rem; font-weight:800;
+    padding:3px 10px; border-radius:20px; letter-spacing:1px; white-space:nowrap; }
+  .plan .pt { font-size:2.2rem; color:#7dff9b; font-weight:800; margin-top:6px; }
+  .plan .pn { color:#d8c98a; font-size:.95rem; }
+  .plan .pd { color:#5f8f77; font-size:.72rem; margin:8px 0 12px; min-height:30px; }
+  .plan .price { color:#ffd700; font-weight:800; font-size:1.05rem; margin-bottom:8px; }
+  .plan .save { color:#7dff9b; font-size:.68rem; margin-bottom:12px; }
+  .btn { display:inline-block; border:1px solid #ffd700; color:#ffd700; background:rgba(255,215,0,.08);
+    padding:8px 14px; border-radius:30px; cursor:pointer; font-size:.78rem; transition:.2s; margin:4px; }
+  .btn:hover { background:rgba(255,215,0,.18); }
+  .btn.grn { border-color:#7dff9b; color:#7dff9b; background:rgba(125,255,155,.08); }
+  .btn.red { border-color:#ff7f7f; color:#ff7f7f; background:rgba(255,127,127,.08); }
+  .btn.current { border-color:#5f8f77; color:#5f8f77; cursor:default; }
+  .upload { display:flex; gap:8px; align-items:center; margin:16px 0; flex-wrap:wrap; }
+  .upload input { flex:1; min-width:200px; background:#08120c; border:1px solid #134a3a; color:#f5ecc9;
+    padding:10px 14px; border-radius:8px; font-size:.85rem; }
+  .upload input:focus { outline:none; border-color:#00e5ff; }
+  footer { text-align:center; padding:22px; color:#3f7a68; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>☁️ ALIEN CLOUD NETWORK</h1>
+  <p>Free 18 GB · upgrade to $25/mo or $100/yr</p>
+  <div class="status">💾 <span class="used" id="usage">0 GB</span> of <span class="used" id="cap">18 GB</span> used</div>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <div class="meter-wrap">
+    <h2>📦 YOUR CLOUD STORAGE</h2>
+    <div class="meter"><div class="fill" id="fill"></div></div>
+    <div class="meter-label"><span id="usedLbl">0 GB used</span><span id="capLbl">free cap: 18 GB</span></div>
+  </div>
+
+  <h2 class="sec">📁 YOUR FILES</h2>
+  <div class="upload">
+    <input id="fname" placeholder="File name... e.g. 'Master Vault Plan.txt'" maxlength="50">
+    <span class="btn grn" onclick="addFile()">⬆ Upload to Cloud</span>
+  </div>
+  <div class="files" id="files"></div>
+
+  <h2 class="sec">💳 PLANS</h2>
+  <div class="plans" id="plans"></div>
+</div>
+
+<footer>ALIEN 2.0 · CLOUD NETWORK · FREE 18GB · $25/MO OR $100/YR 🛸👽</footer>
+
+<script>
+  // cap in GB: free=18, paid=500
+  var files = JSON.parse(localStorage.getItem('alienCloudFiles') || '[]'); // {n, gb}
+  var tier = localStorage.getItem('alienCloudTier') || 'free'; // 'free' | 'paid'
+  var bill = localStorage.getItem('alienCloudBill') || ''; // 'monthly' | 'yearly'
+  function getCap(){ return tier==='paid' ? 500 : 18; }
+  function usedGB(){ var t=0; for(var i=0;i<files.length;i++) t+=files[i].gb; return t; }
+  var log = ['<span class="c">[CLOUD]</span> alien cloud network online <span class="g">✓</span>',
+             '<span class="c">[CLOUD]</span> plan: <span class="y">'+tier+'</span> ('+bill+' · '+getCap()+' GB)'];
+
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function save(){ localStorage.setItem('alienCloudFiles', JSON.stringify(files));
+    localStorage.setItem('alienCloudTier', tier); localStorage.setItem('alienCloudBill', bill); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    var cap = getCap(), used = usedGB();
+    var pct = Math.min(100, Math.round(used/cap*100));
+    document.getElementById('fill').style.width = pct+'%';
+    document.getElementById('usedLbl').textContent = used+' GB used';
+    document.getElementById('capLbl').textContent = (tier==='paid'?'paid cap: ':'free cap: ')+cap+' GB';
+    document.getElementById('usage').textContent = used+' GB';
+    document.getElementById('cap').textContent = cap+' GB';
+    renderFiles(); renderPlans();
+  }
+  function renderFiles(){
+    var el = document.getElementById('files');
+    if(!files.length){ el.innerHTML = '<div class="empty">☁️ No files yet — upload something above to fill your cloud.</div>'; return; }
+    el.innerHTML = files.map(function(f,i){
+      return '<div class="file"><span class="ic">📄</span><span class="nm">'+esc(f.n)+'</span>'+
+        '<span class="sz">'+f.gb+' GB</span>'+
+        '<button class="del" onclick="delFile('+i+')">🗑</button></div>';
+    }).join('');
+  }
+  function renderPlans(){
+    var el = document.getElementById('plans');
+    var freeCur = tier==='free';
+    var paidCur = tier==='paid';
+    var paidBtn = paidCur
+      ? '<span class="btn current">✓ Active'+(bill?' · '+bill:'')+'</span>'
+      : '<span class="btn grn" onclick="upgrade(\'monthly\')">$25/mo</span>'+
+        '<span class="btn grn" onclick="upgrade(\'yearly\')">$100/yr</span>';
+    el.innerHTML =
+      '<div class="plan'+(freeCur?' current':'')+'">'+
+        '<div class="pt">18 <span style="font-size:1rem;color:#8a7a45;">GB</span></div>'+
+        '<div class="pn">Free Cloud</div><div class="pd">Starter storage. Test the waters.</div>'+
+        '<div class="price">FREE</div>'+
+        (freeCur?'<span class="btn current">✓ Current Plan</span>':'<span class="btn" onclick="downgrade()">Downgrade to Free</span>')+
+      '</div>'+
+      '<div class="plan hot'+(paidCur?' current':'')+'">'+
+        '<span class="tag">RECOMMENDED</span>'+
+        '<div class="pt">500 <span style="font-size:1rem;color:#8a7a45;">GB</span></div>'+
+        '<div class="pn">Cloud Plus</div><div class="pd">Big storage. Build your whole empire.</div>'+
+        '<div class="price">$25/mo or $100/yr</div>'+
+        '<div class="save">Yearly saves you $200/yr</div>'+
+        paidBtn+
+      '</div>';
+  }
+  function addFile(){
+    var n = document.getElementById('fname').value.trim();
+    if(!n){ logline('<span class="r">✕</span> enter a file name first'); return; }
+    var size = Math.round(0.5 + Math.random()*9); // 0.5-9.5 GB
+    if(usedGB()+size > getCap()){
+      logline('<span class="r">✕ OUT OF SPACE</span> need '+Math.round((getCap()-usedGB())*10)/10+' GB free — upgrade to $25/mo'); return; }
+    files.unshift({n:n, gb:size});
+    document.getElementById('fname').value=''; save(); render();
+    logline('<span class="g">⬆ UPLOADED</span> <span class="c">"'+n+'"</span> ('+size+' GB) · '+Ma

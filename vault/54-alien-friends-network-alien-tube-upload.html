@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Alien Tube Upload</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 560px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .msg.info { background: rgba(45,212,191,0.1); color: var(--teal); display: block; }
+
+  .section-title {
+    font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+    margin: 4px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+
+  /* DROP ZONE */
+  .dropzone {
+    border: 2px dashed var(--panel-border); border-radius: 14px; padding: 30px 20px;
+    text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 16px;
+  }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--teal); background: rgba(45,212,191,0.06); box-shadow: 0 0 18px rgba(45,212,191,0.2); }
+  .dropzone .dz-icon { font-size: 40px; }
+  .dropzone .dz-title { font-size: 15px; font-weight: 700; margin-top: 8px; }
+  .dropzone .dz-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .dropzone input { display: none; }
+
+  /* FILE CHIP */
+  .file-chip {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); border-radius: 12px; margin-bottom: 16px;
+  }
+  .file-chip .fc-icon { font-size: 26px; }
+  .file-chip .fc-name { font-weight: 700; font-size: 14px; word-break: break-all; }
+  .file-chip .fc-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .file-chip .fc-check { margin-left: auto; color: var(--green); font-size: 18px; }
+
+  /* FORM FIELDS */
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 11px 13px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s; font-family: inherit;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+  .field select option { background: #0d211d; }
+
+  /* QUALITY TOGGLE */
+  .qualities { display: flex; gap: 8px; flex-wrap: wrap; }
+  .q-chip {
+    padding: 7px 13px; border-radius: 20px; cursor: pointer; font-size: 12px; font-weight: 700;
+    color: var(--muted); border: 1px solid var(--panel-border); background: rgba(0,0,0,0.25);
+    transition: all 0.2s; user-select: none;
+  }
+  .q-chip.active { background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e; border-color: transparent; box-shadow: 0 0 10px rgba(45,212,191,0.3); }
+
+  /* UPLOAD BUTTON */
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e; letter-spacing: 0.5px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary { background: rgba(0,0,0,0.3); color: var(--text); border: 1px solid var(--panel-border); }
+
+  /* PROGRESS */
+  .progress-wrap { margin: 16px 0 6px; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar { height: 10px; background: rgba(0,0,0,0.4); border-radius: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--green)); border-radius: 6px; transition: width 0.3s ease; }
+
+  /* STATUS TIMELINE (queue → transcode → ready) */
+  .timeline { margin-top: 16px; }
+  .tl-step { display: flex; align-items: center; gap: 12px; padding: 9px 0; color: var(--muted); font-size: 13px; }
+  .tl-step .tl-dot {
+    width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--muted); transition: all 0.3s;
+  }
+  .tl-step.done .tl-dot { background: var(--green); border-color: var(--green); box-shadow: 0 0 8px rgba(74,222,128,0.4); }
+  .tl-step.active .tl-dot { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.6); }
+  .tl-step.done { color: var(--text); }
+  .tl-step.active { color: var(--teal); font-weight: 700; }
+  .tl-step .tl-status { margin-left: auto; font-size: 11px; }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">🎥</div>
+    <h1>ALIEN TUBE</h1>
+    <p>Upload · Transcode · Beam it to the grid</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="tube-msg" class="msg"></div>
+
+    <!-- ============ STEP 1: PICK FILE ============ -->
+    <div class="section-title">1 · Pick Your Video</div>
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+      <div class="dz-icon">🎬</div>
+      <div class="dz-title">Drop your video or tap to browse</div>
+      <div class="dz-sub">MP4 · MOV · up to 15 min · 1080p max</div>
+      <input type="file" id="file-input" accept="video/*" onchange="handleFile(this.files[0])">
+    </div>
+
+    <div class="file-chip" id="file-chip" style="display:none;">
+      <div class="fc-icon">🎞️</div>
+      <div>
+        <div class="fc-name" id="fc-name">—</div>
+        <div class="fc-meta" id="fc-meta">—</div>
+      </div>
+      <div class="fc-check" id="fc-check">✓</div>
+    </div>
+
+    <!-- ============ STEP 2: DETAILS ============ -->
+    <div class="section-title">2 · Details</div>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="video-title" placeholder="Something the grid will love…" maxlength="80">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea id="video-desc" rows="3" placeholder="What's this beam about?" maxlength="400"></textarea>
+    </div>
+    <div class="field">
+      <label>Visibility</label>
+      <select id="video-visibility">
+        <option value="public">🌐 Public — everyone on the grid</option>
+        <option value="unlisted">🔗 Unlisted — link only</option>
+        <option value="private">🔒 Private — just you</option>
+      </select>
+    </div>
+
+    <!-- ============ STEP 3: QUALITY ============ -->
+    <div class="section-title">3 · Quality (transcode targets)</div>
+    <div class="qualities" id="quality-bar">
+      <span class="q-chip" data-q="1080p" onclick="setQuality('1080p', this)">1080p</span>
+      <span class="q-chip active" data-q="720p" onclick="setQuality('720p', this)">720p</span>
+      <span class="q-chip" data-q="480p" onclick="setQuality('480p', this)">480p</span>
+    </div>
+
+    <!-- UPLOAD -->
+    <button class="btn" id="upload-btn" onclick="startUpload()" disabled>🚀 Upload to the Grid</button>
+
+    <!-- ============ UPLOAD / PROCESSING STATUS ============ -->
+    <div id="status-box" style="display:none;">
+      <div class="progress-wrap">
+        <div class="progress-top"><span id="progress-label">Uploading…</span><span id="progress-pct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-step" id="step-upload"><div class="tl-dot"></div><span>Uploading to R2</span><span class="tl-status" id="st-upload"></span></div>
+        <div class="tl-step" id="step-queue"><div class="tl-dot"></div><span>Queued for transcode</span><span class="tl-status" id="st-queue"></span></div>
+        <div class="tl-step" id="step-transcode"><div class="tl-dot"></div><span>Transcoding (1080p / 720p / 480p)</span><span class="tl-status" id="st-transcode"></span></div>
+        <div class="tl-step" id="step-ready"><div class="tl-dot"></div><span>Live on the grid</span><span class="tl-status" id="st-ready"></span></div>
+      </div>
+
+      <button class="btn btn-secondary" id="share-btn" style="display:none; margin-top:14px;" onclick="shareVideo()">🔗 Share this beam</button>
+    </div>
+
+    <div class="secure-note" id="mode-note">⚠️ Upload is simulated until the Live Switch flips. LIVE mode presigned-PUTs straight to R2, then the queue transcodes to HLS.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · 100K views = money 🛸</div>
+</div>
+
+<script>
+  const SESSION_KEY = 'afn_session';
+  const USERS_KEY = 'afn_users';
+  const MODE_KEY = 'afn_mode';
+
+  const MAX_MINUTES = 15;
+  const MAX_MB = 500;
+
+  let selectedFile = null;
+  let selectedQuality = '720p';
+  let videoId = null;
+
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+  function getMode() { try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; } catch { return { master: false, services: {} }; } }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  // ============ FILE SELECTION ============
+  function handleFile(file) {
+    if (!file) return;
+    const type = (file.type || '').split('/')[0];
+    if (type !== 'video') { showMsg('error', 'Please pick a video file (MP4, MOV).'); return; }
+    if (file.size > MAX_MB * 1024 * 1024) { showMsg('error', 'Videos over ' + MAX_MB + 'MB not supported yet.'); return; }
+
+    selectedFile = file;
+    document.getElementById('fc-name').textContent = file.name;
+    document.getElementById('fc-meta').textContent = (file.size / (1024 * 1024)).toFixed(1) + ' MB · ready';
+    document.getElementById('file-chip').style.display = 'flex';
+    document.getElementById('upload-btn').disabled = false;
+    document.getElementById('dropzone').style.display = 'none';
+  }
+
+  // Drag & drop
+  document.addEventListener('dragover', e => e.preventDefault());
+  document.addEventListener('drop', e => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  function setQuality(q, el) {
+    selectedQuality = q;
+    document.querySelectorAll('.q-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ============ UPLOAD ============
+  async function startUpload() {
+    const session = getSession();
+    const users = getUsers();
+    if (!session || !users[session.email]) { showMsg('error', 'Log in to upload.'); return; }
+
+    const title = document.getElementById('video-title').value.trim();
+    if (!title) { showMsg('error', 'Give your video a title first.'); return; }
+
+    document.getElementById('upload-btn').disabled = true;
+    document.getElementById('status-box').style.display = 'block';
+    const live = isServiceLive('tube');
+
+    // Live-mode note
+    document.getElementById('mode-note').textContent = live
+      ? 'LIVE — uploading via presigned PUT → R2 → queue → HLS transcode.'
+      : '⚠️ Upload is simulated until the Live Switch flips. LIVE mode presigned-PUTs straight to R2, then the queue transcodes to HLS.';
+
+    // Build the video record (shared by demo + live)
+    const user = users[session.email];
+    videoId = 'vid_' + Date.now();
+    const video = {
+      id: videoId,
+      owner: session.email,
+      title: title,
+      desc: document.getElementById('video-desc').value.trim(),
+      visibility: document.getElementById('video-visibility').value,
+      quality: selectedQuality,
+      views: 0,
+      status: 'uploading',
+      createdAt: new Date().toISOString()
+    };
+
+    // ===== DEMO: simulate the whole pipeline =====
+    if (!live) {
+      await simulatePipeline(video);
+      return;
+    }
+
+    // ===== LIVE: presigned PUT → R2, then poll status =====
+    try {
+      // 1. Ask the server for a presigned upload URL (server-side, never expose R2 keys)
+      // const up = await fetch('/api/upload-url', {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify({ filename: selectedFile.name, contentType: selectedFile.type, quality: selectedQuality })
+      // }).then(r => r.json());
+      // videoId = up.videoId;
+
+      // 2. PUT the file straight to R2 (0 egress on later playback)
+      // await fetch(up.url, { method: 'PUT', headers: { 'Content-Type': selectedFile.type }, body: selectedFile });
+      // await fetch('/api/upload-complete', { method: 'POST', body: JSON.stringify({ videoId }) });
+
+      // 3. Poll the processing status until ready
+      // pollStatus(videoId);
+      showMsg('info', 'LIVE upload path — wire /api/upload-url + polling. See the commented code.');
+    } catch (err) {
+      showMsg('error', 'Upload failed: ' + err.message);
+      document.getElementById('upload-btn').disabled = false;
+    }
+  }
+
+  // Demo: walk through upload → queue → transcode → ready
+  async function simulatePipeline(video) {
+    const users = getUsers();
+    const session = getSession();
+    const user = users[session.email];
+
+    // STEP: upload
+    markStep('step-upload', 'active', 'Uploading…');
+    await progress(0, 100, 'Uploading to R2', 900);
+    markStep('step-upload', 'done', 'Done');
+
+    // STEP: queue
+    markStep('step-queue', 'active', 'Queued');
+    await delay(700);
+    markStep('step-queue', 'done', 'Done');
+
+    // STEP: transcode (show each quality pass)
+    const targets = ['1080p', '720p', '480p'].filter(q => q === selectedQuality || q !== '1080p' ? q : q === selectedQuality || q !== selectedQuality ? q : q);
+    // simpler: transcode the selected target + always note the ladder
+    markStep('step-transcode', 'active', 'Transcoding…');
+    await progress(0, 100, 'Transcoding to ' + selectedQuality, 1400);
+    markStep('step-transcode', 'done', 'Done');
+
+    // STEP: ready
+    video.status = 'ready';
+    user.videos = user.videos || [];
+    user.videos.push(video);
+    saveUsers(users);
+    markStep('step-ready', 'done', 'LIVE ✓');
+    document.getElementById('share-btn').style.display = 'block';
+    showMsg('success', '🎉 Your video is live on the grid!');
+  }
+
+  // LIVE: poll processing status until ready
+  function pollStatus(videoId) {
+    const timer = setInterval(async () => {
+      // const st = await fetch('/api/video-status?id=' + videoId).then(r => r.json());
+      // switch (st.status) {
+      //   case 'queued':  markStep('step-queue', 'done', 'Queued'); markStep('step-transcode', 'active', 'Transcoding…'); break;
+      //   case 'transcoding': markStep('step-transcode', 'active', 'Transcoding…'); break;
+      //   case 'ready':
+      //     markStep('step-transcode', 'done', 'Done');
+      //     markStep('step-ready', 'done', 'LIVE ✓');
+      //     document.getElementById('share-btn').style.display = 'block';
+      //     showMsg('success', '🎉 Your video is live!');
+      //     clearInterval(timer);
+      //     break;
+      // }
+    }, 3000);
+  }
+
+  function shareVideo() {
+    const url = location.origin + '/watch.html?v=' + videoId;
+    if (navigator.share) navigator.share({ title: 'Alien Tube', url });
+    else { prompt('Copy this link to beam your video:', url); }
+  }
+
+  // ============ HELPERS ============
+  function markStep(id, state, label) {
+    const el = document.getElementById(id);
+    el.classList.remove('active', 'done');
+    el.classList.add(state);
+    if (label) el.querySelector('.tl-status').textContent = label;
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function progress(from, to, label, ms) {
+    const fill = document.getElementById('progress-fill');
+    const pct = document.getElementById('progress-pct');
+    const lab = document.getElementById('progress-label');
+    lab.textContent = label;
+    const steps = 20;
+    for (let i = 0; i <= steps; i++) {
+      const p = from + (to - from) * (i / steps);
+      fill.style.width = p + '%';
+      pct.textContent = Math.round(p) + '%';
+      await delay(ms / steps);
+    }
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('tube-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  // ============ INIT ============
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('tube-msg').className = 'msg error';
+      document.getElementById('tube-msg').textContent = 'Log in to upload to Alien Tube.';
+      document.getElementById('upload-btn').disabled = true;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

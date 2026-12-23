@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIEN 2.0 — The Journey</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 10%, #0b0e2a 0%, #05060f 70%);
+    color:#e8e9ff; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .stars { position:fixed; inset:0; z-index:0; }
+  .stars span { position:absolute; background:#fff; border-radius:50%; animation:twinkle 3s infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.15} 50%{opacity:1} }
+
+  .screen { position:relative; z-index:2; width:min(420px, 94vw); }
+
+  .top { text-align:center; margin-bottom:20px; }
+  .eyebrow { letter-spacing:.35em; font-size:11px; color:#7a80ff; text-transform:uppercase; }
+  h1 {
+    font-size:46px; font-weight:900; margin:4px 0;
+    background:linear-gradient(90deg,#b7baff,#7a80ff,#4de3ff,#b7baff);
+    background-size:300%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:sheen 6s linear infinite;
+  }
+  @keyframes sheen { to{ background-position:300% } }
+  .creed { font-style:italic; font-size:13px; color:#9aa0ff; }
+
+  /* chapter progress dots */
+  .steps { display:flex; gap:8px; justify-content:center; margin:0 auto 22px; }
+  .step { width:34px; height:4px; border-radius:99px; background:rgba(255,255,255,.12); transition:background .4s, box-shadow .4s; }
+  .step.on { background:linear-gradient(90deg,#7a80ff,#4de3ff); box-shadow:0 0 10px rgba(77,227,255,.6); }
+
+  .chapter { display:none; animation:rise .5s ease both; }
+  .chapter.active { display:block; }
+  @keyframes rise { from{ transform:translateY(16px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+  .chapter .tag { font-size:11px; letter-spacing:.2em; color:#4de3ff; text-transform:uppercase; margin-bottom:6px; }
+  .chapter h2 { font-size:24px; margin-bottom:16px; }
+
+  .card { background:rgba(255,255,255,.04); border:1px solid rgba(122,128,255,.25); border-radius:16px; padding:18px; margin-bottom:14px; }
+  .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.05); font-size:14px; }
+  .row:last-child { border-bottom:none; }
+  .row .k { color:#9aa0ff; }
+  .row .v { font-weight:700; }
+  .inf { color:#4de3ff; }
+
+  .nav { display:flex; gap:10px; margin-top:6px; }
+  .btn {
+    flex:1; cursor:pointer; padding:13px; border-radius:99px; border:none; font-size:13px;
+    font-weight:800; letter-spacing:.1em; text-transform:uppercase; transition:transform .15s, box-shadow .3s;
+  }
+  .btn.primary { color:#05060f; background:linear-gradient(90deg,#7a80ff,#4de3ff); }
+  .btn.ghost { color:#c6c9ff; background:rgba(255,255,255,.05); border:1px solid rgba(122,128,255,.3); }
+  .btn:hover { transform:translateY(-2px); }
+  .btn:disabled { opacity:.35; cursor:default; transform:none; }
+
+  .finale { text-align:center; padding:26px 18px; background:linear-gradient(135deg,rgba(77,227,255,.12),rgba(122,128,255,.14));
+    border:1px solid #4de3ff; border-radius:18px; }
+  .finale h2 { font-size:26px; color:#4de3ff; letter-spacing:.12em; text-transform:uppercase; }
+  .finale .nm { font-size:34px; font-weight:900; margin:10px 0 4px; }
+  .finale p { color:#b7baff; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="screen">
+  <div class="top">
+    <div class="eyebrow">The full journey</div>
+    <h1>ALIEN 2.0</h1>
+    <div class="creed">"Power is capped. Legend is not."</div>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <!-- 1. Hero Wheel -->
+  <div class="chapter" data-title="Spin the Wheel">
+    <div class="tag">Chapter I</div>
+    <h2>🎡 The Hero Wheel</h2>
+    <div class="card">
+      <div class="row"><span class="k">Spin</span><span class="v">3 shards</span></div>
+      <div class="row"><span class="k">Reward</span><span class="v">Hidden heroes</span></div>
+      <div class="row"><span class="k">Pity</span><span class="v">Guaranteed hero / 10</span></div>
+      <div class="row"><span class="k">Pillar</span><span class="v inf">Revenue #3</span></div>
+    </div>
+  </div>
+
+  <!-- 2. Cannon hunt -->
+  <div class="chapter" data-title="Cannon Hunt">
+    <div class="tag">Chapter II</div>
+    <h2>🔫 Hidden Cannon</h2>
+    <div class="card">
+      <div class="row"><span class="k">Find</span><span class="v">Matching cards</span></div>
+      <div class="row"><span class="k">Mistakes</span><span class="v">10 = session ends</span></div>
+      <div class="row"><span class="k">Big win</span><span class="v">Clear the level</span></div>
+      <div class="row"><span class="k">Buy-in</span><span class="v">$1 · $5 · $100</span></div>
+    </div>
+  </div>
+
+  <!-- 3. Power -->
+  <div class="chapter" data-title="Build Power">
+    <div class="tag">Chapter III</div>
+    <h2>⚙️ Build the Empire</h2>
+    <div class="card">
+      <div class="row"><span class="k">Heroes</span><span class="v inf">nobody outranks Nova</span></div>
+      <div class="row"><span class="k">Camps</span><span class="v inf">nobody outbuilds Nova</span></div>
+      <div class="row"><span class="k">Fleet</span><span class="v inf">nobody outfleets Nova</span></div>
+      <div class="row"><span class="k">Budget</span><span class="v">12,000 fleet cap</span></div>
+    </div>
+  </div>
+
+  <!-- 4. Survive Nova -->
+  <div class="chapter" data-title="Survive Nova">
+    <div class="tag">Chapter IV</div>
+    <h2>🌌 SURVIVE NOVA</h2>
+    <div class="card">
+      <div class="row"><span class="k">Health</span><span class="v inf">∞</span></div>
+      <div class="row"><span class="k">Win</span><span class="v">Survive 72h</span></div>
+      <div class="row"><span class="k">Scale</span><span class="v">Server-wide</span></div>
+      <div class="row"><span class="k">She cannot</span><span class="v inf">be killed</span></div>
+    </div>
+  </div>
+
+  <!-- 5. Name carved -->
+  <div class="chapter" data-title="Carved">
+    <div class="tag">Chapter V</div>
+    <h2>🏛️ The CANON</h2>
+    <div class="finale">
+      <div class="tag" style="margin-bottom:8px">A legend is carved</div>
+      <div class="nm" id="carvedName">— — —</div>
+      <p>Survivor of Nova. Your name is in the CANON. Forever.</p>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn ghost" id="prev" disabled>← Back</button>
+    <button class="btn primary" id="next">Next →</button>
+  </div>
+</div>
+
+<script>
+  const stars=document.getElementById('stars');
+  for(let i=0;i<60;i++){const s=document.createElement('span');const z=Math.random()*2+1;
+    s.style.width=s.style.height=z+'px';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*3+'s';stars.appendChild(s);}
+
+  const chapters=[...document.querySelectorAll('.chapter')];
+  const stepsEl=document.getElementById('steps');
+  chapters.forEach((_,i)=>{const d=document.createElement('div');d.className='step';stepsEl.appendChild(d);});
+  const stepDots=[...document.querySelectorAll('.step')];
+
+  const pool=['Kira Starfall','The Void Walker','Zephyr-9','Mother of Cinder','Last Light','Ghost of Orion'];
+  let idx=0;
+
+  function render(){
+    chapters.forEach((c,i)=>c.classList.toggle('active',i===idx));
+    stepDots.forEach((d,i)=>d.classList.toggle('on',i<=idx));
+    document.getElementById('prev').disabled=idx===0;
+    document.getElementById('next').disabled=idx===chapters.length-1;
+    document.getElementById('next').textContent = idx===chapters.length-2 ? 'Seal it' : 'Next →';
+    if(idx===chapters.length-1){
+      document.getElementById('carvedName').textContent=pool[Math.floor(Math.random()*pool.length)];
+    }
+  }
+  document.getElementById('next').addEventListener('click',()=>{if(idx<chapters.length-1){idx++;render();}});
+  document.getElementById('prev').addEventListener('click',()=>{if(idx>0){idx--;render();}});
+  render();
+</script>
+</body>
+</html>

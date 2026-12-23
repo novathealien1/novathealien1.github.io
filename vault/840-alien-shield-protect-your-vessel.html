@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Shield — Protect Your Vessel</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
+  body { background:#0a1512; color:#eafff7; min-height:100vh; display:flex; flex-direction:column; }
+  nav { display:flex; justify-content:space-between; align-items:center; padding:20px 40px; }
+  .logo { font-size:1.3rem; font-weight:800; color:#2fd6a3; letter-spacing:1px; }
+  .logo span { color:#8affd1; }
+  nav a { color:#8affd1; text-decoration:none; margin-left:24px; font-size:0.9rem; }
+  nav a:hover { color:#2fd6a3; }
+  .hero { padding:40px 40px 20px; text-align:center; }
+  .badge { background:#10221c; border:1px solid #2fd6a3; color:#8affd1; padding:6px 16px; border-radius:50px; font-size:0.75rem; letter-spacing:2px; display:inline-block; margin-bottom:16px; }
+  h1 { font-size:2.6rem; line-height:1.1; }
+  h1 .glow { color:#2fd6a3; text-shadow:0 0 20px #2fd6a355; }
+  p.sub { color:#7fa79a; margin-top:12px; max-width:520px; margin-left:auto; margin-right:auto; }
+
+  /* SETTINGS PANEL */
+  .settings { max-width:640px; margin:30px auto 40px; width:90%; }
+  .settings h2 { color:#2fd6a3; font-size:1.3rem; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .setting { display:flex; justify-content:space-between; align-items:center; background:#10221c; border:1px solid #1c3a30; padding:16px 20px; border-radius:12px; margin-bottom:10px; }
+  .setting .info h3 { color:#eafff7; font-size:0.95rem; }
+  .setting .info p { color:#7fa79a; font-size:0.8rem; margin-top:2px; }
+  .toggle { width:46px; height:26px; background:#1c3a30; border-radius:50px; position:relative; cursor:pointer; transition:0.2s; flex-shrink:0; }
+  .toggle.on { background:#2fd6a3; }
+  .toggle::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:#eafff7; border-radius:50%; transition:0.2s; }
+  .toggle.on::after { left:23px; }
+  footer { text-align:center; padding:20px; color:#4a6b60; font-size:0.8rem; margin-top:auto; }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="logo">ALIEN<span>SHIELD</span> 🛸</div>
+    <div><a href="#">Scan</a><a href="#">Web Shield</a><a href="#">Settings</a></div>
+  </nav>
+
+  <section class="hero">
+    <div class="badge">⚙️ VESSEL CONFIG</div>
+    <h1>Settings <span class="glow">console.</span></h1>
+    <p class="sub">Tune the shield to your liking. Toggles update instantly.</p>
+  </section>
+
+  <section class="settings">
+    <h2>🛡️ Protection</h2>
+    <div class="setting">
+      <div class="info"><h3>Real-time Protection</h3><p>Scans every file the moment it arrives.</p></div>
+      <div class="toggle on"></div>
+    </div>
+    <div class="setting">
+      <div class="info"><h3>Web Shield</h3><p>Blocks hostile sites before they board.</p></div>
+      <div class="toggle on"></div>
+    </div>
+    <div class="setting">
+      <div class="info"><h3>Privacy Guard</h3><p>Hides your coordinates from trackers.</p></div>
+      <div class="toggle"></div>
+    </div>
+
+    <h2 style="margin-top:28px;">⚙️ System</h2>
+    <div class="setting">
+      <div class="info"><h3>Auto-Updates</h3><p>Keep the threat database fresh automatically.</p></div>
+      <div class="toggle on"></div>
+    </div>
+    <div class="setting">
+      <div class="info"><h3>Low-Power Mode</h3><p>Save battery while still on guard.</p></div>
+      <div class="toggle"></div>
+    </div>
+    <div class="setting">
+      <div class="info"><h3>Notifications</h3><p>Alert you the second a threat is spotted.</p></div>
+      <div class="toggle on"></div>
+    </div>
+  </section>
+
+  <footer>© 2026 Alien Shield — part of the Alien 2.0 fleet.</footer>
+</body>
+</html>

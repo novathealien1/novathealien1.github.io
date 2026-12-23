@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>nova2.0 Command Center</title>
+<style>
+  :root {
+    /* Core palette — the nova2.0 identity */
+    --alien-mint: #00E5A0;      /* the energy green */
+    --space-void: #0B0F14;      /* deep space base */
+    --space-panel: #14201A;     /* glass surface (folders/search) */
+    --space-dock: #0F141B;      /* dock surface */
+    --glass-tile: #10161E;      /* icon tile base */
+    --text-main: #E8F6EF;       /* soft alien white */
+    --badge-fg: #0B0F14;        /* badge text on mint */
+
+    /* Shape & finish */
+    --icon-shape: hexagon;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --glass-blur: 18px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--space-void);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+
+  /* ---- The phone shell ---- */
+  .phone {
+    width: 340px;
+    background: var(--space-void);
+    border: 1px solid rgba(0, 229, 160, 0.22);
+    border-radius: 42px;
+    padding: 18px 14px 16px;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.6),
+      0 24px 60px rgba(0,0,0,.7),
+      0 0 42px rgba(0,229,160,.12);
+    position: relative;
+  }
+
+  /* ---- Status bar ---- */
+  .status {
+    display: flex; justify-content: space-between;
+    font-size: 12px; padding: 2px 6px 12px;
+    opacity: .9;
+  }
+
+  /* ---- Desktop grid ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    padding: 4px 2px 18px;
+  }
+
+  /* ---- Icon (hexagon) ---- */
+  .icon {
+    width: 58px; height: 58px; margin: 0 auto;
+    display: grid; place-items: center;
+    background: linear-gradient(145deg, #1A2330, var(--glass-tile));
+    color: var(--alien-mint);
+    font-weight: 700;
+    -webkit-clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+    clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,.5));
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .icon:hover {
+    transform: translateY(-3px);
+    filter: drop-shadow(0 8px 16px rgba(0,229,160,.35));
+  }
+  .icon-label {
+    text-align: center; font-size: 10px; margin-top: 6px;
+    color: rgba(232,246,239,.85);
+  }
+
+  /* ---- Dock (glass) ---- */
+  .dock {
+    display: flex; justify-content: space-around;
+    background: var(--space-dock);
+    border: 1px solid rgba(0,229,160,.18);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    backdrop-filter: blur(var(--glass-blur));
+  }
+
+  /* ---- Search bar (glass) ---- */
+  .search {
+    background: var(--space-panel);
+    border: 1px solid rgba(0,229,160,.25);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: rgba(232,246,239,.7);
+    backdrop-filter: blur(var(--glass-blur));
+  }
+  .search::before { content: "⌕  "; color: var(--alien-mint); }
+
+  /* ---- Mint accent helpers ---- */
+  .accent { color: var(--alien-mint); }
+  .badge {
+    display: inline-block; min-width: 18px; height: 18px; line-height: 18px;
+    background: var(--alien-mint); color: var(--badge-fg);
+    border-radius: 9px; font-size: 10px; font-weight: 700; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>🛸 nova2.0</span></div>
+    <div class="search">Search command center</div>
+
+    <div class="grid">
+      <div>
+        <div class="icon">🔒</div>
+        <div class="icon-label">IP Security</div>
+      </div>
+      <div>
+        <div class="icon">🌐</div>
+        <div class="icon-label">Nova Block</div>
+      </div>
+      <div>
+        <div class="icon">🧨</div>
+        <div class="icon-label">Blaster</div>
+      </div>
+      <div>
+        <div class="icon">🏠</div>
+        <div class="icon-label">Flagship</div>
+      </div>
+      <div>
+        <div class="icon">💥</div>
+        <div class="icon-label">MASTER</div>
+      </div>
+      <div>
+        <div class="icon">🎭</div>
+        <div class="icon-label">Founder</div>
+      </div>
+      <div>
+        <div class="icon">🎥</div>
+        <div class="icon-label">AlienTube</div>
+      </div>
+      <div>
+        <div class="icon">🛸</div>
+        <div class="icon-label">Vault</div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="icon" style="width:48px;height:48px;">📞</div>
+      <div class="icon" style="width:48px;height:48px;">💬</div>
+      <div class="icon" style="width:48px;height:48px;">🌍</div>
+      <div class="icon" style="width:48px;height:48px;">🎧</div>
+    </div>
+  </div>
+
+</body>
+</html>

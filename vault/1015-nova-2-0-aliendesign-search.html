@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova 2.0™© — Aliendesign Search</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0b0f17;
+      color: #e6edf3;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .top-bar {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 1.1rem 2rem; border-bottom: 1px solid #1c2740; flex-wrap: wrap; gap: .5rem;
+    }
+    .top-bar .brand { color: #00e0ff; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .top-bar .right { display: flex; align-items: center; gap: 1rem; }
+    .top-bar .nova { color: #9aa7bd; font-size: .8rem; letter-spacing: 1px; }
+    .top-bar .nova b { color: #00e0ff; }
+    select.lang {
+      background: #131a2b; color: #e6edf3; border: 1px solid #24304a;
+      border-radius: 8px; padding: .45rem .7rem; font-size: .9rem; cursor: pointer;
+    }
+    select.lang:focus { border-color: #00e0ff; }
+    .search-wrap { width: 100%; max-width: 720px; padding: 4rem 1.5rem 1.5rem; text-align: center; }
+    .search-wrap h1 { font-size: 2.2rem; margin-bottom: .5rem; }
+    .search-wrap h1 .neon { color: #00e0ff; }
+    .search-wrap p { color: #9aa7bd; margin-bottom: 2rem; }
+    .search-box {
+      display: flex; align-items: center; background: #131a2b; border: 2px solid #24304a;
+      border-radius: 40px; padding: .4rem .6rem .4rem 1.4rem;
+      box-shadow: 0 0 20px rgba(0,224,255,.08); transition: border-color .2s, box-shadow .2s;
+    }
+    .search-box:focus-within { border-color: #00e0ff; box-shadow: 0 0 25px rgba(0,224,255,.3); }
+    .search-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #e6edf3; font-size: 1.05rem; padding: .6rem 0;
+    }
+    .search-box input::placeholder { color: #57606a; }
+    .search-box button {
+      background: #00e0ff; color: #0b0f17; font-weight: 800; border: none; border-radius: 32px;
+      padding: .7rem 1.8rem; cursor: pointer; font-size: 1rem;
+      transition: transform .15s, background .2s;
+    }
+    .search-box button:hover { background: #33e6ff; transform: scale(1.04); }
+    .quick-links { margin-top: 2rem; }
+    .quick-links span {
+      display: inline-block; background: #131a2b; border: 1px solid #24304a; border-radius: 20px;
+      padding: .45rem 1.1rem; margin: .3rem; color: #9aa7bd; font-size: .85rem; cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .quick-links span:hover { border-color: #00e0ff; color: #00e0ff; }
+    .results { width: 100%; max-width: 720px; padding: 0 1.5rem 3rem; text-align: left; }
+    .result-card {
+      background: #131a2b; border: 1px solid #24304a; border-radius: 10px;
+      padding: 1rem 1.25rem; margin-bottom: .8rem;
+    }
+    .result-card .r-title { color: #00e0ff; font-weight: 700; margin-bottom: .2rem; }
+    .result-card .r-desc { color: #9aa7bd; font-size: .9rem; }
+    .result-card.hidden { display: none; }
+    .no-results { color: #57606a; text-align: center; padding: 2rem; display: none; }
+    footer { width: 100%; text-align: center; color: #57606a; padding: 2rem; font-size: .85rem; margin-top: auto; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand">ALIENDESIGN</div>
+    <div class="right">
+      <div class="nova">Powered by <b>NOVA 2.0™©</b></div>
+      <select id="langSelect" class="lang" onchange="setLang(this.value)">
+        <option value="en">🌍 English</option>
+        <option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+        <option value="pt">🇧🇷 Português</option>
+        <option value="it">🇮🇹 Italiano</option>
+        <option value="nl">🇳🇱 Nederlands</option>
+        <option value="ru">🇷🇺 Русский</option>
+        <option value="ar">🇸🇦 العربية</option>
+        <option value="hi">🇮🇳 हिन्दी</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <h1>NOVA <span class="neon" data-i18n="titleNova">2.0™©</span> <span data-i18n="titleSearch">SEARCH</span></h1>
+    <p data-i18n="subtitle">Search the Aliendesign universe — apps, coins, memberships, and more.</p>
+    <div class="search-box">
+      <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="Search Aliendesign..." autocomplete="off" onkeyup="runSearch()" />
+      <button onclick="runSearch()" data-i18n="searchBtn">Search</button>
+    </div>
+    <div class="quick-links">
+      <span onclick="quickSearch('memberships')" data-i18n="qMemberships">Memberships</span>
+      <span onclick="quickSearch('coins')" data-i18n="qCoins">Coins</span>
+      <span onclick="quickSearch('play store')" data-i18n="qStore">Play Store</span>
+      <span onclick="quickSearch('diamond')" data-i18n="qDiamond">Diamond</span>
+      <span onclick="quickSearch('power')" data-i18n="qPower">Power</span>
+    </div>
+  </div>
+
+  <div class="results" id="results">
+    <div class="result-card" data-terms="memberships silver gold platinum diamond tiers discounts">
+      <div class="r-title" data-i18n="c1Title">Membership Tiers</div>
+      <div class="r-desc" data-i18n="c1Desc">Silver 8% · Gold 11% · Platinum 14% · Platinum Plus 17% · Diamond 20% off everything.</div>
+    </div>
+    <div class="result-card" data-terms="coins buy upgrade currency store">
+      <div class="r-title" data-i18n="c2Title">Coin Engine</div>
+      <div class="r-desc" data-i18n="c2Desc">Buy coins with real money, spend them in the store, and upgrade your membership as you rise.</div>
+    </div>
+    <div class="result-card" data-terms="play store apps games buy shopping">
+      <div class="r-title" data-i18n="c3Title">Aliendesign Play Store</div>
+      <div class="r-desc" data-i18n="c3Desc">Games, gear, and apps — with member discounts up to 20%.</div>
+    </div>
+    <div class="result-card" data-terms="diamond top tier best 20 percent highest">
+      <div class="r-title" data-i18n="c4Title">Diamond Tier</div>
+      <div class="r-desc" data-i18n="c4Desc">The top of the ladder. 20% off everything, for the ones at the top.</div>
+    </div>
+    <div class="result-card" data-terms="power generate coins hold rise hum">
+      <div class="r-title" data-i18n="c5Title">Generate Power</div>
+      <div class="r-desc" data-i18n="c5Desc">The more coins you hold, the more the whole system hums — for you, and for Aliendesign.</div>
+    </div>
+    <div class="no-results" id="noResults" data-i18n="noResults">No results for that. Try "coins", "memberships", or "diamond". 🛸</div>
+  </div>
+
+  <footer>© 2026 Aliendesign · Powered by Nova 2.0™©</footer>
+
+  <script>
+    const I18N = {
+      en: { titleNova:"2.0™©", titleSearch:"SEARCH", subtitle:"Search the Aliendesign universe — apps, coins, memberships, and more.", searchPlaceholder:"Search Aliendesign...", searchBtn:"Search", qMemberships:"Memberships", qCoins:"Coins", qStore:"Play Store", qDiamond:"Diamond", qPower:"Power", c1Title:"Membership Tiers", c1Desc:"Silver 8% · Gold 11% · Platinum 14% · Platinum Plus 17% · Diamond 20% off everything.", c2Title:"Coin Engine", c2Desc:"Buy coins with real money, spend them in the store, and upgrade your membership as you rise.", c3Title:"Aliendesign Play Store", c3Desc:"Games, gear, and apps — with member discounts up to 20%.", c4Title:"Diamond Tier", c4Desc:"The top of the ladder. 20% off everything, for the ones at the top.", c5Title:"Generate Power", c5Desc:"The more coins you hold, the more the whole system hums — for you, and for Aliendesign.", noResults:"No results for that. Try \"coins\", \"memberships\", or \"diamond\". 🛸" },
+      es: { titleSearch:"BUSCAR", subtitle:"Busca en el universo Aliendesign: apps, monedas, membresías y más.", searchPlaceholder:"Buscar en Aliendesign...", searchBtn:"Buscar", qMemberships:"Membresías", qCoins:"Monedas", qStore:"Play Store", qDiamond:"Diamante", qPower:"Poder", c1Title:"Niveles de Membresía", c1Desc:"Plata 8% · Oro 11% · Platino 14% · Platino Plus 17% · Diamante 20% de descuento.", c2Title:"Motor de Monedas", c2Desc:"Compra monedas con dinero real, úsalas en la tienda y sube de nivel.", c3Title:"Play Store Aliendesign", c3Desc:"Juegos, equipos y apps con descuentos de hasta el 20%.", c4Title:"Nivel Diamante", c4Desc:"La cima de la escalera. 20% de descuento en todo.", c5Title:"Generar Poder", c5Desc:"Cuantas más monedas tengas, más vibra el sistema.", noResults:"Sin resultados. Prueba \"monedas\", \"membresías\" o \"diamante\". 🛸" },
+      fr: { titleSearch:"RECHERCHER", subtitle:"Recherchez dans l'univers Aliendesign : apps, pièces, adhésions et plus.", searchPlaceholder:"Rechercher sur Aliendesign...", searchBtn:"Rechercher", qMemberships:"Adhésions", qCoins:"Pièces", qStore:"Play Store", qDiamond:"Diamant", qPower:"Pouvoir", c1Title:"Niveaux d'adhésion", c1Desc:"Argent 8% · Or 11% · Platine 14% · Platine Plus 17% · Diamant 20% de réduction.", c2Title:"Moteur de pièces", c2Desc:"Achetez des pièces, dépensez-les et montez de niveau.", c3Title:"Play Store Aliendesign", c3Desc:"Jeux, équipements et apps avec jusqu'à 20% de réduction.", c4Title:"Niveau Diamant", c4Desc:"Le sommet de l'échelle. 20% sur tout.", c5Title:"Générer du pouvoir", c5Desc:"Plus vous détenez de pièces, plus le système vibre.", noResults:"Aucun résultat. Essayez \"pièces\", \"adhésions\" ou \"diamant\". 🛸" },
+      de: { titleSearch:"SUCHEN", subtitle:"Durchsuche das Aliendesign-Universum: Apps, Coins, Mitgliedschaften und mehr.", searchPlaceholder:"Aliendesign durchsuchen...", searchBtn:"Suchen", qMemberships:"Mitgliedschaften", qCoins:"Coins", qStore:"Play Store", qDiamond:"Diamant", qPower:"

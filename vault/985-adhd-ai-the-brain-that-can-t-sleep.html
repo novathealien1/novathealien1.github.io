@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADHD AI — the brain that can't sleep</title>
+<style>
+  :root{
+    --bg:#0b0f0e; --panel:#111a17; --panel2:#0f1513;
+    --teal:#22d3aa; --teal-soft:#6ee7c8; --gold:#f5c26b;
+    --warn:#ff6b6b; --muted:#6b7d76; --line:#1e2c27; --text:#d9efe8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+       min-height:100vh;padding:24px;display:flex;flex-direction:column;gap:22px;
+       max-width:860px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .logo{font-size:1.6rem;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  h1{font-size:1.25rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  .sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+  .tag{display:inline-block;background:var(--panel);border:1px solid var(--teal);color:var(--teal-soft);
+       padding:4px 12px;border-radius:20px;font-size:.7rem;letter-spacing:.05em;margin-left:auto}
+
+  .hero{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;
+        display:flex;flex-direction:column;gap:12px}
+  .hero h2{font-size:1.5rem;color:var(--gold);line-height:1.25}
+  .hero p{color:var(--muted);line-height:1.6;font-size:.9rem}
+
+  .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .badge{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+         padding:10px 14px;font-size:.78rem;color:var(--teal-soft);flex:1;min-width:150px}
+  .badge b{display:block;color:var(--text);margin-bottom:3px}
+
+  .messy{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;
+         display:flex;flex-direction:column;gap:12px}
+  .messy label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+           border-radius:10px;padding:14px;font-size:.9rem;resize:vertical;min-height:90px;
+           font-family:inherit}
+  textarea:focus{outline:none;border-color:var(--teal)}
+  .row{display:flex;gap:10px;align-items:center}
+  button{background:var(--teal);color:#06251c;border:none;padding:12px 22px;border-radius:10px;
+         font-size:.85rem;font-weight:700;cursor:pointer;letter-spacing:.05em;text-transform:uppercase}
+  button:hover{background:var(--teal-soft)}
+  .hint{color:var(--muted);font-size:.72rem}
+
+  .output{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:20px;
+          display:none;flex-direction:column;gap:12px}
+  .output.show{display:flex}
+  .output h3{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .idea{background:var(--panel);border-left:3px solid var(--teal);border-radius:8px;
+        padding:12px 14px;font-size:.85rem;line-height:1.5}
+  .idea b{color:var(--teal-soft)}
+  .idea .why{color:var(--muted);font-size:.75rem;margin-top:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🧠</span>
+  <div>
+    <h1>ADHD AI</h1>
+    <div class="sub">the brain that can't sleep</div>
+  </div>
+  <span class="tag">⚡ runs on 2 hrs sleep + coffee</span>
+</header>
+
+<section class="hero">
+  <h2>Give it one messy idea.<br>Get back ten wild ones.</h2>
+  <p>Every other AI plays it safe. This one's powered by the brain that can't turn off —
+     it thinks in eight lanes at once, jumps ahead of the curve, and spots the angle
+     nobody else saw coming. Boring? Never heard of it.</p>
+  <div class="badges">
+    <div class="badge"><b>8 lanes at once</b>crosses ideas normal minds keep separate</div>
+    <div class="badge"><b>Sees 3 moves ahead</b>spots the pattern before it forms</div>
+    <div class="badge"><b>Spits wild concepts</b>not sensible — <i>sparking</i></div>
+  </div>
+</section>
+
+<section class="messy">
+  <label for="input">Drop one messy idea 👇</label>
+  <textarea id="input" placeholder="e.g. a money-back guarantee that also catches scammers..."></textarea>
+  <div class="row">
+    <button onclick="spark()">⚡ Spark it</button>
+    <span class="hint">it'll come back caffeinated</span>
+  </div>
+</section>
+
+<section class="output" id="output">
+  <h3>🧠 what the wild brain came back with</h3>
+  <div id="ideas"></div>
+</section>
+
+<script>
+  // the 8-lane brain — preloaded with the energy this morning ran on
+  const bank = [
+    { t:"The double-net", why:"Same trap catches the thief AND pays the victim. Two wins off one door." },
+    { t:"The Golden Turd Stamp", why:"The scammer's own cynicism is the tripwire. He skims past the fine print, walks right in." },
+    { t:"Two skins, one door", why:"The front door is trust for the honest; the fine print is the snare for the crook. Same text, two outcomes." },
+    { t:"The dimmer-switch brew", why:"Coffee doesn't wake the wild brain — it calms it. Use the calm to aim the chaos." },
+    { t:"The unfiltered engine", why:"2 hours of sleep + coffee = pattern vision. Don't medicate the spark; point it." }
+  ];
+
+  function spark(){
+    const input = document.getElementById('input').value.trim();
+    const ideas = document.getElementById('ideas');
+    const out = document.getElementById('output');
+
+    // mix the seed idea in, then pull 3 wild takes
+    const seed = { t: input || "some messy idea", why:"your seed — this is where it starts." };
+    const pool = [seed, ...bank.sort(()=>Math.random()-0.5)].slice(0,4);
+
+    ideas.innerHTML = pool.map(i => `
+      <div class="idea">
+        <b>🧠 ${i.t}</b>
+        <div class="why">${i.why}</div>
+      </div>`).join('');
+
+    out.classList.add('show');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Membership</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --danger: #f87171;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 520px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back {
+    display: inline-block; margin-bottom: 16px; cursor: pointer;
+    color: var(--muted); font-size: 13px; text-decoration: none;
+  }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  /* Current membership status banner */
+  .status-banner {
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .status-banner.free { background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); }
+  .status-banner.plus { background: rgba(45,212,191,0.08); border: 1px solid rgba(45,212,191,0.4); }
+  .status-banner.pro { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.4); }
+
+  .status-icon { font-size: 28px; flex-shrink: 0; }
+  .status-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+  .status-name { font-size: 18px; font-weight: 800; margin-top: 2px; }
+  .status-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  .billing-chip {
+    margin-left: auto; font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: 20px; white-space: nowrap;
+  }
+  .billing-chip.active { background: rgba(74,222,128,0.15); color: var(--green); }
+  .billing-chip.past_due { background: rgba(251,191,36,0.15); color: var(--gold); }
+  .billing-chip.canceled { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+  /* Plan cards */
+  .plans { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+
+  .plan {
+    display: flex; align-items: center; gap: 14px; padding: 16px;
+    border-radius: 14px; cursor: pointer; position: relative;
+    background: rgba(0,0,0,0.25); border: 1px solid var(--panel-border);
+    transition: all 0.2s;
+  }
+  .plan:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .plan.selected { border-color: var(--teal); box-shadow: 0 0 14px rgba(45,212,191,0.25); }
+  .plan.current { border-color: var(--green); }
+
+  .plan-radio {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--muted); display: flex; align-items: center; justify-content: center;
+  }
+  .plan.selected .plan-radio, .plan.current .plan-radio {
+    border-color: var(--teal);
+  }
+  .plan.selected .plan-radio::after, .plan.current .plan-radio::after {
+    content: ''; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--teal);
+  }
+
+  .plan-info { flex: 1; }
+  .plan-name { font-weight: 700; font-size: 15px; }
+  .plan-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .plan-price { text-align: right; flex-shrink: 0; }
+  .plan-amount { font-size: 18px; font-weight: 800; }
+  .plan-period { font-size: 11px; color: var(--muted); }
+
+  .current-tag {
+    position: absolute; top: -9px; right: 14px; font-size: 10px; font-weight: 800;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    padding: 3px 9px; border-radius: 10px; letter-spacing: 0.5px;
+  }
+
+  /* Card form */
+  .card-box {
+    background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border);
+    border-radius: 14px; padding: 18px; margin-bottom: 16px;
+  }
+  .card-box h3 {
+    font-size: 13px; color: var(--muted); margin-bottom: 14px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input {
+    width: 100%; padding: 11px 13px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .msg.info { background: rgba(45,212,191,0.10); color: var(--teal); display: block; }
+
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary { background: rgba(0,0,0,0.3); color: var(--text); border: 1px solid var(--panel-border); }
+  .btn-danger { background: rgba(248,113,113,0.15); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+
+  /* Invoices */
+  .inv-title { font-size: 12px; color: var(--muted); margin: 18px 0 10px; letter-spacing: 1px; text-transform: uppercase; }
+  .invoice {
+    display: flex; align-items: center; gap: 12px; padding: 11px 14px;
+    background: rgba(0,0,0,0.2); border: 1px solid var(--panel-border);
+    border-radius: 10px; margin-bottom: 8px; font-size: 13px;
+  }
+  .invoice .inv-date { color: var(--muted); }
+  .invoice .inv-plan { font-weight: 600; }
+  .invoice .inv-amount { margin-left: auto; font-weight: 700; }
+  .invoice .inv-status { font-size: 11px; font-weight: 700; }
+  .inv-status.paid { color: var(--green); }
+  .inv-status.pending { color: var(--gold); }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(74,222,128,0.06); border: 1px solid rgba(74,222,128,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">👽</div>
+    <h1>MEMBERSHIP COMMAND</h1>
+    <p>Pick your crew tier · Billing & Invoices</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="goBack()">← Back to Command Center</a>
+
+    <!-- CURRENT STATUS BANNER -->
+    <div id="status-banner" class="status-banner free">
+      <div class="status-icon" id="status-icon">🌱</div>
+      <div>
+        <div class="status-label">Current Plan</div>
+        <div class="status-name" id="status-name">Free Cadet</div>
+        <div class="status-sub" id="status-sub">Join a tier to unlock your full alien power.</div>
+      </div>
+      <div class="billing-chip" id="billing-chip">active</div>
+    </div>
+
+    <div id="billing-msg" class="msg"></div>
+
+    <!-- PLAN SELECTION -->
+    <div class="plans" id="plans">
+      <div class="plan" data-plan="free" onclick="selectPlan('free')">
+        <div class="plan-radio"></div>
+        <div class="plan-info">
+          <div class="plan-name">Free Cadet</div>
+          <div class="plan-desc">Profile, basic browsing, 1K view tier</div>
+        </div>
+        <div class="plan-price"><div class="plan-amount">$0</div><div class="plan-period">forever</div></div>
+      </div>
+
+      <div class="plan" data-plan="plus" onclick="selectPlan('plus')">
+        <div class="plan-radio"></div>
+        <div class="plan-info">
+          <div class="plan-name">Plus Crew</div>
+          <div class="plan-desc">No limits, priority views, early drops</div>
+        </div>
+        <div class="plan-price"><div class="plan-amount">$9.99</div><div class="plan-period">/month</div></div>
+      </div>
+
+      <div class="plan" data-plan="pro" onclick="selectPlan('pro')">
+        <div class="plan-radio"></div>
+        <div class="plan-info">
+          <div class="plan-name">Pro Captain</div>
+          <div class="plan-desc">100K payout priority, revenue share boost</div>
+        </div>
+        <div class="plan-price"><div class="plan-amount">$19.99</div><div class="plan-period">/month</div></div>
+      </div>
+    </div>
+
+    <!-- PAYMENT CARD FORM (hidden for free) -->
+    <div id="card-box" class="card-box" style="display:none;">
+      <h3>💳 Payment Card</h3>
+      <div class="field">
+        <label>Cardholder Name</label>
+        <input type="text" id="card-name" placeholder="Zorblax The Conqueror">
+      </div>
+      <div class="field">
+        <label>Card Number</label>
+        <input type="text" id="card-number" placeholder="4242 4242 4242 4242" maxlength="19">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Expiry</label>
+          <input type="text" id="card-exp" placeholder="MM/YY" maxlength="5">
+        </div>
+        <div class="field">
+          <label>CVC</label>
+          <input type="text" id="card-cvc" placeholder="123" maxlength="4">
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTION BUTTON -->
+    <button class="btn" id="billing-btn" onclick="handleBilling()">Select a Plan</button>
+    <button class="btn btn-secondary" id="cancel-btn" style="display:none;" onclick="handleCancel()">Cancel Subscription</button>
+
+    <!-- INVOICES -->
+    <div class="inv-title">Invoice History</div>
+    <div id="invoices"></div>
+
+    <div class="secure-note">🔐 Demo billing stores masked card data locally. Production uses Stripe/Firebase — card digits never touch your server.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Billing hosted in the Andromeda cluster</div>
+</div>
+
+<script>
+  // ============ PLANS ============
+  const PLANS = {
+    free: { name: 'Free Cadet', price: 0, period: 'forever', icon: '🌱',
+            desc: 'Profile, basic browsing, 1K view tier' },
+    plus: { name: 'Plus Crew', price: 9.99, period: '/month', icon: '🚀',
+            desc: 'No limits, priority views, early drops' },
+    pro:  { name: 'Pro Captain', price: 19.99, period: '/month', icon: '👑',
+            desc: '100K payout priority, revenue share boost' }
+  };
+
+  const USERS_KEY = 'afn_users';
+  const SESSION_KEY = 'afn_session';
+  const INVOICES_KEY = 'afn_invoices';
+
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+  function getInvoices(email) {
+    try {
+      const all = JSON.parse(localStorage.getItem(INVOICES_KEY)) || {};
+      return all[email] || [];
+    } catch { return []; }
+  }
+  function saveInvoices(email, list) {
+    const all = JSON.parse(localStorage.getItem(INVOICES_KEY)) || {};
+    all[email] = list;
+    localStorage.setItem(INVOICES_KEY, JSON.stringify(all));
+  }
+
+  let selectedPlan = 'free';
+
+  // ============ INIT ============
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('billing-msg').className = 'msg error';
+      document.getElementById('billing-msg').textContent = 'You must be logged in to manage billing.';
+      return;
+    }
+    renderStatus(session);
+    renderPlans(session);
+    renderInvoices(session);
+  }
+
+  function renderStatus(session) {
+    const user = getUsers()[session.email];
+    const plan = user.plan || 'free';
+    const status = user.billingStatus || 'active';
+    const banner = document.getElementById('status-banner');
+    const chip = document.getElementById('billing-chip');
+
+    banner.className = 'status-banner ' + (plan === 'free' ? 'free' : plan);
+    document.getElementById('status-icon').textContent = PLANS[plan].icon;
+    document.getElementById('status-name').textContent = PLANS[plan].name;
+    document.getElementById('status-sub').textContent = user.billingStatus === 'canceled'
+      ? 'Canceled — ends ' + (user.planEndsAt || 'soon') + '. Rejoin anytime.'
+      : PLANS[plan].desc + ' · ' + PLANS[plan].amount$();
+
+    chip.textContent = status;
+    chip.className = 'billing-chip ' + (status === 'active' ? 'active' : status);
+
+    document.getElementById('cancel-btn').style.display = (plan !== 'free' && status === 'active') ? 'block' : 'none';
+  }
+
+  function renderPlans(session) {
+    const user = getUsers()[session.email];
+    const current = user.plan || 'free';
+    document.querySelectorAll('.plan').forEach(el => {
+      const p = el.dataset.plan;
+      el.classList.toggle('selected', p === selectedPlan);
+      el.classList.toggle('current', p === current);
+      const tag = el.querySelector('.current-tag');
+      if (p === current && !tag) {
+        const t = document.createElement('span');
+        t.className = 'current-tag';
+        t.textContent = 'CURRENT';
+        el.appendChild(t);
+      } else if (p !== current && tag) {
+        tag.remove();
+      }
+    });
+
+    // Show/hide card form + button state
+    const cardBox = document.getElementById('card-box');
+    const btn = document.getElementById('billing-btn');
+    if (selectedPlan === 'free') {
+      cardBox.style.display = 'none';
+      btn.textContent = current === 'free' ? 'You\'re on Free — Nothing to Change' : 'Downgrade to Free';
+    } else {
+      cardBox.style.display = 'block';
+      const switching = current !== selectedPlan;
+      btn.textContent = switching
+        ? (current === 'free' ? 'Upgrade to ' + PLANS[selectedPlan].name : 'Switch to ' + PLANS[selectedPlan].name)
+        : 'Update Payment Method';
+    }
+  }
+
+  function renderInvoices(session) {
+    const box = document.getElementById('invoices');
+    const invoices = getInvoices(session.email);
+    if (!invoices.length) {
+      box.innerHTML = '<div class="invoice"><span class="inv-date" style="margin:0 auto">No invoices yet — every alien starts at zero.</span></div>';
+      return;
+    }
+    box.innerHTML = invoices.slice().reverse().map(inv => {
+      const statusClass = inv.status === 'paid' ? 'paid' : 'pending';
+      return '<div class="invoice">' +
+        '<span class="inv-date">' + inv.date + '</span>' +
+        '<span class="inv-plan">' + PLANS[inv.plan].name + '</span>' +
+        '<span class="inv-amount">$' + PLANS[inv.plan].price.toFixed(2) + '</span>' +
+        '<span class="inv-status ' + statusClass + '">' + inv.status + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  // ============ PLAN SELECTION ============
+  function selectPlan(plan) {
+    const session = getSession();
+    if (!session) return;
+    selectedPlan = plan;
+    renderPlans(session);
+    clearMsg();
+  }
+
+  // ============ BILLING ACTION ============
+  function handleBilling() {
+    const session = getSession();
+    if (!session) return;
+    const user = getUsers()[session.email];
+
+    if (selectedPlan === 'free') {
+      // Downgrade or confirm free
+      const wasPaid = user.plan && user.plan !== 'free';
+      user.plan = 'free';
+      user.billingStatus = wasPaid ? 'canceled' : 'active';
+      user.planEndsAt = wasPaid ? 'end of billing period' : undefined;
+      saveUsers(getUsers());
+      if (wasPaid) addInvoice(session.email, 'free', 'canceled');
+      selectedPlan = 'free';
+      renderStatus(session); renderPlans(session); renderInvoices(session);
+      showMsg('success', wasPaid ? 'Downgraded to Free Cadet. 🌱' : 'You\'re all set on the free tier.');
+      return;
+    }
+
+    // Validate card
+    const name = document.getElementById('card-name').value.trim();
+    const number = document.getElementById('card-number').value.replace(/\s/g, '');
+    const exp = document.getElementById('card-exp').value.trim();
+    const cvc = document.getElementById('card-cvc').value.trim();
+
+    if (!name) return showMsg('error', 'Enter the cardholder name.');
+    if (number.length < 13) return showMsg('error', 'That card number looks incomplete.');
+    if (!/^\d{2}\/\d{2}$/.test(exp)) return showMsg('error', 'Expiry must be MM/YY.');
+    if (cvc.length < 3) return showMsg('error', 'Enter a valid CVC.');
+
+    const cardLast4 = number.slice(-4);
+
+    // Upgrade / switch
+    const wasFree = !user.plan || user.plan === 'free';
+    user.plan = selectedPlan;
+    user.billingStatus = 'active';
+    user.cardLast4 = cardLast4;
+    user.planEndsAt = undefined;
+    saveUsers(getUsers());
+
+    // Create invoice
+    addInvoice(session.email, selectedPlan, 'paid');
+    renderStatus(session); renderPlans(session); renderInvoices(session);
+
+    // Reset card fields for safety
+    document.getElementById('card-number').value = '';
+    document.getElementById('card-exp').value = '';
+    document.getElementById('card-cvc').value = '';
+
+    showMsg('success', (wasFree ? 'Welcome to ' : 'Switched to ') + PLANS[selectedPlan].name +
+      '! 🎉 Card ending ' + cardLast4 + ' on file.');
+  }
+
+  function handleCancel() {
+    const session = getSession();
+    if (!session) return;
+    if (!confirm('Cancel your subscription? You\'ll keep access until the end of the billing period.')) return;
+
+    const user = getUsers()[session.email];
+    user.billingStatus = 'canceled';
+    user.planEndsAt = 'end of billing period';
+    saveUsers(getUsers());
+    addInvoice(session.email, user.plan, 'canceled');
+    renderStatus(session); renderPlans(session); renderInvoices(session);
+    showMsg('info', 'Subscription canceled. You\'ll drop to Free at the end of the period.');
+  }
+
+  // ============ HELPERS ============
+  function addInvoice(email, plan, status) {
+    const invoices = getInvoices(email);
+    const d = new Date();
+    invoices.push({
+      date: d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
+      plan: plan,
+      status: status
+    });
+    saveInvoices(email, invoices);
+  }
+
+  PLANS.free.amount$ = function() { return '$0'; };
+  PLANS.plus.amount$ = function() { return '$9.99'; };
+  PLANS.pro.amount$ = function() { return '$19.99'; };
+
+  function showMsg(type, text) {
+    const el = document.getElementById('billing-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+  function clearMsg() {
+    const el = document.getElementById('billing-msg');
+    el.textContent = '';
+    el.className = 'msg';
+  }
+  function goBack() { history.back(); }
+
+  // Auto-format card number with spaces
+  document.getElementById('card-number').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 16);
+    e.target.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
+  document.getElementById('card-exp').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+    e.target.value = v;
+  });
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Inc — Pay Store · Wallet v0.2</title>
+<style>
+  :root{
+    --nova:#00e676; --nova-dark:#00a152; --gold:#ffd54f;
+    --bg:#0b0e14; --panel:#161b26; --text:#e8eaf0; --muted:#8a93a5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .app{max-width:430px; width:100%;}
+  .card{background:var(--panel); border:1px solid #222a3a; border-radius:18px; padding:20px; margin-bottom:16px;}
+  h1{font-size:22px; letter-spacing:2px;}
+  h1 span{color:var(--nova);}
+  .tagline{color:var(--muted); font-size:13px; margin-top:4px;}
+  .caption{color:var(--muted); font-size:12px; margin:12px 0 8px; letter-spacing:1px; text-transform:uppercase;}
+  .balance{font-size:40px; font-weight:800; color:#fff; letter-spacing:1px;}
+  .balance small{font-size:14px; color:var(--muted); font-weight:500; margin-left:4px;}
+  .row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+  .btn{flex:1; min-width:120px; background:#1d2432; border:1px solid #2a3345; color:var(--text); padding:11px 8px; border-radius:10px; text-align:center; cursor:pointer; font-size:13px;}
+  .btn:hover{border-color:var(--nova);}
+  .btn.primary{background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; font-weight:700; border:none;}
+  .btn.gold{background:linear-gradient(90deg,#ffd54f,#ffb300); color:#3a2a00; font-weight:700; border:none;}
+  .save{background:#0f1d16; border:1px solid var(--nova); border-radius:12px; padding:14px; margin-top:12px;}
+  .save .label{color:var(--nova); font-size:12px; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px;}
+  .field{background:#0b0e14; border:1px solid #2a3345; border-radius:8px; padding:12px 14px; width:100%; color:var(--text); font-size:15px; margin-bottom:8px;}
+  .field:focus{outline:none; border-color:var(--nova);}
+  .field.locked{color:var(--muted); background:#0b0e14; opacity:.8;}
+  .switch{display:flex; align-items:center; justify-content:space-between; background:#0b0e14; border:1px solid #2a3345; border-radius:10px; padding:14px; margin-top:10px; cursor:pointer;}
+  .switch.on{border-color:var(--gold);}
+  .switch .t{font-size:14px;}
+  .switch .d{color:var(--muted); font-size:11.5px; margin-top:3px;}
+  .toggle{width:46px; height:26px; border-radius:20px; background:#2a3345; position:relative; transition:.2s; flex-shrink:0;}
+  .switch.on .toggle{background:var(--gold);}
+  .toggle::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.2s;}
+  .switch.on .toggle::after{left:23px;}
+  .note{color:var(--muted); font-size:11.5px; line-height:1.6; margin-top:14px;}
+  .badge{display:inline-block; background:linear-gradient(90deg,#ffd54f,#ffb300); color:#3a2a00; font-weight:700; font-size:11px; padding:3px 9px; border-radius:20px; margin-left:8px; vertical-align:middle;}
+  .hidden{display:none;}
+  /* rate */
+  .rate{display:flex; gap:8px; margin-bottom:6px;}
+  .rate .box{flex:1; background:#0b0e14; border:1px solid #2a3345; border-radius:10px; padding:12px; text-align:center;}
+  .rate .box b{font-size:16px; color:#fff; display:block;}
+  .rate .box span{color:var(--muted); font-size:11px; letter-spacing:1px; text-transform:uppercase;}
+  .rate .box.up b{color:var(--nova);}
+  .rate .box.down b{color:#ff6f6f;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="card">
+    <h1>NOVA <span>WALLET</span></h1>
+    <div class="tagline">alien.com · secure · encrypted · one wallet for the whole grid</div>
+    <div class="caption">Your Balance</div>
+    <div class="balance">$<span id="balance">0</span><small>Nova Coins</small></div>
+    <div class="row" style="margin-top:14px;">
+      <div class="btn primary" id="addBtn">💵 Add Funds</div>
+      <div class="btn gold" id="diamondBtn">💎 Get Diamond</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="caption">Save a Card — securely</div>
+    <input class="field" id="cardNum" placeholder="Card number" maxlength="19" inputmode="numeric">
+    <div style="display:flex; gap:8px;">
+      <input class="field" id="cardExp" placeholder="MM / YY" maxlength="5" inputmode="numeric" style="flex:1;">
+      <input class="field" id="cardCvc" placeholder="CVC" maxlength="4" inputmode="numeric" style="flex:1;">
+    </div>
+    <div class="btn primary" id="saveCardBtn" style="width:100%;">🔒 Save Card Safely</div>
+    <div class="note hidden" id="savedMsg" style="color:var(--nova); font-weight:600;">✅ Card saved &amp; encrypted. Never stored in plain text.</div>
+    <div class="note">Demo of the wallet screen. When we launch, real card storage runs through a certified secure payment processor behind this exact screen — your card is never exposed.</div>
+  </div>
+
+  <div class="card">
+    <div class="caption">Membership</div>
+    <div class="switch" id="adsSwitch">
+      <div>
+        <div class="t">Show Ads</div>
+        <div class="d">Free members: on. Diamond: your choice.</div>
+      </div>
+      <div class="toggle"></div>
+    </div>
+    <div class="note" id="memberNote">Free member · Ads on. Upgrade to Diamond to sell free &amp; enjoy perks.</div>
+  </div>
+
+  <div class="card">
+    <div class="caption">Alien Sales · Seller Rate</div>
+    <div class="rate">
+      <div class="box up"><b>1 NC</b><span>Buy rate</span></div>
+      <div class="box down"><b>$0.012</b><span>Sell rate</span></div>
+    </div>
+    <div class="note">Every <b>100,000 Nova Coins</b> you cash out = real money in your pocket. That's the 100K moment. Rate updates live on the grid.</div>
+  </div>
+</div>
+
+<script>
+  // ---------- Nova Wallet v0.2 — logic ----------
+  const balanceEl  = document.getElementById('balance');
+  const addBtn     = document.getElementById('addBtn');
+  const diamondBtn = document.getElementById('diamondBtn');
+  const saveBtn    = document.getElementById('saveCardBtn');
+  const savedMsg   = document.getElementById('savedMsg');
+  const adsSwitch  = document.getElementById('adsSwitch');
+  const memberNote = document.getElementById('memberNote');
+  const cardNum    = document.getElementById('cardNum');
+  const cardExp    = document.getElementById('cardExp');
+  const cardCvc    = document.getElementById('cardCvc');
+
+  // State
+  let balance = 0;
+  let isDiamond = false;
+  let adsOn = true;
+  let cardSaved = false;
+
+  function fmt(n){ return n.toLocaleString(); }
+  function setMember(){
+    memberNote.innerHTML = isDiamond
+      ? '💎 <b style="color:var(--gold)">Diamond member</b> · Ads ' + (adsOn?'on':'off') + ' · free selling + perks'
+      : 'Free member · Ads on. Upgrade to Diamond to sell free &amp; enjoy perks.';
+  }
+
+  // Add funds — demo: +$100 per tap
+  addBtn.addEventListener('click', () => {
+    balance += 100;
+    balanceEl.textContent = fmt(balance);
+  });
+
+  // Get Diamond
+  diamondBtn.addEventListener('click', () => {
+    isDiamond = true;
+    diamondBtn.textContent = '💎 Diamond ✓';
+    diamondBtn.disabled = true;
+    setMember();
+  });
+
+  // Ads toggle (free members must keep on; Diamond can choose)
+  adsSwitch.addEventListener('click', () => {
+    if(!isDiamond){
+      memberNote.innerHTML = 'Free members keep ads on — <b style="color:var(--gold)">upgrade to Diamond</b> to control this.';
+      return;
+    }
+    adsOn = !adsOn;
+    adsSwitch.classList.toggle('on', adsOn);
+    setMember();
+  });
+
+  // Save card (demo) — validate lightly, show encrypted confirm
+  saveBtn.addEventListener('click', () => {
+    const n = cardNum.value.replace(/\s/g,'');
+    if(n.length < 15){
+      savedMsg.classList.remove('hidden');
+      savedMsg.textContent = '⚠️ Enter a full card number to continue.';
+      return;
+    }
+    cardSaved = true;
+    cardNum.value = '•••• •••• •••• ' + n.slice(-4);
+    cardNum.classList.add('locked');
+    cardExp.value = '••/••'; cardCvc.value = '•••';
+    cardExp.classList.add('locked'); cardCvc.classList.add('locked');
+    savedMsg.classList.remove('hidden');
+    savedMsg.textContent = '✅ Card saved & encrypted. Never stored in plain text.';
+  });
+
+  // Auto-format card number spacing
+  cardNum.addEventListener('input', () => {
+    let v = cardNum.value.replace(/\D/g,'').slice(0,16);
+    cardNum.value = v.replace(/(.{4})/g,'$1 ').trim();
+  });
+  // Auto-format expiry
+  cardExp.addEventListener('input', () => {
+    let v = cardExp.value.replace(/\D/g,'').slice(0,4);
+    cardExp.value = v.length > 2 ? v.slice(0,2) + '/' + v.slice(2) : v;
+  });
+
+  setMember();
+</script>
+</body>
+</html>

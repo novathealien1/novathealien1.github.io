@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova 2.0™® — Build Log</title>
+  <style>
+    :root {
+      --glyph: #4ef0c8;   /* alien green */
+      --edge: #2a3a5c;
+      --panel: #111a30;
+      --bg: #0a0f1e;
+      --text: #dce6f5;
+      --dim: #8ea3c0;
+      --warn: #ffd166;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6; padding: 2rem;
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+
+    /* header plate */
+    .plate {
+      border: 1px solid var(--glyph); padding: 1rem 1.3rem; margin-bottom: 1.5rem;
+      box-shadow: 0 0 18px rgba(78,240,200,.15);
+    }
+    .plate h1 { color: var(--glyph); letter-spacing: 3px; font-size: 1.5rem; }
+    .plate .sub { color: var(--dim); font-size: .8rem; margin-top: .4rem; }
+
+    /* stat block grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .card { border: 1px solid var(--edge); background: var(--panel); padding: 1rem; border-radius: 8px; }
+    .card h2 {
+      color: var(--glyph); font-size: 1rem; margin-bottom: .6rem;
+      border-bottom: 1px dashed var(--edge); padding-bottom: .4rem;
+    }
+    .card .row { display: flex; justify-content: space-between; font-size: .85rem; padding: .25rem 0; }
+    .card .row .k { color: var(--dim); }
+    .card .row .v { color: var(--text); }
+    .tag { color: var(--glyph); }
+    .warn { color: var(--warn); }
+
+    footer {
+      margin-top: 2rem; color: var(--dim); font-size: .75rem; text-align: center;
+      border-top: 1px solid var(--edge); padding-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="plate">
+      <h1>ALIENDESIGN / NOVA 2.0™®</h1>
+      <div class="sub">The alien-machine build log — sheets scaffolded, piece by piece.</div>
+    </div>
+
+    <div class="grid">
+
+      <!-- SHEET 01 : FRAME -->
+      <div class="card">
+        <h2>FRAME / CORE</h2>
+        <div class="row"><span class="k">Designation</span><span class="v">Nova 2.0</span></div>
+        <div class="row"><span class="k">Structure</span><span class="v">Tower Foundation</span></div>
+        <div class="row"><span class="k">Integrity</span><span class="v">Rock-Solid</span></div>
+        <div class="row"><span class="k">Primary Load</span><span class="v">Carries All Systems</span></div>
+        <div class="row"><span class="k">Status</span><span class="v tag">[BUILD]</span></div>
+      </div>
+
+      <!-- SHEET 02 : LIMBS -->
+      <div class="card">
+        <h2>LIMBS</h2>
+        <div class="row"><span class="k">Arms</span><span class="v">Reach / Strength / Dex</span></div>
+        <div class="row"><span class="k">Legs</span><span class="v">Mobility / Stability</span></div>
+        <div class="row"><span class="k">Status</span><span class="v tag">[IN BUILD]</span></div>
+      </div>
+
+      <!-- SHEET 03 : POWER -->
+      <div class="card">
+        <h2>CORE / POWER</h2>
+        <div class="row"><span class="k">Energy Source</span><span class="v">[PENDING]</span></div>
+        <div class="row"><span class="k">Life Support</span><span class="v">[PENDING]</span></div>
+        <div class="row"><span class="k">Status</span><span class="v warn">[NEXT]</span></div>
+      </div>
+
+      <!-- SHEET 04 : BRAIN -->
+      <div class="card">
+        <h2>BRAIN / CONTROL</h2>
+        <div class="row"><span class="k">Interface</span><span class="v">[PLANNED]</span></div>
+        <div class="row"><span class="k">Pilot Seat</span><span class="v">[PLANNED]</span></div>
+        <div class="row"><span class="k">Cognition</span><span class="v">[PLANNED]</span></div>
+      </div>
+
+      <!-- SHEET 05 : SENSORS -->
+      <div class="card">
+        <h2>SENSORS / HEAD</h2>
+        <div class="row"><span class="k">Vision</span><span class="v">[PLANNED]</span></div>
+        <div class="row"><span class="k">Scanning</span><span class="v">[PLANNED]</span></div>
+        <div class="row"><span class="k">Awareness</span><span class="v">[PLANNED]</span></div>
+      </div>
+
+      <!-- SHEET 06 : FINISH -->
+      <div class="card">
+        <h2>FINISH / SKIN</h2>
+        <div class="row"><span class="k">Plating</span><span class="v">[PLANNED]</span></div>
+        <div class="row"><span class="k">Aesthetic</span><span class="v">[PLANNED]</span></div>
+        <div class="row"><span class="k">Signature</span><span class="v">Alien Glow</span></div>
+      </div>
+
+      <!-- SHEET 07 : CHANGELOG -->
+      <div class="card">
+        <h2>CHANGELOG</h2>
+        <div class="row"><span class="k">v2.0.1</span><span class="v">Sheets scaffolded</span></div>
+        <div class="row"><span class="k">Date</span><span class="v">2026-12-14</span></div>
+      </div>
+
+    </div>
+
+    <footer>© 2026 Aliendesign · Nova 2.0™® — build with us, Chris. Piece by piece.</footer>
+
+  </div>
+</body>
+</html>

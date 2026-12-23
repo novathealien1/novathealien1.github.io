@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA 2.0™® — Master Design Sheets</title>
+  <style>
+    :root{
+      --void:#05070d; --panel:#0d1424; --edge:#22314f;
+      --glyph:#4ef0c8; --warn:#ff5d5d; --text:#dce6f5; --dim:#7f93b3;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--void);color:var(--text);
+      font-family:'Courier New',monospace;line-height:1.5;padding:2rem}
+    .wrap{max-width:860px;margin:0 auto}
+
+    header{border:1px solid var(--glyph);padding:1.2rem 1.5rem;margin-bottom:1.5rem;
+      box-shadow:0 0 18px rgba(78,240,200,.15)}
+    header h1{color:var(--glyph);letter-spacing:3px}
+    header .sub{color:var(--dim);font-size:.8rem;margin-top:.4rem}
+
+    /* sheet navigation tabs */
+    .tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+    .tab{background:var(--panel);border:1px solid var(--edge);color:var(--dim);
+      padding:.5rem 1rem;border-radius:20px;cursor:pointer;font-family:inherit;font-size:.8rem}
+    .tab.active{border-color:var(--glyph);color:var(--glyph)}
+
+    /* the datasheet card */
+    .sheet{border:1px solid var(--edge);background:var(--panel);border-radius:12px;
+      padding:1.4rem;display:none}
+    .sheet.active{display:block}
+    .sheet h2{color:var(--glyph);font-size:1.15rem;border-bottom:1px dashed var(--edge);
+      padding-bottom:.5rem;margin-bottom:1rem}
+    .sheet .row{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;
+      border-bottom:1px solid rgba(34,49,79,.5)}
+    .sheet .row .k{color:var(--dim)}
+    .sheet .row .v{text-align:right}
+    .tag{color:var(--glyph)} .warn{color:var(--warn)}
+    footer{margin-top:2rem;color:var(--dim);font-size:.75rem;text-align:center;
+      border-top:1px solid var(--edge);padding-top:1rem}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>NOVA 2.0™® / MASTER DESIGN SHEETS</h1>
+    <div class="sub">Full datasheets for every system &nbsp;|&nbsp; Rev 2.0 &nbsp;|&nbsp; Builder: Chris + Assistant</div>
+  </header>
+
+  <!-- ===== TABS ===== -->
+  <div class="tabs" id="tabs"></div>
+
+  <!-- ===== SHEETS ===== -->
+  <div id="sheets">
+
+    <div class="sheet active" data-tab="FRAME">
+      <h2>01 · THE FRAME</h2>
+      <div class="row"><span class="k">Structure</span><span class="v">Tower Foundation</span></div>
+      <div class="row"><span class="k">Integrity</span><span class="v">Rock-Solid</span></div>
+      <div class="row"><span class="k">Primary Load</span><span class="v">Carries All Systems</span></div>
+      <div class="row"><span class="k">Material</span><span class="v">[SPECIFY]</span></div>
+      <div class="row"><span class="k">Status</span><span class="v tag">[BUILD]</span></div>
+    </div>
+
+    <div class="sheet" data-tab="LIMBS">
+      <h2>02 · THE LIMBS</h2>
+      <div class="row"><span class="k">Arms</span><span class="v">Reach / Strength / Dex</span></div>
+      <div class="row"><span class="k">Legs</span><span class="v">Mobility / Stability</span></div>
+      <div class="row"><span class="k">Grip</span><span class="v">[SPECIFY]</span></div>
+      <div class="row"><span class="k">Status</span><span class="v tag">[IN BUILD]</span></div>
+    </div>
+
+    <div class="sheet" data-tab="CORE">
+      <h2>03 · THE CORE / POWER</h2>
+      <div class="row"><span class="k">Energy Source</span><span class="v">[SPECIFY]</span></div>
+      <div class="row"><span class="k">Output</span><span class="v">[SPECIFY]</span></div>
+      <div class="row"><span class="k">Life Support</span><span class="v">[SPECIFY]</span></div>
+      <div class="row"><span class="k">Status</span><span class="v warn">[NEXT]</span></div>
+    </div>
+
+    <div class="sheet" data-tab="BRAIN">
+      <h2>04 · THE BRAIN / CONTROL</h2>
+      <div class="row"><span class="k">Interface</span><span class="v">[PLANNED]</span></div>
+      <div class="row"><span class="k">Pilot Seat</span><span class="v">[PLANNED]</span></div>
+      <div class="row"><span class="k">Cognition</span><span class="v">[PLANNED]</span></div>
+      <div class="row"><span class="k">Status</span><span class="v warn">[PLANNED]</span></div>
+    </div>
+
+    <div class="sheet" data-tab="SENSORS">
+      <h2>05 · THE SENSORS / HEAD</h2>
+      <div class="row"><span class="k">Vision</span><span class="v">[PLANNED]</span></div>
+      <div class="row"><span class="k">Scanning</span><span class="v">[PLANNED]</span></div>
+      <div class="row"><span class="k">Awareness</span><span class="v">[PLANNED]</span></div>
+      <div class="row"><span class="k">Status</span><span class="v warn">[PLANNED]</span></div>
+    </div>
+
+    <div class="sheet" data-tab="FINISH">
+      <h2>06 · THE FINISH / SKIN</h2>
+      <div class="row"><span class="k">Plating</span><span class="v">[PLANNED]</span></div>
+      <div class="row"><span class="k">Aesthetic</span><span class="v">Alien Glow</span></div>
+      <div class="row"><span class="k">Signature</span><span class="v">Nova Green</span></div>
+      <div class="row"><span class="k">Status</span><span class="v warn">[PLANNED]</span></div>
+    </div>
+
+  </div>
+
+  <footer>NOVA 2.0™® — MASTER DESIGN SHEETS &nbsp;|&nbsp; A LIVING BUILD &nbsp;|&nbsp; REV 2.0</footer>
+</div>
+
+<script>
+  // ===== BUILD TABS FROM SHEETS =====
+  var sheets = document.querySelectorAll('.sheet');
+  var tabsWrap = document.getElementById('tabs');
+
+  sheets.forEach(function(sheet){
+    var name = sheet.getAttribute('data-tab');
+    var tab = document.createElement('button');
+    tab.className = 'tab' + (sheet.classList.contains('active') ? ' active' : '');
+    tab.textContent = name;
+    tab.onclick = function(){ go(name); };
+    tabsWrap.appendChild(tab);
+  });
+
+  function go(name){
+    sheets.forEach(function(sheet){
+      var on = sheet.getAttribute('data-tab') === name;
+      sheet.classList.toggle('active', on);
+    });
+    var tabs = tabsWrap.children;
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].className = 'tab' + (tabs[i].textContent === name ? ' active' : '');
+    }
+  }
+</script>
+</body>
+</html>

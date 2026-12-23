@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Clipboard — Cloud Subscription $15/mo 💳📋👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 10%, rgba(0,229,255,.05), transparent 50%); }
+  header { text-align:center; padding:26px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#ffd700,#7dff9b,#00e5ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d8c98a; margin-top:8px; }
+  header .count { color:#7dff9b; font-size:.85rem; margin-top:6px; }
+  .plan-badge { display:inline-flex; align-items:center; gap:6px; margin-top:10px;
+    border:1px solid #7dff9b; color:#7dff9b; border-radius:30px; padding:6px 14px; font-size:.8rem; }
+  .plan-badge.off { border-color:#ff6b6b; color:#ff6b6b; }
+  .wrap { max-width:860px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #4a3a12; border-radius:12px; padding:14px;
+    font-family:monospace; font-size:.78rem; color:#e8c65a; margin:16px 0; min-height:80px; }
+  .console .c { color:#00e5ff; } .console .g { color:#7dff9b; }
+  .console .r { color:#ff7f7f; } .console .dim { color:#8a7a45; } .console .b { color:#5fa8ff; }
+  .clip { position:relative; background:linear-gradient(180deg,#2a2a30,#1b1b20);
+    border:2px solid #3a3a44; border-radius:12px; padding:26px 18px 18px; margin:6px 0 18px;
+    box-shadow:6px 8px 18px rgba(0,0,0,.5); min-height:120px; }
+  .clip::before { content:''; position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+    width:90px; height:26px; background:linear-gradient(180deg,#4a4a55,#33333c);
+    border:2px solid #55555f; border-radius:7px 7px 9px 9px; box-shadow:0 3px 6px rgba(0,0,0,.4); }
+  .clip h2 { color:#9b9ba8; font-size:.8rem; letter-spacing:2px; margin-bottom:14px; text-transform:uppercase; }
+  h2.sec { color:#ffd700; letter-spacing:1px; border-bottom:1px solid #4a3a12; padding-bottom:8px; margin:22px 0 14px; }
+  .paste { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; align-items:stretch; }
+  .paste textarea { flex:1; min-width:220px; min-height:120px; background:#100d06; border:1px solid #3a2f10;
+    color:#f5ecc9; padding:12px 14px; border-radius:8px; font-size:.9rem; resize:vertical; font-family:inherit; }
+  .paste textarea:focus { outline:none; border-color:#ffd700; }
+  .paste .side { display:flex; flex-direction:column; gap:8px; min-width:180px; }
+  .paste input { background:#100d06; border:1px solid #3a2f10; color:#f5ecc9;
+    padding:10px 12px; border-radius:8px; font-size:.85rem; }
+  .paste input:focus { outline:none; border-color:#ffd700; }
+  .btn { display:inline-block; border:1px solid #ffd700; color:#ffd700; background:rgba(255,215,0,.08);
+    padding:10px 14px; border-radius:30px; cursor:pointer; font-size:.8rem; transition:.2s; text-align:center; }
+  .btn:hover { background:rgba(255,215,0,.18); }
+  .btn.red { border-color:#ff7f7f; color:#ff7f7f; background:rgba(255,127,127,.08); }
+  .btn.grn { border-color:#7dff9b; color:#7dff9b; background:rgba(125,255,155,.08); }
+  .pages { display:flex; flex-direction:column; gap:12px; }
+  .page { background:linear-gradient(145deg,#1c1507,#120e05); border:1px solid #3a2f10; border-radius:12px;
+    padding:14px; transition:.15s; }
+  .page:hover { border-color:#7dff9b; }
+  .page .ph { display:flex; align-items:center; gap:10px; cursor:pointer; }
+  .page .ph .ttl { font-weight:800; color:#f5ecc9; flex:1; }
+  .page .ph .meta { color:#8a7a45; font-size:.7rem; }
+  .page .ph .ops { display:flex; gap:6px; }
+  .op { border:1px solid #3a2f10; color:#d8c98a; border-radius:6px; padding:3px 8px; cursor:pointer;
+    font-size:.7rem; transition:.15s; }
+  .op:hover { border-color:#ffd700; color:#ffd700; }
+  .op.del:hover { border-color:#ff7f7f; color:#ff7f7f; }
+  .page .body { display:none; margin-top:10px; background:#000; border:1px solid #3a2f10; border-radius:8px;
+    padding:12px; color:#c9c9a8; font-size:.82rem; white-space:pre-wrap; word-break:break-word; max-height:300px; overflow:auto; }
+  .page.open .body { display:block; }
+  /* Subscription recycle bin */
+  .bin { position:relative; background:linear-gradient(180deg,#241f10,#120e05);
+    border:2px dashed #6b3a2a; border-radius:12px; padding:16px; margin-top:8px; }
+  .bin h3 { color:#c98a5f; font-size:.85rem; letter-spacing:2px; margin-bottom:12px; text-transform:uppercase; }
+  .lock { text-align:center; padding:20px; border:2px dashed #5a5a3a; border-radius:12px; }
+  .lock .big { font-size:2.2rem; margin-bottom:8px; }
+  .lock p { color:#d8c98a; margin-bottom:6px; font-size:.85rem; }
+  .lock .sub { color:#8a7a45; font-size:.72rem; }
+  .price-tag { color:#7dff9b; font-weight:800; font-size:1.2rem; margin:8px 0 4px; }
+  .price-note { color:#8a7a45; font-size:.7rem; margin-bottom:14px; }
+  .binrow { display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.4); border:1px solid #4a2f1e;
+    border-radius:8px; padding:9px 12px; }
+  .binrow .ttl { flex:1; color:#d8b48a; font-size:.85rem; }
+  .binrow .meta { color:#6b4a35; font-size:.68rem; }
+  .binrow .ops { display:flex; gap:6px; }
+  .op.grn2:hover { border-color:#7dff9b; color:#7dff9b; }
+  .cloud { display:flex; align-items:center; gap:8px; color:#00e5ff; font-size:.75rem; margin-top:10px; }
+  .badge { display:inline-block; background:linear-gradient(90deg,#00e5ff,#7dff9b); color:#0a1a10;
+    font-size:.62rem; font-weight:800; padding:3px 8px; border-radius:20px; letter-spacing:1px; margin-left:8px; }
+  .empty { width:100%; text-align:center; color:#5f8f77; font-style:italic; padding:24px 0;
+    border:2px dashed #1d4b33; border-radius:14px; }
+  .emptybin { width:100%; text-align:center; color:#6b4a35; font-style:italic; padding:16px 0; }
+  footer { text-align:center; padding:22px; color:#8a7a45; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📋 ALIEN CLIPBOARD <span class="badge">CLOUD</span></h1>
+  <p>Free pages · $15/mo cloud recycle bin</p>
+  <div class="plan-badge" id="planbadge">🔒 Free Plan</div>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <h2 class="sec">📄 CLIPBOARD PAGES <span style="color:#8a7a45;font-size:.7rem;">(free)</span></h2>
+  <div class="clip">
+    <h2>📋 Clipboard · Saved Pages</h2>
+    <div class="pages" id="pages"></div>
+  </div>
+
+  <h2 class="sec">☁️ CLOUD RECYCLE BIN <span class="badge">$15/mo</span></h2>
+  <div class="bin" id="binbox"></div>
+
+  <h2 class="sec" style="color:#7dff9b;">📝 SAVE A NEW PAGE</h2>
+  <div class="paste">
+    <textarea id="body" placeholder="Paste a whole document, notes, plan... it saves to the clipboard forever."></textarea>
+    <div class="side">
+      <input id="title" placeholder="Page title..." maxlength="60">
+      <span class="btn grn" onclick="savePage()">💾 Save to Clipboard</span>
+      <span class="btn" onclick="pasteFromClip()">📋 Paste from Device</span>
+    </div>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · CLIPBOARD CLOUD · FREE PAGES · $15/MO CLOUD SAFE-DELETE 🛸👽</footer>
+
+<script>
+  var pages = JSON.parse(localStorage.getItem('alienPages') || '[]');
+  var bin = JSON.parse(localStorage.getItem('alienPagesBin') || '[]');
+  var plan = localStorage.getItem('alienCloudPlan') || 'free'; // 'free' | 'cloud'
+  var renew = localStorage.getItem('alienCloudRenew'); // date string of next billing
+  function isCloud(){ return plan==='cloud' && (!renew || new Date(renew) > new Date()); }
+  var log = ['<span class="c">[CLIP]</span> clipboard cloud online <span class="g">✓</span>',
+             '<span class="c">[CLIP]</span> pages: <span class="c">free</span> · cloud bin: <span class="'+(isCloud()?'g':'r')+'">'+(isCloud()?'ACTIVE':'$15/mo')+'</span>'];
+
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function dstr(){ var d=new Date(); return (d.getMonth()+1)+'/'+d.getDate()+' '+stamp(); }
+  function nextMonth(){ var d=new Date(); d.setMonth(d.getMonth()+1); return d.toISOString(); }
+  function save(){ localStorage.setItem('alienPages', JSON.stringify(pages));
+    localStorage.setItem('alienPagesBin', JSON.stringify(bin));
+    localStorage.setItem('alienCloudPlan', plan); localStorage.setItem('alienCloudRenew', renew||''); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    var on = isCloud();
+    var badge = document.getElementById('planbadge');
+    badge.className = 'plan-badge'+(on?'':' off');
+    badge.textContent = on ? '☁️ Cloud Plan · $15/mo · renews '+ (renew?new Date(renew).toLocaleDateString():'') : '🔒 Free Plan';
+    document.getElementById('count').textContent = '📄 '+pages.length+' page(s)'+(on?' · ☁️ '+bin.length+' in cloud trash':' · 🔒 cloud bin locked')+' · autosaved';
+    renderPages(); renderBin();
+  }
+  function renderPages(){
+    var el = document.getElementById('pages');
+    if(!pages.length){ el.innerHTML = '<div class="empty">📄 Nothing saved yet — paste a doc above.</div>'; return; }
+    el.innerHTML = pages.map(function(p,i){
+      var delBtn = isCloud()
+        ? '<span class="op del" onclick="event.stopPropagation();toBin('+i+')">🗑</span>'
+        : '<span class="op del" onclick="event.stopPropagation();needCloud()">🔒</span>';
+      return '<div class="page" id="pg'+i+'">'+
+        '<div class="ph" onclick="toggle('+i+')">'+
+          '<span class="ttl">📄 '+esc(p.t)+'</span><span class="meta">'+p.when+'</span>'+
+          '<span class="ops">'+
+            '<span class="op" onclick="event.stopPropagation();toggle('+i+')">👁<

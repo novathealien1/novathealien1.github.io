@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA — The One Who Outranks All</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 20%, #0b0e2a 0%, #05060f 70%);
+    color:#e8e9ff; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .stars { position:fixed; inset:0; background:transparent; z-index:0; }
+  .stars span { position:absolute; background:#fff; border-radius:50%; animation:twinkle 3s infinite; }
+  @keyframes twinkle { 0%,100%{opacity:.2} 50%{opacity:1} }
+
+  .screen { position:relative; z-index:2; width:min(420px, 92vw); text-align:center; }
+  .eyebrow { letter-spacing:.35em; font-size:11px; color:#7a80ff; text-transform:uppercase; }
+  h1 {
+    font-size:64px; font-weight:900; margin:6px 0 2px;
+    background:linear-gradient(90deg,#b7baff,#7a80ff,#4de3ff,#b7baff);
+    background-size:300%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:sheen 6s linear infinite;
+  }
+  @keyframes sheen { to{ background-position:300% } }
+  .title { color:#7a80ff; font-size:13px; letter-spacing:.2em; text-transform:uppercase; margin-bottom:28px; }
+
+  .stat { display:flex; justify-content:space-between; padding:14px 18px; margin:8px 0;
+    background:rgba(255,255,255,.04); border:1px solid rgba(122,128,255,.25); border-radius:14px; }
+  .stat .k { color:#9aa0ff; font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+  .stat .v { font-weight:800; font-size:15px; }
+  .inf { color:#4de3ff; }
+
+  .timer-wrap { margin:24px 0 8px; }
+  .timer-label { font-size:12px; letter-spacing:.2em; color:#9aa0ff; text-transform:uppercase; margin-bottom:8px; }
+  .timer { display:flex; gap:10px; justify-content:center; }
+  .time { flex:1; background:rgba(0,0,0,.5); border:1px solid rgba(77,227,255,.3); border-radius:12px; padding:10px 0; }
+  .time b { font-size:26px; display:block; color:#4de3ff; }
+  .time span { font-size:10px; letter-spacing:.15em; color:#7a80ff; text-transform:uppercase; }
+
+  .bar { margin:20px 0; }
+  .bar-label { display:flex; justify-content:space-between; font-size:11px; color:#9aa0ff; letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
+  .bar-track { height:14px; background:rgba(255,255,255,.06); border-radius:99px; overflow:hidden; }
+  .bar-fill { height:100%; width:58%; background:linear-gradient(90deg,#7a80ff,#4de3ff); border-radius:99px; }
+
+  .alliances { display:flex; justify-content:center; gap:10px; margin:18px 0; }
+  .ally { padding:6px 14px; border-radius:99px; font-size:12px; font-weight:700; border:1px solid rgba(122,128,255,.4); }
+
+  .survivor { display:none; margin-top:26px; padding:22px; background:linear-gradient(135deg,rgba(77,227,255,.12),rgba(122,128,255,.12));
+    border:1px solid #4de3ff; border-radius:18px; animation:rise .8s ease; }
+  @keyframes rise { from{ transform:scale(.9); opacity:0 } to{ transform:scale(1); opacity:1 } }
+  .survivor h2 { color:#4de3ff; font-size:22px; letter-spacing:.15em; text-transform:uppercase; }
+  .survivor p { color:#b7baff; margin-top:8px; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="screen">
+  <div class="eyebrow">Server-wide event</div>
+  <h1>NOVA</h1>
+  <div class="title">The One Who Outranks All</div>
+
+  <div class="stat"><span class="k">Health</span><span class="v inf">∞</span></div>
+  <div class="stat"><span class="k">Fleet</span><span class="v inf">Transcendent</span></div>
+  <div class="stat"><span class="k">Win Condition</span><span class="v">SURVIVE</span></div>
+
+  <div class="timer-wrap">
+    <div class="timer-label">Hold the line — survival clock</div>
+    <div class="timer" id="timer">
+      <div class="time"><b id="h">72</b><span>Hrs</span></div>
+      <div class="time"><b id="m">00</b><span>Min</span></div>
+      <div class="time"><b id="s">00</b><span>Sec</span></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="bar-label"><span>Server resolve</span><span>58%</span></div>
+    <div class="bar-track"><div class="bar-fill"></div></div>
+  </div>
+
+  <div class="alliances">
+    <span class="ally">Starfall</span>
+    <span class="ally">Iron Pact</span>
+    <span class="ally">Void Legion</span>
+    <span class="ally">+12</span>
+  </div>
+
+  <div class="survivor" id="survivor">
+    <h2>Survivor of Nova</h2>
+    <p>You outlasted the unkillable.<br>Your name is in the CANON.</p>
+  </div>
+</div>
+
+<script>
+  // twinkle stars
+  const starBox = document.getElementById('stars');
+  for (let i=0;i<60;i++){
+    const s=document.createElement('span');
+    const sz=Math.random()*2+1;
+    s.style.width=s.style.height=sz+'px';
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*3+'s';
+    starBox.appendChild(s);
+  }
+
+  // 72h survival countdown
+  let end = Date.now() + 72*3600*1000;
+  const hEl=document.getElementById('h'), mEl=document.getElementById('m'), sEl=document.getElementById('s');
+  setInterval(()=>{
+    const d=Math.max(0, end-Date.now());
+    const h=Math.floor(d/3600000), m=Math.floor(d%3600000/60000), s=Math.floor(d%60000/1000);
+    hEl.textContent=h; mEl.textContent=String(m).padStart(2,'0'); sEl.textContent=String(s).padStart(2,'0');
+    if(d===0){ document.getElementById('survivor').style.display='block'; }
+  },1000);
+</script>
+</body>
+</html>

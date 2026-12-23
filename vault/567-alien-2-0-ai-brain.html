@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIEN 2.0 — AI BRAIN</title>
+<style>
+  :root{
+    --deep:#07110E; --deep2:#0B1A15; --teal:#2BE7C8; --green:#3DFF88;
+    --white:#EAFBF5; --muted:#7FA99B; --card:#0F221B;
+    --border:rgba(43,231,200,.2); --glow:0 0 24px rgba(43,231,200,.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--deep);color:var(--white);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;line-height:1.5;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:24px 20px 40px;}
+
+  /* HEADER */
+  .head{text-align:center;padding:24px 0 8px;}
+  .head .brain{font-size:54px;filter:drop-shadow(0 0 22px rgba(43,231,200,.55));}
+  .head h1{
+    font-size:clamp(28px,6vw,42px);font-weight:900;margin-top:8px;
+    background:linear-gradient(90deg,var(--teal),var(--green));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .head .status{
+    display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:7px 16px;
+    border:1px solid var(--border);border-radius:999px;color:var(--teal);font-size:13px;
+    background:rgba(43,231,200,.07);
+  }
+  .head .status .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  /* KNOWLEDGE STRIP */
+  .kb{
+    margin-top:22px;border:1px solid var(--border);border-radius:14px;background:var(--card);padding:16px 18px;
+  }
+  .kb h3{font-size:13px;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+  .kb .tags{display:flex;flex-wrap:wrap;gap:8px;}
+  .kb .tag{font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--border);color:var(--muted);}
+  .kb .tag.on{color:var(--deep);background:linear-gradient(90deg,var(--teal),var(--green));border-color:transparent;font-weight:700;}
+
+  /* CHAT BOX */
+  .chat{
+    margin-top:18px;border:1px solid var(--border);border-radius:18px;background:var(--deep2);
+    display:flex;flex-direction:column;height:440px;overflow:hidden;
+  }
+  .chat-head{
+    padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;
+    background:var(--card);
+  }
+  .chat-head .avatar{font-size:26px;}
+  .chat-head .name{font-size:15px;font-weight:700;}
+  .chat-head .state{font-size:12px;color:var(--muted);}
+  .chat-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;}
+  .msg{max-width:82%;padding:11px 15px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;}
+  .msg.bot{background:var(--card);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;}
+  .msg.user{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);font-weight:600;align-self:flex-end;border-bottom-right-radius:4px;}
+  .chat-input{display:flex;gap:10px;padding:14px;border-top:1px solid var(--border);background:var(--card);}
+  .chat-input input{
+    flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+    background:var(--deep);color:var(--white);font-size:14px;outline:none;
+  }
+  .chat-input input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(43,231,200,.15);}
+  .send-btn{
+    padding:12px 20px;border:none;border-radius:12px;cursor:pointer;font-weight:800;
+    background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);transition:all .15s ease;
+  }
+  .send-btn:hover{box-shadow:var(--glow);}
+
+  /* FOOTER / EMBED NOTE */
+  .foot{text-align:center;margin-top:20px;color:var(--muted);font-size:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="head">
+    <div class="brain">🧠👽</div>
+    <h1>ALIEN 2.0 BRAIN</h1>
+    <div class="status"><span class="dot"></span> BRAIN ONLINE · KNOWS THE FLEET</div>
+  </div>
+
+  <!-- KNOWLEDGE STRIP -->
+  <div class="kb">
+    <h3>🧠 Loaded Memory</h3>
+    <div class="tags">
+      <span class="tag on">Alien Tube</span>
+      <span class="tag on">100K = Money</span>
+      <span class="tag on">White Pages</span>
+      <span class="tag on">ZIPS UNZIPS™</span>
+      <span class="tag on">Membership</span>
+      <span class="tag on">The Lore</span>
+    </div>
+  </div>
+
+  <!-- CHAT BOX -->
+  <div class="chat">
+    <div class="chat-head">
+      <div class="avatar">👽</div>
+      <div>
+        <div class="name">NOVA — Alien 2.0 Brain</div>
+        <div class="state">Ask me anything about the empire</div>
+      </div>
+    </div>
+    <div class="chat-body" id="body">
+      <div class="msg bot">Hey, alien 👽 I'm Nova — the brain of the Alien 2.0 empire. Ask me about Alien Tube, the 100K = money rule, White Pages, ZIPS UNZIPS™, or how to join the fleet.</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="input" placeholder="Ask Nova anything...">
+      <button class="send-btn" onclick="send()">→</button>
+    </div>
+  </div>
+
+  <div class="foot">Alien 2.0 AI Brain · embed this on any page · 🛸</div>
+</div>
+
+<script>
+/* ============================================================
+   THE BRAIN'S KNOWLEDGE — the whole empire, baked in.
+   This is what makes it "know" everything you've built.
+   ============================================================ */
+const KNOWLEDGE = {
+  alienTube: "Alien Tube is the video engine of the empire. Aliens post videos, watch their views climb, and the magic rule: once a video crosses 100,000 views, monetization switches on and the content starts paying them. That's the 100K = money moment.",
+  whitePages: "White Pages is the network's address book — the full directory where every verified alien gets a profile. You can find anyone in the fleet and connect with them.",
+  zips: "ZIPS UNZIPS™ is the flagship product lane — the zip that locks itself tight and pops open with one pull. It's physical + digital revenue, one of the empire's money lanes.",
+  membership: "Membership has three ranks: Stowaway (free), Insider ($9.99/mo) which unlocks full Alien Tube + 100K monetization, and Founder ($29.99/mo) which adds badges, early access, and a direct line to the builder. Cancel anytime, 30-day money-back guarantee.",
+  empire: "Alien 2.0 is an entire digital empire in one ecosystem: Alien Tube (video), White Pages (network), ZIPS UNZIPS™ (product), and membership tiers. One home base where creators build, post, and turn views into real money."
+};
+
+/* ============================================================
+   OFFICIAL BACKEND (for real AI brains)
+   Set API_KEY and swap the fetch below to talk to your AI.
+   If left as-is, it answers from the KNOWLEDGE brain above.
+   ============================================================ */
+const USE_API = false;          // flip to true to call a real AI
+const API_ENDPOINT = "https://your-api-endpoint.com/chat";
+const API_KEY = "your-secret-key";
+
+/* ============================================================
+   THE BRAIN — routing engine
+   ============================================================ */
+function getBrainReply(q){
+  const t = q.toLowerCase();
+  if(t.includes("tube") || t.includes("video") || t.includes("100k") || t.includes("money") || t.includes("monet")) return KNOWLEDGE.alienTube;
+  if(t.includes("white page") || t.includes("directory") || t.includes("address") || t.includes("profile")) return KNOWLEDGE.whitePages;
+  if(t.includes("zip") || t.includes("product")) return KNOWLEDGE.zips;
+  if(t.includes("member") || t.includes("insider") || t.includes("founder") || t.includes("stowaway") || t.includes("price") || t.includes("cost") || t.includes("subscribe")) return KNOWLEDGE.membership;
+  if(t.includes("empire") || t.includes("what is") || t.includes("about") || t.includes("hello") || t.includes("hi")) return KNOWLEDGE.empire;
+  return "Great question, alien 👽 I can tell you about Alien Tube & the 100K = money rule, White Pages, ZIPS UNZIPS™, or our membership ranks (Stowaway / Insider / Founder). What do you want to explore?";
+}
+
+/* ============================================================
+   CHAT MECHANICS
+   ============================================================ */
+const body = document.getElementById('body');
+const input = document.getElementById('input');
+
+function addMsg(text, who){
+  const m = document.createElement('div');
+  m.className = 'msg ' + who;
+  m.textContent = text;
+  body.appendChild(m);
+  body.scrollTop = body.scrollHeight;
+  return m;
+}
+
+async function send(){
+  const q = input.value.trim();
+  if(!q) return;
+  addMsg(q, 'user');
+  input.value = '';
+  const typing = addMsg('👽 thinking...', 'bot');
+
+  let reply;
+  if(USE_API){
+    try{
+      const res = await fetch(API_ENDPOINT, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
+        body: JSON.stringify({message:q, context:KNOWLEDGE})
+      });
+      const data = await res.json();
+      reply = data.reply || "The brain is awake but the server went quiet. Try again in a sec. 👽";
+    }catch(e){
+      reply = "Couldn't reach the AI server. Check the API config in the code — meanwhile, here's what I know offline: " + getBrainReply(q);
+    }
+  }else{
+    setTimeout(() => { typing.remove(); addMsg(getBrainReply(q), 'bot'); }, 500);
+    return;
+  }
+  typing.remove();
+  addMsg(reply, 'bot');
+}
+
+input.addEventListener('keydown', e => { if(e.key === 'Enter') send(); });
+</script>
+</body>
+</html>

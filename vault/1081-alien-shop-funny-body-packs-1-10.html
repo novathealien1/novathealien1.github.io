@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Shop — Funny Body Packs $1–$10 🛍️👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 10%, rgba(255,107,203,.06), transparent 50%),
+                radial-gradient(circle at 15% 85%, rgba(255,215,0,.05), transparent 50%); }
+  header { text-align:center; padding:26px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#ff6bcb,#ffd700,#00e5ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d8c98a; margin-top:8px; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #4a3a12; border-radius:12px; padding:14px;
+    font-family:monospace; font-size:.78rem; color:#e8c65a; margin:16px 0; min-height:60px; }
+  .console .g { color:#7dff9b; } .console .r { color:#ff7f7f; } .console .dim { color:#8a7a45; }
+  h2.sec { color:#ffd700; letter-spacing:1px; border-bottom:1px solid #4a3a12; padding-bottom:8px; margin:22px 0 14px; }
+  h2.sec.pink { color:#ff6bcb; }
+  /* Funny whole-body packs */
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .pack { background:linear-gradient(145deg,#241a08,#120e05); border:1px solid #4a3a12; border-radius:16px;
+    padding:16px; text-align:center; transition:.2s; position:relative; }
+  .pack:hover { transform:translateY(-3px); border-color:#ff6bcb; }
+  .pack .emo { font-size:2.6rem; margin:6px 0; }
+  .pack .nm { font-weight:800; color:#f5ecc9; font-size:.85rem; }
+  .pack .fny { color:#8a7a45; font-size:.68rem; margin:4px 0 10px; }
+  .pack .price { display:inline-block; background:linear-gradient(90deg,#ffd700,#ff6bcb); color:#1a1000;
+    font-weight:800; padding:5px 14px; border-radius:30px; font-size:.9rem; cursor:pointer; transition:.2s; }
+  .pack .price:hover { filter:brightness(1.15); }
+  .pack.hot { border-color:#ffd700; box-shadow:0 0 18px rgba(255,215,0,.15); }
+  .pack .tag { position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    background:#ff6bcb; color:#1a1000; font-size:.58rem; font-weight:800; padding:2px 8px; border-radius:20px; }
+  /* Regular packs bundle */
+  .bundle { background:linear-gradient(145deg,#0e1f18,#08120c); border:2px solid #7dff9b; border-radius:16px;
+    padding:22px; text-align:center; margin:8px 0; }
+  .bundle .big { font-size:1.6rem; color:#7dff9b; font-weight:800; }
+  .bundle .sub { color:#8a7a45; font-size:.78rem; margin:6px 0 14px; }
+  .regrow { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .reg { border:1px solid #134a3a; border-radius:12px; padding:10px 12px; font-size:.75rem; color:#7ae0c9; background:#03100b; }
+  .btn { display:inline-block; background:linear-gradient(90deg,#7dff9b,#00e5ff); color:#08120c; font-weight:800;
+    padding:12px 26px; border-radius:40px; cursor:pointer; font-size:1rem; transition:.2s; }
+  .btn:hover { filter:brightness(1.12); transform:translateY(-2px); }
+  footer { text-align:center; padding:22px; color:#8a7a45; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ ALIEN SHOP — PACKS</h1>
+  <p>Funny whole-body packs $1–$10 · regular packs 3 for $10</p>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <h2 class="sec pink">😂 FUNNY WHOLE-BODY PACKS</h2>
+  <p style="color:#8a7a45;font-size:.8rem;margin-bottom:14px;">Ten funny body packs — the funnier it is, the higher the price. $1 → $10.</p>
+  <div class="grid" id="funny"></div>
+
+  <h2 class="sec">🎁 REGULAR PACKS</h2>
+  <div class="bundle">
+    <div class="big">3 REGULAR PACKS for $10</div>
+    <div class="sub">Mix & match any regular sticker packs — grab a few for one price.</div>
+    <div class="regrow">
+      <span class="reg">😀 Faces</span><span class="reg">🖐 Hands</span><span class="reg">👀 Eyes</span>
+      <span class="reg">⭐ Stars</span><span class="reg">🔥 Fire</span><span class="reg">💧 Drops</span>
+      <span class="reg">⚡ Bolts</span><span class="reg">🌸 Flowers</span>
+    </div>
+    <span class="btn" onclick="buyBundle()">🎁 Get 3 for $10</span>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · SHOP · FUNNY BODIES $1–$10 · REGULAR 3 FOR $10 🛸👽</footer>
+
+<script>
+  var funny = [
+    {e:'🛸', n:'Alien Squatter', f:'sits weird', p:1},
+    {e:'👾', n:'Pixel Belly', f:'classic green blob', p:2},
+    {e:'🐙', n:'Octo-Wobble', f:'all the arms flail', p:3},
+    {e:'🦖', n:'Tiny T-Rex', f:'little arms, big attitude', p:4},
+    {e:'🫃', n:'Pregnant Alien', f:'oh no, it's happening', p:5},
+    {e:'🤖', n:'Robo-Bot', f:'glitchy dance moves', p:6},
+    {e:'🐸', n:'Frog King', f:'royal croak', p:7},
+    {e:'🧟', n:'Zombie Alien', f:'shambles funny', p:8},
+    {e:'👑', n:'Alien Royalty', f:'pure drip, tiny crown', p:9},
+    {e:'💃', n:'The Thick One', f:'THE funny one. does the wiggle', p:10}
+  ];
+  var log = ['<span class="g">[SHOP]</span> alien shop pricing online ✓',
+             '<span class="g">[SHOP]</span> funny bodies $1–$10 · regular 3 for $10'];
+
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function renderFunny(){
+    var el = document.getElementById('funny');
+    el.innerHTML = funny.map(function(f){
+      return '<div class="pack'+(f.p>=8?' hot':'')+'">'+
+        (f.p===10?'<span class="tag">THE ONE</span>':'')+
+        '<div class="emo">'+f.e+'</div>'+
+        '<div class="nm">'+esc(f.n)+'</div>'+
+        '<div class="fny">'+esc(f.f)+'</div>'+
+        '<span class="price" onclick="buy('+f.p+')">$'+f.p+'</span></div>';
+    }).join('');
+  }
+  function buy(p){
+    log.push('<span class="dim">['+stamp()+']</span> <span class="g">✅ PURCHASED</span> $'+p+' funny body pack ✓');
+    paint();
+  }
+  function buyBundle(){
+    log.push('<span class="dim">['+stamp()+']</span> <span class="g">✅ PURCHASED</span> 3 regular packs for $10 ✓');
+    paint();
+  }
+  renderFunny(); paint();
+</script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Wallet</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 520px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .msg.warn { background: rgba(251,191,36,0.1); color: var(--gold); display: block; }
+
+  /* BALANCE HERO */
+  .balance-card {
+    text-align: center; padding: 22px 16px; margin-bottom: 18px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border);
+    border-radius: 16px;
+  }
+  .balance-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .balance-amount {
+    font-size: 42px; font-weight: 800; margin-top: 6px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .balance-mode { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .balance-mode.live { color: var(--green); }
+
+  /* PAYOUT PROGRESS */
+  .payout-box { margin-bottom: 20px; }
+  .payout-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .payout-title { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .payout-threshold { font-size: 13px; color: var(--gold); font-weight: 700; }
+  .progress-bar { height: 10px; background: rgba(0,0,0,0.4); border-radius: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--teal), var(--green)); border-radius: 6px; transition: width 0.5s ease; }
+  .payout-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* STAT STRIP */
+  .stat-strip { display: flex; gap: 10px; margin-bottom: 20px; }
+  .stat-card {
+    flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border);
+    border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .stat-value { font-size: 17px; font-weight: 800; color: var(--text); }
+  .stat-label { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .section-title {
+    font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase;
+    margin: 4px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+
+  /* TRANSACTION LIST */
+  .txn {
+    display: flex; align-items: center; gap: 12px; padding: 12px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .txn:last-child { border-bottom: none; }
+  .txn-icon { font-size: 24px; }
+  .txn-info { flex: 1; }
+  .txn-name { font-weight: 600; font-size: 14px; }
+  .txn-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .txn-amount { font-weight: 800; font-size: 14px; }
+  .txn-amount.in { color: var(--green); }
+  .txn-amount.out { color: var(--danger); }
+
+  .empty {
+    text-align: center; color: var(--muted); font-size: 13px; padding: 24px 0;
+  }
+
+  /* WITHDRAW CARD */
+  .withdraw-box { background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border); border-radius: 14px; padding: 18px; }
+  .withdraw-box h3 { font-size: 13px; color: var(--muted); margin-bottom: 14px; letter-spacing: 1px; text-transform: uppercase; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; padding: 11px 13px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+  .field select option { background: #0d211d; }
+
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">💰</div>
+    <h1>ALIEN WALLET</h1>
+    <p>Earnings · Payouts · Your stake in the empire</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="wallet-msg" class="msg"></div>
+
+    <!-- BALANCE -->
+    <div class="balance-card">
+      <div class="balance-label">Available Balance</div>
+      <div class="balance-amount" id="balance">$0.00</div>
+      <div class="balance-mode" id="balance-mode">DEMO — simulated earnings</div>
+    </div>
+
+    <!-- PAYOUT PROGRESS -->
+    <div class="payout-box">
+      <div class="payout-head">
+        <span class="payout-title">Payout Threshold</span>
+        <span class="payout-threshold" id="threshold-label">$100.00</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="payout-fill"></div></div>
+      <div class="payout-note" id="payout-note">$0.00 earned — $100.00 to unlock payout · hit 100K views</div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stat-strip">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-views">0</div>
+        <div class="stat-label">Alien Tube Views</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-lifetime">$0</div>
+        <div class="stat-label">Lifetime Earned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-payouts">0</div>
+        <div class="stat-label">Payouts Made</div>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="section-title">Transaction History</div>
+    <div id="txn-list"><div class="empty">No transactions yet — go rack up those views.</div></div>
+
+    <!-- WITHDRAW -->
+    <div class="section-title">Withdraw Earnings</div>
+    <div class="withdraw-box">
+      <h3>Send to your bank</h3>
+      <div class="field">
+        <label>Amount (USD)</label>
+        <input type="number" id="withdraw-amount" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label>Destination</label>
+        <select id="withdraw-dest">
+          <option value="">Select payout method…</option>
+          <option value="bank">🏦 Bank Account (•••• 4821)</option>
+          <option value="paypal">🅿️ PayPal (alien@network.space)</option>
+          <option value="zelle">📱 Zelle</option>
+        </select>
+      </div>
+      <button class="btn" id="withdraw-btn" onclick="handleWithdraw()">Request Withdrawal</button>
+    </div>
+
+    <div class="secure-note">⚠️ Balance is simulated until the Live Switch flips Billing. Real withdrawals route through your payout provider — threshold applies in both modes.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Wallet guarded by the vault, founder</div>
+</div>
+
+<script>
+  const USERS_KEY = 'afn_users';
+  const SESSION_KEY = 'afn_session';
+  const MODE_KEY = 'afn_mode';
+
+  // FIXED: payout unlocks at $100 = 100K views @ $0.001. Matches the empire's "100K = money" story.
+  const THRESHOLD = 100.00;
+  const VIEW_RATE = 0.001;  // $0.001 per view → 100K views = $100 = payout unlocked
+
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  function calcEarnings(views) {
+    return views * VIEW_RATE;
+  }
+
+  // FIXED: true available balance — live if Billing is on, else demo calc
+  function currentBalance(user) {
+    return isServiceLive('billing') ? (user.liveBalance || 0) : calcEarnings(user.views || 0);
+  }
+
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('wallet-msg').className = 'msg error';
+      document.getElementById('wallet-msg').textContent = 'Log in to open your wallet.';
+      return;
+    }
+
+    const user = getUsers()[session.email];
+    const billingLive = isServiceLive('billing');
+    const statsLive = isServiceLive('stats');
+
+    let views = user.views || 0;
+    if (statsLive) {
+      // LIVE path → fetch from analytics API:
+      // fetch('https://api.yourvessel.com/stats').then(r=>r.json()).then(...)
+      document.getElementById('balance-mode').textContent = 'LIVE — real earnings synced';
+      document.getElementById('balance-mode').classList.add('live');
+    } else {
+      document.getElementById('balance-mode').textContent = 'DEMO — simulated earnings';
+    }
+
+    const balance = currentBalance(user);
+    const accrued = Math.max(0, balance);
+    if (user.lifetimeEarned == null) user.lifetimeEarned = 0;
+    if (!billingLive) user.lifetimeEarned = Math.max(user.lifetimeEarned, accrued);
+    const lifetime = user.lifetimeEarned || 0;
+    const payouts = user.payoutCount || 0;
+    saveUsers(getUsers());
+
+    document.getElementById('balance').textContent = '$' + balance.toFixed(2);
+
+    const thresholdLabel = document.getElementById('threshold-label');
+    const fill = document.getElementById('payout-fill');
+    const note = document.getElementById('payout-note');
+    if (balance >= THRESHOLD) {
+      thresholdLabel.textContent = 'UNLOCKED ✓';
+      thresholdLabel.style.color = 'var(--green)';
+      fill.style.width = '100%';
+      note.textContent = 'Payout unlocked at ' + views.toLocaleString() + ' views! You can withdraw $' + balance.toFixed(2) + '.';
+      document.getElementById('withdraw-btn').disabled = false;
+    } else {
+      thresholdLabel.textContent = '$' + THRESHOLD.toFixed(2);
+      thresholdLabel.style.color = '';
+      const pct = Math.min(100, (balance / THRESHOLD) * 100);
+      fill.style.width = pct + '%';
+      const needViews = Math.ceil((THRESHOLD - balance) / VIEW_RATE);
+      note.textContent = '$' + balance.toFixed(2) + ' earned (' + views.toLocaleString() + ' views) — ' + needViews.toLocaleString() + ' more views to unlock payout';
+      document.getElementById('withdraw-btn').disabled = true;
+    }
+
+    document.getElementById('stat-views').textContent = views.toLocaleString();
+    document.getElementById('stat-lifetime').textContent = '$' + lifetime.toFixed(2);
+    document.getElementById('stat-payouts').textContent = payouts;
+
+    renderTransactions(user);
+  }
+
+  function renderTransactions(user) {
+    const txns = user.transactions || [];
+    const box = document.getElementById('txn-list');
+    if (!txns.length) {
+      box.innerHTML = '<div class="empty">No transactions yet — go rack up those views.</div>';
+      return;
+    }
+    box.innerHTML = txns.slice().reverse().map(t => {
+      const isIn = t.amount >= 0;
+      return '<div class="txn">' +
+        '<div class="txn-icon">' + (isIn ? '📈' : '💸') + '</div>' +
+        '<div class="txn-info">' +
+          '<div class="txn-name">' + t.label + '</div>' +
+          '<div class="txn-date">' + t.date + '</div>' +
+        '</div>' +
+        '<div class="txn-amount ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '−') + '$' + Math.abs(t.amount).toFixed(2) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function handleWithdraw() {
+    const session = getSession();
+    if (!session) return;
+    const users = getUsers();
+    const user = users[session.email];
+
+    const amount = parseFloat(document.getElementById('withdraw-amount').value);
+    const dest = document.getElementById('withdraw-dest').value;
+
+    if (isNaN(amount) || amount <= 0) {
+      showMsg('error', 'Enter a valid amount to withdraw.');
+      return;
+    }
+    if (!dest) {
+      showMsg('error', 'Pick a payout destination.');
+      return;
+    }
+
+    const balance = currentBalance(user);
+    if (amount > balance) {
+      showMsg('error', 'You can\'t withdraw more than your available balance.');
+      return;
+    }
+    // FIXED: threshold enforced in BOTH modes — LIVE can no longer bypass it.
+    if (balance < THRESHOLD) {
+      showMsg('error', 'Payout locked until you hit the $' + THRESHOLD.toFixed(2) + ' threshold.');
+      return;
+    }
+
+    if (!confirm('Request a withdrawal of $' + amount.toFixed(2) + ' to this destination?')) return;
+
+    const txns = user.transactions || [];
+    txns.push({
+      label: 'Withdrawal → ' + dest,
+      date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
+      amount: -amount
+    });
+    user.transactions = txns;
+    user.payoutCount = (user.payoutCount || 0) + 1;
+    user.lifetimeEarned = (user.lifetimeEarned || 0) - amount;
+    saveUsers(users);
+
+    init();
+    showMsg('success', 'Withdrawal of $' + amount.toFixed(2) + ' requested. 🚀 Payout on the way.');
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('wallet-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="ALIEN 2.0 — The Codex Empire. A self-reliant vessel built brick by brick." />
+<title>ALIEN 2.0 — Codex Empire</title>
+<style>
+/* ================= IRIDESCENT MEMBRANE (SKIN) ================= */
+:root {
+  --void: #04131a;
+  --membrane: #0a2e3a;
+  --membrane-2: #06222c;
+  --energy: #39ffb0;
+  --energy-dim: #1fd58f;
+  --signal: #7dffd4;
+  --glyph: #d9fff1;
+  --muted: rgba(217,255,241,.62);
+  --edge: rgba(57,255,176,.22);
+  --edge-strong: rgba(57,255,176,.45);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  color: var(--glyph);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(1000px 520px at 82% -12%, rgba(57,255,176,.13), transparent 62%),
+    radial-gradient(900px 520px at -12% 112%, rgba(29,213,143,.09), transparent 62%),
+    linear-gradient(180deg, #04131a, #05202a);
+  overflow-x: hidden;
+}
+
+/* ambient glow drift */
+@keyframes drift {
+  0%,100% { transform: translate(0,0) scale(1); opacity:.5; }
+  50% { transform: translate(40px,-30px) scale(1.15); opacity:.85; }
+}
+body::before {
+  content:""; position: fixed; inset:-10%; z-index:0; pointer-events:none;
+  background: radial-gradient(600px 400px at 20% 30%, rgba(57,255,176,.10), transparent 60%);
+  animation: drift 14s ease-in-out infinite;
+}
+
+.wrap { position: relative; z-index:1; max-width: 720px; width:100%; margin:0 auto; padding: 4rem 1.5rem 3rem; text-align:center; }
+
+/* top label */
+.tag { color: var(--energy); letter-spacing:.38em; text-transform:uppercase; font-size:.72rem; margin-bottom:1.1rem; opacity:.9; }
+
+/* title */
+h1 { font-size: clamp(2.4rem, 8vw, 4.4rem); color: var(--signal); letter-spacing:.04em; line-height:1.05;
+     text-shadow: 0 0 38px rgba(57,255,176,.38); }
+h1 .dot { color: var(--energy); }
+
+/* sub */
+.sub { color: var(--glyph); line-height:1.85; opacity:.92; margin:1.3rem auto 2.2rem; max-width:560px; }
+
+/* shell card */
+.shell {
+  background: linear-gradient(160deg, var(--membrane), var(--membrane-2));
+  border:1px solid var(--edge); border-radius:22px;
+  padding:1.7rem; box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.shell-label { font-size:.68rem; letter-spacing:.3em; text-transform:uppercase; color:var(--muted); margin-bottom:.6rem; }
+#recall { min-height:1.6em; color:var(--signal); line-height:1.6; }
+
+/* pulse button */
+.pulse {
+  margin-top:1.6rem; padding:.95em 2.4em;
+  border:1px solid var(--edge-strong); border-radius:40px;
+  background: rgba(57,255,176,.06); color:var(--signal);
+  font-weight:700; letter-spacing:.06em; font-size:1rem; cursor:pointer;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+  animation: pulse 3s ease-in-out infinite;
+}
+.pulse:hover { transform: translateY(-2px); box-shadow:0 0 26px rgba(57,255,176,.4); background:rgba(57,255,176,.12); }
+@keyframes pulse { 0%,100%{box-shadow:0 0 8px rgba(57,255,176,.2);} 50%{box-shadow:0 0 28px rgba(57,255,176,.48);} }
+
+/* stats */
+.stat { display:flex; gap:2.4rem; justify-content:center; margin-top:2.4rem; flex-wrap:wrap; }
+.stat div b { color:var(--energy); font-size:1.9rem; display:block; font-weight:800; }
+.stat div span { font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; opacity:.66; }
+
+/* footer */
+.foot { margin-top:2.6rem; color:var(--muted); font-size:.78rem; letter-spacing:.05em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Codex Empire</div>
+  <h1>ALIEN 2<span class="dot">.</span>0</h1>
+  <p class="sub">The vessel is live. The stem cell is sealed. The body walks like it was born standing — built brick by brick, self-reliant, and yours.</p>
+
+  <div class="shell">
+    <div class="shell-label">Echo Recall — Vault Feed</div>
+    <p id="recall">Standing by…</p>
+  </div>
+
+  <button class="pulse" onclick="enterEmpire()">Enter the Empire</button>
+
+  <div class="stat">
+    <div><b id="ver">10.10</b><span>Nova</span></div>
+    <div><b id="bricks">1000</b><span>Bricks</span></div>
+    <div><b id="core">SEALED</b><span>Core</span></div>
+  </div>
+
+  <p class="foot">novathealien1 — launching the empire, one brick at a time.</p>
+</div>
+
+<script>
+/* ================= STEM CELL HARDEN (CORE) ================= */
+const StemCell = (() => {
+  const codex = {
+    id: "ALIEN_2.0",
+    signature: ["teal-green","alien-energy","alive-but-composed"],
+    lock: "SEALED",
+    version: 10.10
+  };
+  const canShip = (u) => u && u.signature === "ALIEN_2.0" && u.passesThroughCore && codex.lock === "SEALED";
+  const ship = (u) => {
+    if (!canShip(u)) { console.warn("[StemCell] blocked — core not cleared."); return false; }
+    codex.version += 0.01;
+    document.getElementById("ver").textContent = codex.version.toFixed(2);
+    return true;
+  };
+  return { canShip, ship, get codex() { return { ...codex }; } };
+})();
+
+/* ================= ECHO RECALL (FUNCTION) ================= */
+const EchoRecall = (() => {
+  const KEY = "codex_vault";
+  let cache = [];
+  const init = () => {
+    try { cache = JSON.parse(localStorage.getItem(KEY)) || []; }
+    catch (e) { cache = []; }
+    return cache;
+  };
+  const remember = (intent, payload) => {
+    const e = { id: Date.now(), intent, payload, at: new Date().toISOString() };
+    cache.push(e);
+    try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (_) {}
+    return e;
+  };
+  const recall = (needle, limit = 4) => {
+    const q = needle.toLowerCase();
+    return cache
+      .filter(e => e.intent.toLowerCase().includes(q) || JSON.stringify(e.payload).toLowerCase().includes(q))
+      .sort((a,b) => new Date(b.at) - new Date(a.at))
+      .slice(0, limit);
+  };
+  const count = () => cache.length;
+  return { init, remember, recall, count };
+})();
+
+/* ================= BOOT ================= */
+EchoRecall.init();
+
+function enterEmpire() {
+  EchoRecall.remember("vessel", { skin:"iridescent", core:"hardened", version: 10.10 });
+  const hits = EchoRecall.count();
+  const el = document.getElementById("recall");
+  el.textContent = hits > 1
+    ? `Echo Recall: ${hits} bricks banked in the vault. The empire remembers. 🛸`
+    : "First brick remembered. The vault is alive. 🛸";
+  document.getElementById("bricks").textContent = (1000 + hits);
+}
+
+/* Seal the core on boot */
+StemCell.ship({ signature: "ALIEN_2.0", passesThroughCore: true });
+</script>
+</body>
+</html>

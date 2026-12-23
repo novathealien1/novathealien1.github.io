@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Clipboard Shop — Sell Designs 🛍️📋👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 10%, rgba(0,229,255,.06), transparent 50%); }
+  header { text-align:center; padding:26px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#ffd700,#ff6bcb,#00e5ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d8c98a; margin-top:8px; }
+  .wallet { display:inline-flex; align-items:center; gap:8px; margin-top:12px;
+    background:linear-gradient(145deg,#1c1507,#120e05); border:1px solid #ffd700;
+    border-radius:40px; padding:8px 20px; font-size:1.1rem; }
+  .wallet .coins { color:#ffd700; font-weight:800; }
+  .wrap { max-width:900px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #4a3a12; border-radius:12px; padding:14px;
+    font-family:monospace; font-size:.78rem; color:#e8c65a; margin:16px 0; min-height:84px; }
+  .console .c { color:#00e5ff; } .console .g { color:#7dff9b; }
+  .console .r { color:#ff6b6b; } .console .dim { color:#8a7a45; } .console .y { color:#ffd700; }
+  /* Your clipboard */
+  .myclip { position:relative; background:linear-gradient(180deg,var(--cc,#2a2a30),#1b1b20);
+    border:2px solid var(--bc,#3a3a44); border-radius:12px; padding:26px 18px 14px; margin:6px 0 18px;
+    box-shadow:6px 8px 18px rgba(0,0,0,.5); min-height:150px; text-align:center;
+    transition:background .3s, border-color .3s; }
+  .myclip::before { content:''; position:absolute; top:-13px; left:50%; transform:translateX(-50%);
+    width:90px; height:26px; background:linear-gradient(180deg,#4a4a55,#33333c);
+    border:2px solid #55555f; border-radius:7px 7px 9px 9px; box-shadow:0 3px 6px rgba(0,0,0,.4); }
+  .myclip .dname { font-size:1.1rem; letter-spacing:1px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.4); }
+  .myclip .dmeta { color:#b8b8c4; font-size:.75rem; margin-top:6px; }
+  /* Shop grid */
+  h2 { color:#ffd700; letter-spacing:1px; border-bottom:1px solid #4a3a12; padding-bottom:8px; margin:22px 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+  .card { background:linear-gradient(145deg,#1c1507,#120e05); border:1px solid #3a2f10;
+    border-radius:14px; padding:14px; transition:.2s; }
+  .card:hover { border-color:#ffd700; transform:translateY(-3px); box-shadow:0 8px 18px rgba(0,0,0,.5); }
+  .card .clip-mini { height:70px; border-radius:8px; border:2px solid #333; position:relative; margin-bottom:12px; }
+  .card .clip-mini::before { content:''; position:absolute; top:-7px; left:50%; transform:translateX(-50%);
+    width:44px; height:14px; background:linear-gradient(180deg,#666,#444); border-radius:4px; }
+  .card .nm { font-weight:800; color:#f5ecc9; }
+  .card .tx { color:#8a7a45; font-size:.72rem; margin:4px 0 8px; min-height:30px; }
+  .price { color:#ffd700; font-weight:800; font-size:.95rem; }
+  .btn { display:inline-block; border:1px solid #ffd700; color:#ffd700; background:rgba(255,215,0,.08);
+    padding:7px 13px; border-radius:30px; cursor:pointer; font-size:.75rem; transition:.2s; margin-top:6px; }
+  .btn:hover { background:rgba(255,215,0,.18); }
+  .btn.equip { border-color:#7dff9b; color:#7dff9b; background:rgba(125,255,155,.08); }
+  .btn.owned { border-color:#5f8f77; color:#5f8f77; cursor:default; }
+  .btn.red { border-color:#ff6b6b; color:#ff6b6b; }
+  .actions { text-align:center; margin-top:20px; }
+  .big { padding:11px 22px; font-size:.85rem; }
+  footer { text-align:center; padding:22px; color:#8a7a45; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ ALIEN CLIPBOARD SHOP</h1>
+  <p>Colorful clipboards · collect them, equip them, sell them</p>
+  <div class="wallet">💰 <span class="coins" id="coins">500</span> <span style="color:#8a7a45;font-size:.8rem;">coins</span></div>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <h2>📋 YOUR CLIPBOARD</h2>
+  <div class="myclip" id="myclip">
+    <div class="dname" id="myname">Classic Dark</div>
+    <div class="dmeta" id="mymeta">Starter design · free forever</div>
+  </div>
+
+  <h2>🛒 SHOP — COLORFUL DESIGNS</h2>
+  <div class="grid" id="shop"></div>
+
+  <div class="actions">
+    <span class="btn big" onclick="earn()">💸 Work a Shift (+50)</span>
+    <span class="btn big red" onclick="reset()">🔁 Reset Shop</span>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · CLIPBOARD SHOP · COLLECT · EQUIP · SELL 🛸👽</footer>
+
+<script>
+  var catalog = [
+    {id:'classic', name:'Classic Dark', c:'#2a2a30', bc:'#3a3a44', price:0, desc:'The original. Steady, simple, dependable.', owned:true},
+    {id:'gold', name:'Gold Standard', c:'linear-gradient(180deg,#f4d03f,#caa40e)', bc:'#f4d03f', price:150, desc:'Bright, rich, made to stand out.'},
+    {id:'teal', name:'Alien Teal', c:'linear-gradient(180deg,#00e5a3,#007a55)', bc:'#00e5ff', price:200, desc:'The signature alien-energy look.'},
+    {id:'cosmic', name:'Cosmic Purple', c:'linear-gradient(180deg,#8e44ad,#4a1e6b)', bc:'#c39bd3', price:250, desc:'Deep space vibes. Very premium.'},
+    {id:'flame', name:'Flame Red', c:'linear-gradient(180deg,#ff6b6b,#c0392b)', bc:'#ff6b6b', price:180, desc:'Hot, loud, impossible to ignore.'},
+    {id:'neon', name:'Neon Pink', c:'linear-gradient(180deg,#ff6bcb,#d63384)', bc:'#ff6bcb', price:220, desc:'Glows like a launchpad at night.'},
+    {id:'ice', name:'Ice Blue', c:'linear-gradient(180deg,#5fa8ff,#2c5fa8)', bc:'#5fa8ff', price:170, desc:'Clean and cool. Very fresh.'},
+    {id:'mint', name:'Mint Chill', c:'linear-gradient(180deg,#b8f0b0,#5cb85c)', bc:'#7dff9b', price:160, desc:'Easy on the eyes, easy to love.'},
+    {id:'royal', name:'Royal Black', c:'linear-gradient(180deg,#2c2c34,#0e0e12)', bc:'#ffd700', price:300, desc:'Black & gold. The boss look.'}
+  ];
+  var owned = JSON.parse(localStorage.getItem('alienOwned') || '["classic"]');
+  var equipped = localStorage.getItem('alienEquip') || 'classic';
+  var coins = parseInt(localStorage.getItem('alienCoins') || '500');
+  var log = ['<span class="c">[SHOP]</span> clipboard shop online <span class="g">✓</span>',
+             '<span class="c">[SHOP]</span> '+owned.length+' design(s) owned · pick a look'];
+
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function save(){ localStorage.setItem('alienOwned', JSON.stringify(owned));
+    localStorage.setItem('alienEquip', equipped); localStorage.setItem('alienCoins', coins); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function getD(id){ for(var i=0;i<catalog.length;i++) if(catalog[i].id===id) return catalog[i]; }
+
+  function renderShop(){
+    var el = document.getElementById('shop');
+    el.innerHTML = catalog.map(function(d){
+      var isOwn = owned.indexOf(d.id) > -1;
+      var isEq = equipped === d.id;
+      var btn = isEq ? '<span class="btn owned">✓ Equipped</span>'
+        : isOwn ? '<span class="btn equip" onclick="equip(\''+d.id+'\')">Use Design</span>'
+        : '<span class="btn" onclick="buy(\''+d.id+'\')">Buy · '+d.price+' 💰</span>';
+      return '<div class="card"><div class="clip-mini" style="background:'+d.c+'; border-color:'+d.bc+'"></div>'+
+        '<div class="nm">'+d.name+'</div><div class="tx">'+d.desc+'</div>'+
+        '<div class="price">'+(d.price===0?'FREE':d.price+' 💰')+'</div>'+btn+'</div>';
+    }).join('');
+  }
+  function renderClip(){
+    var d = getD(equipped);
+    var el = document.getElementById('myclip');
+    el.style.setProperty('--cc', d.c);
+    el.style.setProperty('--bc', d.bc);
+    document.getElementById('myname').textContent = '📋 '+d.name;
+    document.getElementById('mymeta').textContent = 'Design equipped · carries your post-its';
+  }
+  function renderAll(){ renderShop(); renderClip();
+    document.getElementById('coins').textContent = coins; }
+  function buy(id){
+    var d = getD(id);
+    if(owned.indexOf(id)>-1){ logline('<span class="c">[SHOP]</span> already own <span class="g">'+d.name+'</span>'); return; }
+    if(coins < d.price){ logline('<span class="r">✕</span> not enough coins — need '+d.price+' (have '+coins+')'); return; }
+    coins -= d.price; owned.push(id); equipped = id; save(); renderAll();
+    logline('<span class="g">🛒 PURCHASED</span> <span class="c">'+d.name+'</span> ('+d.price+'💰) · equipped!');
+  }
+  function equip(id){ if(owned.indexOf(id)<0){ logline('<span class="r">✕</span> buy it first'); return; }
+    equipped = id; save(); renderAll();
+    logline('<span class="c">[SHOP]</span> equipped <span class="g">'+getD(id).name+'</span>'); }
+  function earn(){ coins += 50; save(); renderAll();
+    logline('<span class="g">💸 +50</span> coins — new balance '+coins); }
+  function reset(){
+    coins = 500; owned = ['classic']; equipped = 'classic'; save(); renderAll();
+    logline('<span class="r">🔁 RESET</span> shop restored to fresh start'); }
+  renderAll(); paint();
+</script>
+</body>
+</html>

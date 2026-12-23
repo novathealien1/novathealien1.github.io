@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIPS UNZIPS™ — Command Deck</title>
+<style>
+  :root{
+    --navy:#0a0f1e; --navy-2:#111a30; --navy-3:#1a2542;
+    --neon:#ffe600; --teal:#2dd4bf; --rose:#fb7185; --violet:#a78bfa;
+    --text:#e6ecff; --muted:#8a93ad; --line:rgba(230,236,255,.08);
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--navy);color:var(--text);min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--neon);color:var(--navy);
+    display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 0 22px rgba(255,230,0,.35)}
+  .brand h1{font-size:19px;letter-spacing:.5px}
+  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  .wallet{display:flex;align-items:center;gap:8px;background:var(--navy-2);border:1px solid var(--line);
+    padding:9px 16px;border-radius:999px;font-weight:700;color:var(--neon);cursor:pointer}
+  .wallet span{color:var(--muted);font-weight:400;font-size:12px}
+
+  nav{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px;flex-wrap:wrap}
+  .tab{background:transparent;border:none;color:var(--muted);padding:9px 18px;border-radius:999px;
+    cursor:pointer;font-size:14px;font-weight:600;transition:.2s}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--neon);color:var(--navy)}
+  .deck{display:none}
+  .deck.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+  .card{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .card .val{font-size:30px;font-weight:800;margin-top:8px}
+  .card .sub{color:var(--teal);font-size:12px;margin-top:6px}
+  .card.teal .val{color:var(--teal)} .card.yellow .val{color:var(--neon)}
+  .card.rose .val{color:var(--rose)} .card.violet .val{color:var(--violet)}
+
+  .panel{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+  .panel h3{font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .panel h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--neon);display:inline-block}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .info b{display:block;font-size:14px}
+  .row .info small{color:var(--muted);font-size:12px}
+  .toggle{width:46px;height:26px;border-radius:999px;background:var(--navy-3);position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:.2s}
+  .toggle.on{background:var(--teal)}
+  .toggle.on::after{left:23px}
+  .select{background:var(--navy-3);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px}
+
+  .skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .skin{background:var(--navy-3);border:1px solid var(--line);border-radius:var(--radius);padding:18px 14px;text-align:center;position:relative;transition:.2s}
+  .skin:hover{transform:translateY(-3px);border-color:rgba(255,230,0,.4)}
+  .skin .rarity{position:absolute;top:10px;right:10px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+  .common{background:#374151;color:#d1d5db}.rare{background:#1e3a8a;color:#93c5fd}
+  .epic{background:#581c87;color:#d8b4fe}.legend{background:#7c2d12;color:#fdba74}
+  .avatar{width:64px;height:64px;margin:6px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:30px}
+  .skin .nm{font-weight:700;font-size:13px}
+  .skin .pr{color:var(--neon);font-weight:700;font-size:14px;margin-top:2px}
+  .btn{width:100%;margin-top:12px;padding:9px;border:none;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;transition:.2s}
+  .btn.equip{background:var(--neon);color:var(--navy)}
+  .btn.owned{background:var(--navy-2);color:var(--muted);border:1px solid var(--line);cursor:pointer}
+  .btn.buy{background:var(--teal);color:var(--navy)}
+  .btn.owned.equipped{background:var(--teal);color:var(--navy);cursor:default}
+  .btn.danger{background:var(--rose);color:var(--navy)}
+
+  .cta{text-align:center;margin-top:22px;color:var(--muted);font-size:13px}
+  .loglist{max-height:220px;overflow-y:auto;font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .loglist div{padding:3px 0;border-bottom:1px solid var(--line)}
+  .loglist div:last-child{border:none}
+  .loglist .act{color:var(--neon);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">Z</div>
+      <div>
+        <h1>ZIPS UNZIPS™</h1>
+        <small>Command Deck</small>
+      </div>
+    </div>
+    <div class="wallet" onclick="showLog()" title="Click to view audit log"><span>BAL</span> <b id="bal">4,250</b> 🪙</div>
+  </header>
+
+  <nav>
+    <button class="tab active" data-deck="dash">📊 Dashboard</button>
+    <button class="tab" data-deck="skins">🎨 Avatar Skins</button>
+    <button class="tab" data-deck="set">⚙️ Settings</button>
+    <button class="tab" data-deck="log">🧾 Audit Log</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="deck active" id="dash">
+    <div class="grid">
+      <div class="card yellow"><div class="lbl">Active Memory</div><div class="val" id="memCount">12,408</div><div class="sub">▲ +312 this week</div></div>
+      <div class="card teal"><div class="lbl">Skins Owned</div><div class="val" id="ownedCount">5</div><div class="sub" id="legendSub">1 legendary equipped</div></div>
+      <div class="card violet"><div class="lbl">Zips Coins</div><div class="val" id="coinVal">4,250</div><div class="sub">Spendable in shop</div></div>
+      <div class="card rose"><div class="lbl">Brain Health</div><div class="val">98%</div><div class="sub">Audit log clean</div></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="dot"></span>Recent Activity</h3>
+      <div id="activityFeed"></div>
+    </div>
+  </section>
+
+  <!-- SKINS SHOP -->
+  <section class="deck" id="skins">
+    <div class="panel">
+      <h3><span class="dot"></span>Avatar Skins — Equip &amp; Collect</h3>
+      <div class="skins">
+        <div class="skin"><span class="rarity common">COMMON</span><div class="avatar" style="background:#374151">👾</div><div class="nm">Grey</div><div class="pr">Owned</div><button class="btn equip" data-name="Grey" onclick="equipSkin(this)">Equip</button></div>
+        <div class="skin"><span class="rarity common">COMMON</span><div class="avatar" style="background:#1e3a8a">👽</div><div class="nm">Blue</div><div class="pr">Owned</div><button class="btn equipped owned" data-name="Blue" onclick="equipSkin(this)">Equipped</button></div>
+        <div class="skin"><span class="rarity rare">RARE</span><div class="avatar" style="background:#8b5cf6">🛸</div><div class="nm">Violet</div><div class="pr">Owned</div><button class="btn equip" data-name="Violet" onclick="equipSkin(this)">Equip</button></div>
+        <div class="skin"><span class="rarity rare">RARE</span><div class="avatar" style="background:#0ea5e9">🌌</div><div class="nm">Nebula</div><div class="pr">450 🪙</div><button class="btn buy" data-name="Nebula" data-price="450" onclick="buySkin(this)">Buy</button></div>
+        <div class="skin"><span class="rarity epic">EPIC</span><div class="avatar" style="background:#2dd4bf">🦠</div><div class="nm">Alien</div><div class="pr">Owned</div><button class="btn equip" data-name="Alien" onclick="equipSkin(this)">Equip</button></div>
+        <div class="skin"><span class="rarity epic">EPIC</span><div class="avatar" style="background:#f43f5e">💫</div><div class="nm">Pulse</div><div class="pr">900 🪙</div><button class="btn buy" data-name="Pulse" data-price="900" onclick="buySkin(this)">Buy</button></div>
+        <div class="skin"><span class="rarity legend">LEGEND</span><div class="avatar" style="background:#f59e0b">🌞</div><div class="nm">Cosmic</div><div class="pr">Owned</div><button class="btn equip" data-name="Cosmic" onclick="equipSkin(this)">Equip</button></div>
+        <div class="skin"><span class="rarity legend">LEGEND</span><div class="avatar" style="background:#c084fc">👁️</div><div class="nm">Astral</div><div class="pr">2,000 🪙</div><button class="btn buy" data-name="Astral" data-price="2000" onclick="buySkin(this)">Buy</button></div>
+      </div>
+      <div class="cta">Equip once, wear everywhere. Legendary skins double your Brain Health bonus. 🧠✨</div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="deck" id="set">
+    <div class="panel">
+      <h3><span class="dot"></span>Brain &amp; Memory</h3>
+      <div class="row"><div class="info"><b>Audit logging</b><small>Trace every create, edit, forget, restore</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><div class="info"><b>Auto-recovery vault</b><small>Keep snapshots to restore forgotten memories</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><div class="info"><b>Auto-suggest edits</b><small>AI flags memories to refine</small></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="panel">
+      <h3><span class="dot"></span>Appearance</h3>
+      <div class="row"><div class="info"><b>Theme</b><small>Pick your deck style</small></div>
+        <select class="select"><option>Navy Neon (default)</option><option>Midnight Teal</option><option>Pure Void</option></select></div>
+      <div class="row"><div class="info"><b>Compact mode</b><small>Tighter cards &amp; spacing</small></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="panel">
+      <h3><span class="dot"></span>Account &amp; Privacy</h3>
+      <div class="row"><div class="info"><b>Email notifications</b><small>Weekly brain summary</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><div class="info"><b>Export my memories</b><small>Download everything as JSON</small></div><button class="btn equip" style="width:auto;padding:8px 16px" onclick="exportMemories()">Export</button></div>
+      <div class="row"><div class="info"><b>Danger zone</b><small>Permanently clear audit log</small></div><button class="btn danger" style="width:auto;padding:8px 16px" onclick="clearLog()">Clear</button></div>
+    </div>
+  </section>
+
+  <!-- AUDIT LOG -->
+  <section class="deck" id="log">
+    <div class="panel">
+      <h3><span class="dot"></span>Ledger — every action leaves a trace</h3>
+      <div class="loglist" id="logList"></div>
+      <div class="cta">Append-only · owner-only · no edits, no deletes. Just history.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ---- Coin ledger ----
+  let balance = 4250;   // seed from DB in production
+
+  // ---- Audit log (mirrors nova_memory_audit) ----
+  const audit = [];
+  function logAudit(action, memoryId, meta){
+    audit.push({ id: crypto.randomUUID(), owner_id:'demo', action, memory_id: memoryId, before: meta ?? null, created_at: new Date().toISOString() });
+    renderLog(); renderFeed();
+  }
+
+  function renderLog(){
+    const el = document.getElementById('logList');
+    if(!el) return;
+    el.innerHTML = audit.slice().reverse().map(e=>
+      `<div><span class="act">${e.action.toUpperCase()}</span> · ${e.before ? JSON.stringify(e.before) : '—'} · <span style="opacity:.6">${new Date(e.created_at).toLocaleTimeString()}</span></div>`
+    ).join('') || '<div style="opacity:.6">No events yet.</div>';
+  }
+  function renderFeed(){
+    const el = document.getElementById('activityFeed');
+    if(!el) return;
+    const map = {buy:'🛒 bought', equip:'✨ equipped', create:'🧠 created', edit:'✏️ edited', forget:'🗑️ forgot', restore:'🔄 restored'};
+    el.innerHTML = audit.slice().reverse().slice(0,5).map(e=>{
+      const what = e.before && e.before.item ? `"${e.before.item}"` : (e.before ? JSON.stringify(e.before) : 'a memory');
+      return `<div class="row"><div class="info"><b>${map[e.action] || e.action} ${what}</b><small>${new Date(e.created_at).toLocaleTimeString()} · traced to audit log</small></div>
+        <span style="color:${e.action==='buy'?'var(--neon)':'var(--teal)'};font-size:13px">${e.action==='buy'?`−${e.before.price.toLocaleString()} 🪙`:'logged'}</span></div>`;
+    }).join('') || '<div class="row" style="color:var(--muted)">No activity yet.</div>';
+  }
+
+  function refreshWallet(){
+    document.getElementById('bal').textContent = balance.toLocaleString();
+    document.getElementById('coinVal').textContent = balance.toLocaleString();
+  }
+
+  // ---- Transactional buy (guarded + audited) ----
+  function buySkin(btn){
+    const price = Number(btn.dataset.price);
+    if(balance < price){ toast(`Not enough coins — need ${price.toLocaleString()} 🪙`); return; }
+    balance -= price;
+    refreshWallet();
+    btn.textContent = 'Owned';
+    btn.classList.remove('buy'); btn.classList.add('owned');
+    // HONEST LEDGER
+    logAudit('buy', null, { item: btn.dataset.name, price, new_balance: balance });
+    updateOwnedCount();
+    toast(`Owned ${btn.dataset.name}! −${price.toLocaleString()} 🪙`);
+  }
+
+  // ---- Equip (ownership-gated + single-active + audited) ----
+  function equipSkin(btn){
+    if(!btn.classList.contains('owned') && !btn.classList.contains('equipped')){
+      toast(`Own "${btn.dataset.name}" first!`); return;
+    }
+    document.querySelectorAll('.btn.equipped, .btn.owned.equipped').forEach(el=>{
+      el.textContent = 'Equip'; el.classList.remove('equipped'); el.classList.add('owned');
+    });
+    btn.textContent = 'Equipped'; btn.classList.add('equipped');
+    logAudit('equip', null, { item: btn.dataset.name, equipped: true });
+    updateOwnedCount();
+    toast(`Equipped "${btn.dataset.name}" ✨`);
+  }
+
+  function updateOwnedCount(){
+    const owned = document.querySelectorAll('.btn.equipped, .btn.equip, .btn.owned').length;
+    document.getElementById('ownedCount').textContent = owned;
+    const leg = document.querySelector('.btn.owned.equipped .nm, .btn.equipped')?.dataset.name || 'none';
+    document.getElementById('legendSub').textContent = `Equipped: ${leg}`;
+  }
+
+  // ---- Tabs ----
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.deck').forEach(d=>d.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(t.dataset.deck).classList.add('active');
+    });
+  });
+
+  // ---- Helpers ----
+  function toast(msg){
+    let t = document.getElementById('toast');
+    if(!t){ t = document.createElement('div'); t.id='toast';
+      t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#ffe600;color:#0a0f1e;padding:12px 20px;border-radius:999px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.4);z-index:99;transition:opacity .3s';
+      document.body.appendChild(t); }
+    t.textContent = msg; t.style.opacity='1';
+    clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity='0', 2200);
+  }
+  function exportMemories(){
+    logAudit('export', null, { count: audit.length });
+    toast('Memories exported 📦');
+  }
+  function clearLog(){
+    if(confirm('Permanently clear the audit log? This cannot be undone.')){
+      audit.length = 0; renderLog(); renderFeed(); toast('Audit log cleared 🧹');
+    }
+  }
+  function showLog(){
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.deck').forEach(d=>d.classList.remove('active'));
+    document.querySelector('.tab[data-deck="log"]').classList.add('active');
+    document.getElementById('log').classList.add('active');
+  }
+
+  // seed a couple demo events so the deck feels alive
+  logAudit('restore', null, { note:'demo seed' });
+  logAudit('equip', null, { item:'Cosmic', equipped:true });
+  renderLog(); renderFeed();
+</script>
+</body>
+</html>

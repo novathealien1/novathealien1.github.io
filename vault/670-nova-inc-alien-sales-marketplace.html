@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Inc — Alien Sales · Marketplace</title>
+<style>
+  :root{
+    --nova:#00e676; --nova-dark:#00a152; --gold:#ffd54f;
+    --bg:#0b0e14; --panel:#161b26; --text:#e8eaf0; --muted:#8a93a5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .app{max-width:430px; width:100%;}
+  .head{background:var(--panel); border:1px solid #222a3a; border-radius:16px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  h1{font-size:19px; letter-spacing:2px;}
+  h1 span{color:var(--nova);}
+  .tagline{color:var(--muted); font-size:12px;}
+  .wallet{display:inline-block; background:#0f1d16; border:1px solid var(--nova); color:#a7ffc9; font-size:12px; font-weight:700; padding:5px 11px; border-radius:20px;}
+  .listBtn{width:100%; background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; border:none; border-radius:12px; padding:13px; font-weight:700; font-size:14px; cursor:pointer; margin-bottom:12px;}
+  .card{background:var(--panel); border:1px solid #222a3a; border-radius:16px; overflow:hidden; margin-bottom:14px;}
+  .item-img{height:150px; display:flex; align-items:center; justify-content:center; font-size:52px;}
+  .i1{background:linear-gradient(160deg,#29b6f6,#0d2a4a);}
+  .i2{background:linear-gradient(160deg,#ff7043,#7a2a1a);}
+  .i3{background:linear-gradient(160deg,#ab47bc,#2a0d33);}
+  .i4{background:linear-gradient(160deg,#66bb6a,#1a3a22);}
+  .i5{background:linear-gradient(160deg,#ffd54f,#4a3a00);}
+  .meta{padding:14px 16px;}
+  .meta .title{font-size:15px; font-weight:700; margin-bottom:4px;}
+  .meta .seller{color:var(--muted); font-size:12px; margin-bottom:10px;}
+  .price-row{display:flex; align-items:center; justify-content:space-between;}
+  .price{font-size:22px; font-weight:800; color:var(--gold);}
+  .fee{font-size:12px; color:var(--muted);}
+  .buy{background:#1d2432; border:1px solid var(--nova); color:var(--nova); padding:9px 18px; border-radius:10px; cursor:pointer; font-weight:700; font-size:13px;}
+  .buy:hover{background:#0f3320;}
+  .buy:disabled{opacity:.5; cursor:default; border-color:#444; color:#6b7280;}
+  .note{color:var(--muted); font-size:12px; line-height:1.6; margin-top:8px;}
+  .badge{display:inline-block; background:linear-gradient(90deg,#ffd54f,#ffb300); color:#3a2a00; font-weight:700; font-size:10px; padding:2px 7px; border-radius:20px; vertical-align:middle; margin-left:6px;}
+  .sold{display:inline-block; background:#0b0e14; border:1px solid #444; color:#8a93a5; font-size:11px; font-weight:700; padding:8px 16px; border-radius:10px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <h1>ALIEN <span>SALES</span></h1>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="wallet">💰 <span id="wallet">1,000</span> NC</div>
+      <div class="tagline">the grid's market</div>
+    </div>
+  </div>
+
+  <button class="listBtn" id="listBtn">📦 List Your Item</button>
+  <div id="feed"></div>
+
+  <div class="note" style="padding:0 4px 10px;">
+    🛍️ <b style="color:var(--text)">Alien Sales = the grid's own market.</b> Buy with Nova Coins. Free members pay <b style="color:var(--text)">12%</b> to sell; <span class="badge">DIAMOND</span> sells <b style="color:var(--gold)">100% free</b>.
+  </div>
+</div>
+
+<script>
+  // ---------- SHARED STATE (mirrors the Wallet & Tube bricks) ----------
+  // One source of truth across the whole empire.
+  let wallet = 1000;         // Nova Coins (starts with a demo balance)
+  let isDiamond = false;     // membership shared everywhere
+
+  const NC_RATE = 0.012;     // 1 NC = $0.012
+  const FEE = 0.12;          // free-member seller fee
+
+  // ---------- ITEMS (price stored in dollars; shown in NC + $) ----------
+  const items = [
+    { id:1, icon:'🛰️', title:'Vintage Alien Radio',   seller:'Nova 🛸',       price:42,  diamond:false, sold:false },
+    { id:2, icon:'👟', title:'Grid Sneakers — Limited', seller:'Christopher 🏆', price:120, diamond:true,  sold:false },
+    { id:3, icon:'🎧', title:'Beach Drop Headphones',  seller:'The Grid',      price:65,  diamond:false, sold:false },
+    { id:4, icon:'🕹️', title:'Retro Alien Game Console', seller:'Alien Sales', price:89, diamond:false, sold:false }
+  ];
+
+  const feed = document.getElementById('feed');
+
+  // Price in Nova Coins
+  function toNC(dollars){ return Math.round(dollars / NC_RATE); }
+
+  // Fee calc — Diamond sells 0%
+  function calcFee(price, diamond){
+    return diamond ? { fee:0, keep:price } : { fee:Math.round(price*FEE*100)/100, keep:Math.round(price*(1-FEE)*100)/100 };
+  }
+
+  // Build one item card (pure function, reused for listed items too)
+  function buildCard(it){
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'card' + it.id;
+    const f = calcFee(it.price, it.diamond);
+    const nc = toNC(it.price);
+    const feeTxt = it.diamond
+      ? '<div class="fee" style="color:var(--gold);">💎 Diamond = 0% fee · seller keeps all $' + it.price + '</div>'
+      : '<div class="fee">12% fee = $' + f.fee + ' · you get $' + f.keep + '</div>';
+    card.innerHTML = `
+      <div class="item-img i5">${it.icon}</div>
+      <div class="meta">
+        <div class="title">${it.title}${it.sold ? ' <span style="color:#8a93a5;font-size:12px;">· SOLD</span>' : ''}</div>
+        <div class="seller">Seller: ${it.seller}${it.diamond ? '<span class="badge">DIAMOND</span>' : ''}</div>
+        <div class="price-row">
+          <div><div class="price">${nc.toLocaleString()} NC</div>${feeTxt}</div>
+          ${it.sold
+            ? '<div class="sold">✅ Bought</div>'
+            : '<button class="buy" data-id="' + it.id + '">Buy</button>'}
+        </div>
+      </div>`;
+    return card;
+  }
+
+  // Render all items
+  function render(){
+    feed.innerHTML = '';
+    items.forEach(it => feed.appendChild(buildCard(it)));
+    document.getElementById('wallet').textContent = wallet.toLocaleString();
+    bindBuys();
+  }
+  function bindBuys(){
+    document.querySelectorAll('.buy').forEach(b => {
+      b.onclick = () => buyItem(+b.dataset.id);
+    });
+  }
+
+  // ---------- BUY (spends real Nova Coins) ----------
+  function buyItem(id){
+    const it = items.find(x => x.id === id);
+    if(it.sold) return;
+    const nc = toNC(it.price);
+    if(wallet < nc){
+      alert('⚡ Not enough Nova Coins. You need ' + nc.toLocaleString() + ' NC for "' + it.title + '" — you have ' + wallet.toLocaleString() + '. Add funds in your Nova Wallet.');
+      return;
+    }
+    wallet -= nc;
+    it.sold = true;
+    render();
+    alert('✅ Bought "' + it.title + '" for ' + nc.toLocaleString() + ' NC ($' + it.price + ').\n\nNew balance: ' + wallet.toLocaleString() + ' NC.\nThe seller is paid through the grid. Secure, encrypted.');
+  }
+
+  // ---------- UPGRADE TO DIAMOND (unified) ----------
+  function upgradeDiamond(){
+    const cost = 2000;
+    if(wallet < cost){
+      alert('💎 Diamond costs ' + cost.toLocaleString() + ' NC. You have ' + wallet.toLocaleString() + '. Add funds to unlock free selling + perks.');
+      return false;
+    }
+    wallet -= cost;
+    isDiamond = true;
+    render();
+    alert('💎 Welcome to Diamond, Legend. From now on: sell FREE (0% fee) + ads are your choice.');
+    return true;
+  }
+  // Quick diamond upgrade from the header when you tap the wallet
+  document.getElementById('wallet').onclick = upgradeDiamond;
+
+  // ---------- LIST (really renders the item) ----------
+  document.getElementById('listBtn').onclick = () => {
+    const diamond = isDiamond || confirm('Are you a DIAMOND member?\nYes = sell FREE (0% fee)\nCancel = free member (12% fee)');
+    if(diamond && !isDiamond) isDiamond = diamond; // honor the inline yes
+    const item = prompt('Name your item:');
+    if(!item || !item.trim()) return;
+    const price = parseFloat(prompt('List price ($):'));
+    if(!price || isNaN(price) || price <= 0) return;
+    const icon = prompt('Pick an emoji for it (e.g. 🎮 ⌚ 📦):') || '📦';
+    const f = calcFee(price, isDiamond);
+    const it = { id: Date.now(), icon, title:item.trim(), seller:'You 🫵' + (isDiamond?' 💎':''), price, diamond:isDiamond, sold:false };
+    items.unshift(it);
+    render();
+    alert('📦 "' + it.title + '" is LIVE on the grid at ' + toNC(price).toLocaleString() + ' NC ($' + price + ').\n\n' +
+      (isDiamond ? '💎 You keep ALL $' + price + ' (0% fee).' : '12% fee = $' + f.fee + '. You keep $' + f.keep + '.'));
+  };
+
+  render();
+</script>
+</body>
+</html>

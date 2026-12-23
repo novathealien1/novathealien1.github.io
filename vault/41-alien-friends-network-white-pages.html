@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — White Pages</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 580px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+
+  /* SEARCH BAR */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search-bar input {
+    flex: 1; padding: 12px 14px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 10px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .search-bar input:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+  .search-bar button {
+    padding: 12px 18px; border: none; border-radius: 10px; cursor: pointer;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    font-weight: 800; font-size: 15px; transition: all 0.2s;
+  }
+  .search-bar button:hover { box-shadow: 0 0 14px rgba(45,212,191,0.4); }
+
+  /* FILTER CHIPS */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip {
+    padding: 7px 13px; border-radius: 20px; cursor: pointer; font-size: 12px;
+    font-weight: 600; color: var(--muted); border: 1px solid var(--panel-border);
+    background: rgba(0,0,0,0.25); transition: all 0.2s; user-select: none;
+  }
+  .chip:hover { border-color: var(--teal); }
+  .chip.active {
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    color: #06100e; border-color: transparent; box-shadow: 0 0 10px rgba(45,212,191,0.3);
+  }
+
+  .result-count { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+
+  /* RESULTS GRID */
+  .results { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .alien-card {
+    background: rgba(0,0,0,0.3); border: 1px solid var(--panel-border);
+    border-radius: 14px; padding: 16px; cursor: pointer; transition: all 0.2s;
+  }
+  .alien-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 0 14px rgba(45,212,191,0.2); }
+
+  .a-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .a-avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #06100e;
+  }
+  .a-name { font-weight: 700; font-size: 14px; }
+  .a-handle { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .a-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .a-tag {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+    background: rgba(45,212,191,0.1); color: var(--teal); letter-spacing: 0.5px;
+  }
+  .a-tag.species { background: rgba(74,222,128,0.1); color: var(--green); }
+  .a-tag.tier { background: rgba(251,191,36,0.1); color: var(--gold); }
+
+  .empty {
+    grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0;
+  }
+
+  /* PROFILE MODAL */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .overlay.open { display: flex; }
+
+  .profile-modal {
+    width: 100%; max-width: 440px; background: #0c1a17; border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; box-shadow: var(--glow); max-height: 90vh; overflow-y: auto;
+  }
+  .modal-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .modal-close {
+    margin-left: auto; background: none; border: none; color: var(--muted); font-size: 22px;
+    cursor: pointer; transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--danger); }
+
+  .m-field { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .m-field:last-of-type { border-bottom: none; }
+  .m-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .m-value { font-size: 14px; margin-top: 3px; font-weight: 600; }
+
+  .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .btn {
+    flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+  }
+  .btn:hover { box-shadow: 0 0 14px rgba(45,212,191,0.4); }
+  .btn-secondary { background: rgba(0,0,0,0.3); color: var(--text); border: 1px solid var(--panel-border); }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">🔭</div>
+    <h1>WHITE PAGES</h1>
+    <p>Find any alien on the grid · Browse the network</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="wp-msg" class="msg"></div>
+
+    <!-- SEARCH -->
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Search aliens by name, species, or handle…" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">🔍</button>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters" id="filter-bar">
+      <span class="chip active" data-filter="all" onclick="setFilter('all', this)">All</span>
+      <span class="chip" data-filter="species" onclick="setFilter('species', this)">👽 Species</span>
+      <span class="chip" data-filter="plus" onclick="setFilter('plus', this)">🚀 Plus Crew</span>
+      <span class="chip" data-filter="pro" onclick="setFilter('pro', this)">👑 Pro Captains</span>
+      <span class="chip" data-filter="live" onclick="setFilter('live', this)">📡 Beaming</span>
+    </div>
+
+    <div class="result-count" id="result-count">Showing all aliens</div>
+
+    <!-- RESULTS -->
+    <div class="results" id="results"><div class="empty">Loading the directory…</div></div>
+
+    <div class="secure-note">⚠️ Directory is local demo data until the Live Switch flips. LIVE mode queries your search/directory API.</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Every species listed, none forgotten</div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="profile-modal">
+    <div class="modal-head">
+      <div class="a-avatar" id="m-avatar">Z</div>
+      <div>
+        <div class="a-name" id="m-name">—</div>
+        <div class="a-handle" id="m-handle">—</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="m-field"><div class="m-label">Species</div><div class="m-value" id="m-species">—</div></div>
+    <div class="m-field"><div class="m-label">Home World</div><div class="m-value" id="m-world">—</div></div>
+    <div class="m-field"><div class="m-label">Membership</div><div class="m-value" id="m-tier">—</div></div>
+    <div class="m-field"><div class="m-label">Alien Tube Views</div><div class="m-value" id="m-views">—</div></div>
+    <div class="m-field"><div class="m-label">Status</div><div class="m-value" id="m-status">—</div></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="sendBeam()">✉️ Beam</button>
+      <button class="btn" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SESSION_KEY = 'afn_session';
+  const USERS_KEY = 'afn_users';
+  const MODE_KEY = 'afn_mode';
+
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  // ============ DIRECTORY DATA ============
+  const DIRECTORY = [
+    { name: 'Zorblax The Conqueror', handle: '@zorblax', species: 'Krelaxian', world: 'Oort Cloud', tier: 'pro', views: 87200, beaming: true,  avatar: 'Z' },
+    { name: 'Nova Spark',           handle: '@novaspark', species: 'Humanoid',   world: 'Kepler-442b', tier: 'plus', views: 45300, beaming: true, avatar: 'N' },
+    { name: 'Gloop Prime',          handle: '@gloopprime', species: 'Slime',     world: 'Europa',      tier: 'plus', views: 31200, beaming: false, avatar: 'G' },
+    { name: 'Quantum Queen',        handle: '@quantumq', species: 'Hologram',   world: 'Andromeda',   tier: 'pro', views: 99500, beaming: false, avatar: 'Q' },
+    { name: 'Tiny Tentacles',       handle: '@tinytent', species: 'Cephaloid',  world: 'Oceanus',     tier: 'free', views: 8100,  beaming: false, avatar: 'T' },
+    { name: 'Commander Crunch',     handle: '@crunchcmdr', species: 'Humanoid', world: 'Mars',        tier: 'plus', views: 21800, beaming: true, avatar: 'C' },
+    { name: 'Luna Byte',            handle: '@lunabyte', species: 'AI Ghost',   world: 'Neptune',     tier: 'free', views: 5400,  beaming: false, avatar: 'L' },
+    { name: 'Baron von Snack',      handle: '@baronsnack', species: 'Fuzzoid',  world: 'Ganymede',    tier: 'pro', views: 76800, beaming: false, avatar: 'B' }
+  ];
+
+  let activeFilter = 'all';
+  let searchTerm = '';
+
+  // ============ RENDER ============
+  function filterList() {
+    let list = DIRECTORY.slice();
+
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      list = list.filter(a =>
+        a.name.toLowerCase().includes(q) ||
+        a.handle.toLowerCase().includes(q) ||
+        a.species.toLowerCase().includes(q) ||
+        a.world.toLowerCase().includes(q)
+      );
+    }
+
+    switch (activeFilter) {
+      case 'species': list = list.filter(a => a.species !== 'Humanoid'); break;
+      case 'plus':    list = list.filter(a => a.tier === 'plus'); break;
+      case 'pro':     list = list.filter(a => a.tier === 'pro'); break;
+      case 'live':    list = list.filter(a => a.beaming); break;
+    }
+
+    return list;
+  }
+
+  function render() {
+    const list = filterList();
+    const box = document.getElementById('results');
+    document.getElementById('result-count').textContent =
+      list.length === DIRECTORY.length
+        ? 'Showing all ' + DIRECTORY.length + ' aliens'
+        : list.length + ' of ' + DIRECTORY.length + ' aliens';
+
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">No aliens matched your search. The void is quiet…</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(a => {
+      return '<div class="alien-card" onclick="openProfile(' + DIRECTORY.indexOf(a) + ')">' +
+        '<div class="a-top">' +
+          '<div class="a-avatar">' + a.avatar + '</div>' +
+          '<div>' +
+            '<div class="a-name">' + a.name + '</div>' +
+            '<div class="a-handle">' + a.handle + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="a-meta">' +
+          '<span class="a-tag species">' + a.species + '</span>' +
+          '<span class="a-tag tier">' + (a.tier === 'pro' ? '👑 PRO' : a.tier === 'plus' ? '🚀 PLUS' : 'FREE') + '</span>' +
+          (a.beaming ? '<span class="a-tag" style="background:rgba(248,113,113,0.1);color:var(--danger);">● LIVE</span>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function doSearch() {
+    searchTerm = document.getElementById('search-input').value.trim();
+    render();
+  }
+
+  function setFilter(filter, el) {
+    activeFilter = filter;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    render();
+  }
+
+  // ============ PROFILE MODAL ============
+  function openProfile(idx) {
+    const a = DIRECTORY[idx];
+    document.getElementById('m-avatar').textContent = a.avatar;
+    document.getElementById('m-name').textContent = a.name;
+    document.getElementById('m-handle').textContent = a.handle;
+    document.getElementById('m-species').textContent = a.species;
+    document.getElementById('m-world').textContent = a.world;
+    document.getElementById('m-tier').textContent =
+      a.tier === 'pro' ? '👑 Pro Captain' : a.tier === 'plus' ? '🚀 Plus Crew' : '🌱 Free Cadet';
+    document.getElementById('m-views').textContent = a.views.toLocaleString() + ' views';
+    document.getElementById('m-status').textContent = a.beaming ? '📡 Beaming now' : 'Offline — taking a space nap';
+
+    document.getElementById('m-tier').style.color =
+      a.tier === 'pro' ? 'var(--gold)' : a.tier === 'plus' ? 'var(--teal)' : 'var(--muted)';
+    document.getElementById('m-status').style.color = a.beaming ? 'var(--danger)' : 'var(--muted)';
+
+    document.getElementById('overlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('open');
+  }
+
+  function sendBeam() {
+    closeModal();
+    showMsg('success', 'Opening a beam to ' + document.getElementById('m-name').textContent + '…');
+    // In LIVE mode, open the messaging composer to this alien.
+    // window.location.href = 'inbox.html?to=' + encodeURIComponent(handle);
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('wp-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  // ============ INIT ============
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('wp-msg').className = 'msg error';
+      document.getElementById('wp-msg').textContent = 'Log in to browse the directory.';
+      return;
+    }
+    render();
+  }
+
+  init();
+</script>
+</body>
+</html>

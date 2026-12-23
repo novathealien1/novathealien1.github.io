@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Sorting Floor — Post-It Notes 📌👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 20% 90%, rgba(255,215,0,.05), transparent 50%); }
+  header { text-align:center; padding:28px 20px; }
+  header h1 { font-size:2rem; letter-spacing:2px;
+    background:linear-gradient(90deg,#ffd700,#7dff9b,#5fa8ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d8c98a; margin-top:8px; }
+  .wrap { max-width:760px; margin:0 auto; padding:0 20px 40px; }
+  .console { background:#000; border:2px solid #4a3a12; border-radius:12px; padding:16px;
+    font-family:monospace; font-size:.8rem; color:#e8c65a; margin:16px 0; min-height:90px; }
+  .console .c { color:#ffd700; } .console .g { color:#7dff9b; }
+  .console .r { color:#ff7f7f; } .console .dim { color:#8a7a45; } .console .b { color:#5fa8ff; }
+  .zone { background:linear-gradient(145deg,#17130a,#100d06); border:1px solid #3a2f10;
+    border-radius:14px; padding:16px; margin-bottom:18px; }
+  .zone h2 { color:#ffd700; letter-spacing:1px; border-bottom:1px solid #4a3a12; padding-bottom:8px; margin-bottom:12px; }
+  /* Sticky wall */
+  .wall { display:flex; flex-wrap:wrap; gap:14px; margin:4px 0 12px; min-height:90px; }
+  .note { width:170px; min-height:120px; border-radius:4px; padding:14px 12px;
+    box-shadow:3px 4px 10px rgba(0,0,0,.4); position:relative; font-size:.82rem; color:#2a2210;
+    transform:rotate(var(--t,-1deg)); transition:.15s; cursor:pointer; }
+  .note:hover { transform:rotate(0deg) scale(1.03); box-shadow:0 6px 16px rgba(0,0,0,.5); }
+  .note::before { content:''; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+    width:34px; height:12px; background:rgba(255,255,255,.55); border-radius:2px; }
+  .note.yellow { background:#ffe066; } .note.pink { background:#ff9ecb; }
+  .note.blue { background:#9ecbff; } .note.green { background:#b8f0b0; }
+  .note .x { position:absolute; top:4px; right:7px; cursor:pointer; font-weight:800; color:rgba(0,0,0,.4); }
+  .note .x:hover { color:rgba(0,0,0,.8); }
+  .note .d { position:absolute; bottom:6px; right:10px; font-size:.62rem; color:rgba(0,0,0,.4); }
+  .addbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .addbar input { flex:1; min-width:160px; background:#100d06; border:1px solid #3a2f10; color:#f5ecc9;
+    padding:9px 12px; border-radius:8px; font-size:.85rem; }
+  .btn { display:inline-block; border:1px solid #ffd700; color:#ffd700;
+    padding:8px 14px; border-radius:30px; cursor:pointer; font-size:.78rem; transition:.2s; margin:3px; }
+  .btn:hover { background:rgba(255,215,0,.15); }
+  .btn.yel { border-color:#ffe066; color:#ffe066; } .btn.pink { border-color:#ff9ecb; color:#ff9ecb; }
+  .btn.blu { border-color:#9ecbff; color:#9ecbff; } .btn.grn { border-color:#b8f0b0; color:#b8f0b0; }
+  .btn.red { border-color:#ff7f7f; color:#ff7f7f; }
+  .btn.red:hover { background:rgba(255,127,127,.12); }
+  .hint { color:#8a7a45; font-size:.75rem; margin-top:8px; }
+  footer { text-align:center; padding:22px; color:#8a7a45; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📌 ALIEN POST-IT WALL</h1>
+  <p>Sticky notes in the recycle bin · slap it up, pin it, peel it off</p>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <div class="zone">
+    <h2>📌 STICKY WALL</h2>
+    <div class="wall" id="wall"></div>
+    <div class="addbar">
+      <input id="txt" placeholder="Write a note... e.g. 'Fix Launch Brick'" maxlength="90">
+      <span class="btn yel" onclick="addNote('yellow')">💛 Yellow</span>
+      <span class="btn pink" onclick="addNote('pink')">💗 Pink</span>
+      <span class="btn blu" onclick="addNote('blue')">💙 Blue</span>
+      <span class="btn grn" onclick="addNote('green')">💚 Green</span>
+      <span class="btn red" onclick="clearWall()">🧹 Clear Wall</span>
+    </div>
+    <div class="hint">Click any note to pin it to IMPORTANT in the vault · ✕ to peel it off</div>
+  </div>
+
+  <div class="zone">
+    <h2>🗑️ RECYCLE BIN</h2>
+    <div class="wall" id="bin" style="min-height:40px;"></div>
+    <div class="hint">Trashed post-its pile up here until you clear them</div>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · POST-IT WALL · PIN IT OR BIN IT 🛸👽</footer>
+
+<script>
+  var notes = [
+    {t:'Fix Launch Brick v2', c:'yellow'},
+    {t:'Ship Tube monetization', c:'blue'},
+    {t:'Ideas for next brick', c:'green'},
+    {t:'Don\'t forget the vault save', c:'pink'}
+  ];
+  var bin = [];
+  var log = ['<span class="c">[WALL]</span> post-it wall online <span class="g">✓</span>',
+             '<span class="c">[WALL]</span> click a note to pin it · ✕ to bin it'];
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function logline(html){ log.push('<span class="dim">['+stamp()+']</span> '+html); paint(); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function rot(){ return (Math.random()*4-2).toFixed(1)+'deg'; }
+  function renderWall(){
+    var el = document.getElementById('wall');
+    el.innerHTML = notes.map(function(n,i){
+      return '<div class="note '+n.c+'" style="--t:'+rot()+'" onclick="pin('+i+')">'+
+        '<span class="x" onclick="event.stopPropagation();binIt('+i+')">✕</span>'+n.t+
+        '<span class="d">PIN →</span></div>';
+    }).join('') || '<div class="hint" style="padding:10px 0;">🧹 Wall is empty — slap up a note above.</div>';
+  }
+  function renderBin(){
+    var el = document.getElementById('bin');
+    el.innerHTML = bin.map(function(n,i){
+      return '<div class="note '+n.c+'" style="--t:0deg; cursor:default; opacity:.85;">'+
+        '<span class="x" onclick="deleteForever('+i+')">✕</span>'+n.t+'<span class="d">BINNED</span></div>';
+    }).join('') || '<div class="hint" style="padding:6px 0;">🗑️ Bin is empty.</div>';
+  }
+  function renderAll(){ renderWall(); renderBin(); }
+  function addNote(color){
+    var v = document.getElementById('txt').value.trim();
+    if(!v){ logline('<span class="r">✕</span> type a note first'); return; }
+    notes.unshift({t:v, c:color});
+    document.getElementById('txt').value='';
+    logline('<span class="c">[WALL]</span> 📌 pinned <span class="g">"'+v+'"</span>');
+    renderAll();
+  }
+  function pin(i){
+    var n = notes.splice(i,1)[0];
+    logline('<span class="g">📌 PINNED</span> <span class="c">"'+n.t+'"</span> → saved to IMPORTANT in the vault');
+    renderAll();
+  }
+  function binIt(i){
+    var n = notes.splice(i,1)[0]; bin.push(n);
+    logline('<span class="c">[WALL]</span> 🗑️ binned <span class="r">"'+n.t+'"</span>');
+    renderAll();
+  }
+  function deleteForever(i){
+    var n = bin.splice(i,1)[0];
+    logline('<span class="r">💥 deleted forever</span> <span class="c">"'+n.t+'"</span>');
+    renderAll();
+  }
+  function clearWall(){
+    while(notes.length) bin.push(notes.shift());
+    logline('<span class="r">🧹 WALL CLEARED</span> all notes sent to the bin');
+    renderAll();
+  }
+  renderAll(); paint();
+</script>
+</body>
+</html>

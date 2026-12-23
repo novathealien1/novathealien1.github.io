@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIEN FRIENDS NETWORK — JOIN THE FLEET</title>
+<style>
+  :root{
+    --deep:#07110E; --deep2:#0B1A15; --teal:#2BE7C8; --green:#3DFF88;
+    --white:#EAFBF5; --muted:#7FA99B; --card:#0F221B;
+    --border:rgba(43,231,200,.2); --glow:0 0 24px rgba(43,231,200,.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--deep);color:var(--white);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;line-height:1.5;}
+  .wrap{max-width:560px;margin:0 auto;padding:28px 20px 64px;}
+
+  .hq-pill{text-align:center;margin-bottom:22px;}
+  .hq-pill a{display:inline-block;padding:9px 20px;border-radius:999px;border:1px solid var(--teal);color:var(--teal);font-size:13px;font-weight:700;letter-spacing:.5px;text-decoration:none;background:rgba(43,231,200,.08);box-shadow:var(--glow);transition:all .15s ease;}
+  .hq-pill a:hover{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);}
+
+  .progress{display:flex;gap:8px;margin-bottom:32px;align-items:center;}
+  .progress .step{flex:1;height:6px;border-radius:99px;background:var(--deep2);overflow:hidden;}
+  .progress .step .fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:99px;transition:width .3s ease;}
+  .progress .step.done .fill{width:100%;}
+  .progress .step.active .fill{width:50%;}
+  .progress .count{font-size:13px;color:var(--muted);white-space:nowrap;}
+
+  .head{text-align:center;padding:20px 0 8px;}
+  .head .alien{font-size:44px;filter:drop-shadow(0 0 18px rgba(43,231,200,.5));}
+  .head h1{font-size:clamp(26px,6vw,40px);font-weight:800;line-height:1.1;margin-top:8px;background:linear-gradient(90deg,var(--teal),var(--green));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .head p{color:var(--muted);margin-top:10px;font-size:15px;}
+
+  .panel{display:none;animation:fade .35s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:26px;box-shadow:0 10px 40px rgba(0,0,0,.3);}
+  .card h2{font-size:19px;color:var(--teal);letter-spacing:.5px;margin-bottom:6px;}
+  .card .sub{color:var(--muted);font-size:14px;margin-bottom:20px;}
+
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;}
+  input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--deep);color:var(--white);font-size:15px;margin-bottom:16px;outline:none;transition:border-color .15s ease, box-shadow .15s ease;}
+  input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(43,231,200,.15);}
+
+  .code-box{text-align:center;padding:18px;margin-bottom:14px;border-radius:14px;border:1px dashed var(--border);background:var(--deep);font-family:'Courier New',monospace;font-size:22px;letter-spacing:4px;color:var(--teal);box-shadow:inset 0 0 20px rgba(43,231,200,.06);}
+  .hint{font-size:13px;color:var(--muted);margin:-8px 0 6px;text-align:center;}
+
+  .error{display:none;color:#FF6B6B;font-size:13px;margin:-8px 0 14px;}
+
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+  .chip{padding:9px 16px;border-radius:999px;border:1px solid var(--border);cursor:pointer;font-size:14px;background:var(--deep);color:var(--white);transition:all .15s ease;user-select:none;}
+  .chip:hover{border-color:var(--teal);}
+  .chip.selected{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);border-color:transparent;font-weight:700;}
+
+  .btns{display:flex;gap:12px;margin-top:6px;}
+  .btn{flex:1;padding:14px;border:none;border-radius:12px;cursor:pointer;font-size:15px;font-weight:800;letter-spacing:.5px;transition:all .15s ease;}
+  .btn.ghost{background:none;color:var(--muted);border:1px solid var(--border);}
+  .btn.ghost:hover{color:var(--white);border-color:var(--teal);}
+  .btn.primary{background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);box-shadow:0 6px 20px rgba(43,231,200,.25);}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:var(--glow);}
+
+  .foot{text-align:center;margin-top:22px;font-size:13px;color:var(--muted);}
+  .foot a{color:var(--teal);text-decoration:none;font-weight:700;}
+  .foot a:hover{text-decoration:underline;}
+
+  #mint{display:none;position:fixed;inset:0;z-index:50;background:rgba(7,17,14,.96);align-items:center;justify-content:center;text-align:center;flex-direction:column;}
+  #mint.show{display:flex;}
+  #mint .badge{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;background:rgba(43,231,200,.1);border:2px solid var(--teal);animation:pulse 1s ease infinite;box-shadow:var(--glow);}
+  @keyframes pulse{0%{transform:scale(1);opacity:1;}50%{transform:scale(1.12);opacity:.75;}100%{transform:scale(1);opacity:1;}}
+  #mint h3{margin-top:20px;font-size:20px;color:var(--teal);letter-spacing:.5px;}
+  #mint p{color:var(--muted);font-size:14px;margin-top:6px;}
+
+  .success{text-align:center;padding:20px 0;}
+  .success .alien{font-size:60px;filter:drop-shadow(0 0 24px rgba(61,255,136,.6));}
+  .success h2{font-size:24px;margin:14px 0 6px;background:linear-gradient(90deg,var(--teal),var(--green));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .success p{color:var(--muted);font-size:15px;max-width:400px;margin:0 auto;}
+  .success .badge{display:inline-block;margin-top:20px;padding:10px 22px;border-radius:999px;border:1px solid var(--border);color:var(--teal);font-size:14px;font-weight:700;background:rgba(43,231,200,.08);box-shadow:var(--glow);}
+  .success .cta{display:inline-block;margin-top:18px;padding:12px 26px;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--green));color:var(--deep);font-weight:800;text-decoration:none;letter-spacing:.5px;box-shadow:var(--glow);}
+  .success .cta:hover{transform:translateY(-1px);}
+</style>
+</head>
+<body>
+
+<div id="mint">
+  <div class="badge">🏅</div>
+  <h3>MINTING YOUR BADGE...</h3>
+  <p>Forging your fleet credentials</p>
+</div>
+
+<div class="wrap">
+  <div class="hq-pill"><a href="https://novathealien1.com" target="_blank" rel="noopener">🛸 NOVA THE ALIEN HQ →</a></div>
+
+  <div class="progress" id="progressBar">
+    <div class="step active" id="step1"><div class="fill"></div></div>
+    <div class="step" id="step2"><div class="fill"></div></div>
+    <div class="step" id="step3"><div class="fill"></div></div>
+    <div class="step" id="step4"><div class="fill"></div></div>
+    <div class="step" id="step5"><div class="fill"></div></div>
+    <div class="count" id="count">1 / 5</div>
+  </div>
+
+  <!-- STEP 1: IDENTITY -->
+  <div class="panel active" id="panel1">
+    <div class="head"><div class="alien">👽</div><h1>NAME YOUR ALIEN</h1><p>Step 1 of 5 — every alien needs a callsign.</p></div>
+    <div class="card">
+      <h2>Your Identity</h2><div class="sub">This is how the fleet will know you.</div>
+      <label>Alien Name *</label>
+      <input type="text" id="aname" placeholder="e.g. Nova Voyager">
+      <div class="error" id="errName">Name your alien first, founder.</div>
+      <label>Call Sign (handle)</label>
+      <input type="text" id="handle" placeholder="@yourcallsign">
+      <div class="btns"><button class="btn primary" onclick="goNext(2)">CONTINUE →</button></div>
+    </div>
+    <div class="foot"><a href="https://novathealien1.com" target="_blank" rel="noopener">Back to HQ → novathealien1.com</a></div>
+  </div>
+
+  <!-- STEP 2: HUMAN AUTHORIZATION -->
+  <div class="panel" id="panel2">
+    <div class="head"><div class="alien">🛂</div><h1>HUMAN AUTH CODE</h1><p>Step 2 of 5 — prove you're not a drone.</p></div>
+    <div class="card">
+      <h2>Authorization</h2><div class="sub">Enter the master key to verify you're organic.</div>
+      <label>Authorization Code *</label>
+      <div class="code-box" id="codeBox">••••••••</div>
+      <input type="text" id="authcode" placeholder="NOVA-HUMAN-####" maxlength="20" oninput="this.value=this.value.toUpperCase()">
+      <div class="error" id="errCode">That's not the key, founder.</div>
+      <div class="btns"><button class="btn ghost" onclick="goPrev(1)">← BACK</button><button class="btn primary" onclick="goNext(3)">VERIFY →</button></div>
+    </div>
+    <div class="foot"><a href="https://novathealien1.com" target="_blank" rel="noopener">Back to HQ → novathealien1.com</a></div>
+  </div>
+
+  <!-- STEP 3: INTERESTS -->
+  <div class="panel" id="panel3">
+    <div class="head"><div class="alien">🛸</div><h1>PICK YOUR LANES</h1><p>Step 3 of 5 — tell the network what pulls you in.</p></div>
+    <div class="card">
+      <h2>Interests</h2><div class="sub">Choose a few — we'll curate your feed.</div>
+      <div class="chips" id="chips">
+        <div class="chip" onclick="toggle(this)">🎬 Alien Tube</div>
+        <div class="chip" onclick="toggle(this)">🎮 Gaming</div>
+        <div class="chip" onclick="toggle(this)">🚀 Tech & Builds</div>
+        <div class="chip" onclick="toggle(this)">🎵 Music</div>
+        <div class="chip" onclick="toggle(this)">💡 Ideas & Lores</div>
+        <div class="chip" onclick="toggle(this)">🛒 Trading / ZIPS</div>
+      </div>
+      <div class="error" id="errChips">Pick at least one lane to continue.</div>
+      <div class="btns"><button class="btn ghost" onclick="goPrev(2)">← BACK</button><button class="btn primary" onclick="goNext(4)">CONTINUE →</button></div>
+    </div>
+    <div class="foot"><a href="https://novathealien1.com" target="_blank" rel="noopener">Back to HQ → novathealien1.com</a></div>
+  </div>
+
+  <!-- STEP 4: TIER -->
+  <div class="panel" id="panel4">
+    <div class="head"><div class="alien">🚀</div><h1>CHOOSE YOUR RANK</h1><p>Step 4 of 5 — how deep you want into the fleet.</p></div>
+    <div class="card">
+      <h2>Membership</h2><div class="sub">Upgrade anytime — no lock-in.</div>
+      <label>Your Rank *</label>
+      <select id="rank">
+        <option value="stowaway">👾 Stowaway — Free</option>
+        <option value="insider">🚀 Insider — $9.99/mo</option>
+        <option value="founder">👑 Founder — $29.99/mo</option>
+      </select>
+      <div class="btns"><button class="btn ghost" onclick="goPrev(3)">← BACK</button><button class="btn primary" onclick="goNext(5)">CONTINUE →</button></div>
+    </div>
+    <div class="foot"><a href="https://novathealien1.com" target="_blank" rel="noopener">Back to HQ → novathealien1.com</a></div>
+  </div>
+
+  <!-- STEP 5: CONFIRM -->
+  <div class="panel" id="panel5">
+    <div class="head"><div class="alien">🌌</div><h1>READY FOR LAUNCH</h1><p>Step 5 of 5 — last check before you're in.</p></div>
+    <div class="card">
+      <h2>Confirm</h2><div class="sub">Here's your onboarding summary.</div>
+      <label>Alien Name</label>
+      <input type="text" id="cname" readonly>
+      <label>Call Sign</label>
+      <input type="text" id="chandle" readonly>
+      <label>Authorization</label>
+      <input type="text" id="ccode" value="✔ Verified" readonly>
+      <div class="btns"><button class="btn ghost" onclick="goPrev(4)">← BACK</button><button class="btn primary" onclick="finish()">🚀 LAUNCH ME IN</button></div>
+    </div>
+    <div class="foot"><a href="https://novathealien1.com" target="_blank" rel="noopener">Back to HQ → novathealien1.com</a></div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="panel" id="panel6">
+    <div class="card success">
+      <div class="alien">👽✨</div>
+      <h2>WELCOME ABOARD, ALIEN</h2>
+      <p>You're in the fleet. Your badge is minted, your feed is being curated, and the whole network is open.</p>
+      <div class="badge">✔ Verified Alien · Fleet Member</div>
+      <br>
+      <a class="cta" href="https://novathealien1.com" target="_blank" rel="noopener">ENTER THE HQ →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============ CONFIG — edit everything here ============
+  const CONFIG = {
+    // FIX 1: Master key as a hash (not plaintext). It's the base64 of your master key,
+    // so it can't be read at a glance. NOTE: client-side checks are only light armor —
+    // move this check to your backend for real security.
+    masterKeyHash: 'Tk9WQS1IVU1BTi0x',   // <- replace with btoa( YOUR_REAL_MASTER_KEY )
+
+    // FIX 3: Ranks & prices — set these to exactly what HQ charges.
+    tiers: {
+      stowaway: { label: '👾 Stowaway — Free',           price: 0      },
+      insider:  { label: '🚀 Insider — $9.99/mo',        price: 9.99   },
+      founder:  { label: '👑 Founder — $29.99/mo',       price: 29.99  }
+    },
+
+    // FIX 2: Where signups go. Set this to your backend endpoint (e.g. your API URL).
+    // Leave null to run "local-only" (saves to device storage).
+    endpoint: null,   // e.g. 'https://novathealien1.com/api/join'
+    storageKey: 'afn_submissions'
+  };
+
+  // ============ STATE ============
+  let current = 1;
+  const total = 5;
+
+  function masterMatches(input){
+    try { return btoa(input) === CONFIG.masterKeyHash; } catch(e){ return false; }
+  }
+
+  function show(n){
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel'+n).classList.add('active');
+    for(let i=1;i<=total;i++){
+      const s = document.getElementById('step'+i);
+      s.className = 'step';
+      if(i < n) s.classList.add('done');
+      else if(i === n) s.classList.add('active');
+    }
+    document.getElementById('count').textContent = n + ' / 5';
+    if(n === 5){
+      document.getElementById('cname').value = document.getElementById('aname').value.trim() || 'New Alien';
+      document.getElementById('chandle').value = document.getElementById('handle').value.trim() || '@newalien';
+      // FIX 4: auth code is never echoed back on confirm — shown as Verified
+      document.getElementById('ccode').value = '✔ Verified';
+    }
+    current = n;
+  }
+
+  function hideErr(id){ document.getElementById(id).style.display = 'none'; }
+
+  function goNext(n){
+    if(n === 2){
+      if(!document.getElementById('aname').value.trim()){
+        document.getElementById('errName').style.display = 'block'; return;
+      }
+      hideErr('errName');
+    }
+    if(n === 3){
+      const code = document.getElementById('authcode').value.trim().toUpperCase();
+      if(!masterMatches(code)){
+        document.getElementById('errCode').style.display = 'block'; return;
+      }
+      hideErr('errCode');
+    }
+    if(n === 4){
+      if(document.querySelectorAll('#chips .chip.selected').length === 0){
+        document.getElementById('errChips').style.display = 'block'; return;
+      }
+      hideErr('errChips');
+    }
+    show(n);
+  }
+
+  function goPrev(n){
+    hideErr('errName'); hideErr('errCode'); hideErr('errChips');
+    show(n);
+  }
+
+  function toggle(el){
+    el.classList.toggle('selected');
+    if(document.querySelectorAll('#chips .chip.selected').length > 0) hideErr('errChips');
+  }
+
+  // ============ FIX 2: CAPTURE LAYER ============
+  function collectSubmission(){
+    const interests = Array.from(document.querySelectorAll('#chips .chip.selected'))
+                          .map(c => c.textContent.trim());
+    return {
+      alienName:  document.getElementById('aname').value.trim(),
+      callSign:   document.getElementById('handle').value.trim(),
+      rank:       document.getElementById('rank').value,
+      rankLabel:  document.getElementById('rank').selectedOptions[0].textContent,
+      interests:  interests,
+      joinedAt:   new Date().toISOString()
+    };
+  }
+
+  function saveLocal(sub){
+    try {
+      const arr = JSON.parse(localStorage.getItem(CONFIG.storageKey) || '[]');
+      arr.push(sub);
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(arr));
+    } catch(e) { /* storage unavailable — non-blocking */ }
+  }
+
+  async function pushSubmission(sub){
+    if(!CONFIG.endpoint) return;   // local-only mode until backend is wired
+    try {
+      await fetch(CONFIG.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(sub)
+      });
+    } catch(e) { /* network hiccup — local backup already saved */ }
+  }
+
+  async function finish(){
+    const sub = collectSubmission();
+    saveLocal(sub);            // always back up locally first
+    await pushSubmission(sub); // fire to backend if configured
+
+    const mint = document.getElementById('mint');
+    mint.classList.add('show');
+    setTimeout(() => {
+      mint.classList.remove('show');
+      show(6);
+      document.getElementById('progressBar').style.display = 'none';
+    }, 1500);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alien HQ — cmann Corp</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0b1a12;
+      color: #e8fff2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .container { max-width: 640px; }
+    h1 {
+      font-size: 2.6rem;
+      margin-bottom: .5rem;
+      background: linear-gradient(90deg, #4ade80, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .badge {
+      display: inline-block;
+      background: #14532d;
+      color: #86efac;
+      border: 1px solid #22c55e;
+      padding: .4rem 1rem;
+      border-radius: 999px;
+      font-size: .8rem;
+      letter-spacing: 1px;
+      margin-bottom: 1.5rem;
+    }
+    p.lead { color: #a7f3d0; font-size: 1.1rem; margin-bottom: 2rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .card {
+      background: #0f2a1c;
+      border: 1px solid #1f4d33;
+      border-radius: 14px;
+      padding: 1.2rem;
+      text-align: left;
+    }
+    .card h3 { color: #4ade80; font-size: 1rem; margin-bottom: .4rem; }
+    .card p { color: #9ee3bf; font-size: .85rem; }
+    .actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      font-size: 1rem;
+      padding: .8rem 1.6rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .15s;
+    }
+    button:hover { transform: translateY(-2px); }
+    .primary { background: #22c55e; color: #052e16; }
+    .ghost { background: transparent; color: #4ade80; border: 1px solid #22c55e; }
+    .foot { margin-top: 2.5rem; color: #4d7c63; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">CMANN CORP — MEMBER ACCESS</span>
+    <h1>🛸 Alien HQ</h1>
+    <p class="lead">Welcome to command. Your colony is loading…</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>📡 Mission Control</h3>
+        <p>Your profile, rank, and colony status live here.</p>
+      </div>
+      <div class="card">
+        <h3>🎥 Alien Tube</h3>
+        <p>Your videos, views, and the climb to 100K.</p>
+      </div>
+      <div class="card">
+        <h3>👽 Friends Network</h3>
+        <p>Your lanes, your crew, your home base.</p>
+      </div>
+      <div class="card">
+        <h3>🔑 The Vault</h3>
+        <p>Member-only drops and empire intel.</p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" onclick="alert('Member profile coming online — this is your real portal.')">Open My Profile</button>
+      <button class="ghost" onclick="window.location.href='friends-network.html'">Back to Onboarding</button>
+    </div>
+
+    <p class="foot">© cmann corp · @novathealien1 · Powered by the Alien-verse</p>
+  </div>
+</body>
+</html>

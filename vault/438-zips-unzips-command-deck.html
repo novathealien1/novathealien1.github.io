@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIPS UNZIPS™ — Command Deck</title>
+<style>
+  :root{
+    --navy:#0a0f1e; --navy-2:#111a30; --navy-3:#1a2542;
+    --neon:#ffe600; --teal:#2dd4bf; --rose:#fb7185; --violet:#a78bfa;
+    --text:#e6ecff; --muted:#8a93ad; --line:rgba(230,236,255,.08);
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--navy);color:var(--text);min-height:100vh}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 96px}
+  ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:var(--navy-3);border-radius:8px}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--neon);color:var(--navy);
+    display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 0 22px rgba(255,230,0,.35)}
+  .brand h1{font-size:19px;letter-spacing:.5px}
+  .brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase}
+  .wallet{display:flex;align-items:center;gap:8px;background:var(--navy-2);border:1px solid var(--line);
+    padding:9px 16px;border-radius:999px;font-weight:700;color:var(--neon)}
+  .wallet span{color:var(--muted);font-weight:400;font-size:12px}
+
+  /* Nav tabs */
+  nav{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid var(--line);padding-bottom:14px;flex-wrap:wrap}
+  .tab{background:transparent;border:none;color:var(--muted);padding:9px 18px;border-radius:999px;
+    cursor:pointer;font-size:14px;font-weight:600;transition:.2s}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--neon);color:var(--navy)}
+  .deck{display:none}
+  .deck.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+  .card{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .card .val{font-size:30px;font-weight:800;margin-top:8px}
+  .card .sub{color:var(--teal);font-size:12px;margin-top:6px}
+  .card.teal .val{color:var(--teal)} .card.yellow .val{color:var(--neon)}
+  .card.rose .val{color:var(--rose)} .card.violet .val{color:var(--violet)}
+
+  .panel{background:var(--navy-2);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+  .panel h3{font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .panel h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--neon);display:inline-block}
+
+  /* Settings rows */
+  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .info b{display:block;font-size:14px}
+  .row .info small{color:var(--muted);font-size:12px}
+  .toggle{width:46px;height:26px;border-radius:999px;background:var(--navy-3);position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+  .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:.2s}
+  .toggle.on{background:var(--teal)}
+  .toggle.on::after{left:23px}
+  .select{background:var(--navy-3);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:10px;font-size:13px}
+
+  /* Skins shop */
+  .skins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .skin{background:var(--navy-3);border:1px solid var(--line);border-radius:var(--radius);padding:18px 14px;text-align:center;position:relative;transition:.2s}
+  .skin:hover{transform:translateY(-3px);border-color:rgba(255,230,0,.4)}
+  .skin .rarity{position:absolute;top:10px;right:10px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+  .common{background:#374151;color:#d1d5db}.rare{background:#1e3a8a;color:#93c5fd}
+  .epic{background:#581c87;color:#d8b4fe}.legend{background:#7c2d12;color:#fdba74}
+  .avatar{width:64px;height:64px;margin:6px auto 12px;border-radius:50%;display:grid;place-items:center;font-size:30px}
+  .skin .nm{font-weight:700;font-size:13px}
+  .skin .pr{color:var(--neon);font-weight:700;font-size:14px;margin-top:2px}
+  .btn{width:100%;margin-top:12px;padding:9px;border:none;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;transition:.2s}
+  .btn.equip{background:var(--neon);color:var(--navy)}
+  .btn.owned{background:var(--navy-2);color:var(--muted);border:1px solid var(--line);cursor:default}
+  .btn.buy{background:var(--teal);color:var(--navy)}
+  .btn.owned.equipped{background:var(--teal);color:var(--navy);cursor:default}
+
+  /* Earn deck */
+  .streak-bar{display:flex;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+  .streak-day{flex:1;min-width:52px;background:var(--navy-3);border:1px solid var(--line);border-radius:12px;
+    padding:12px 6px;text-align:center;transition:.2s}
+  .streak-day small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+  .streak-day b{display:block;font-size:20px;margin-top:4px}
+  .streak-day.claimed{background:rgba(45,212,191,.14);border-color:var(--teal)}
+  .streak-day.claimed b{color:var(--teal)}
+  .streak-day.today{background:var(--neon);color:var(--navy)}
+  .streak-day.today small,.streak-day.today b{color:var(--navy)}
+  .streak-day.today.claimed{background:var(--neon)}
+  .quest{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .quest:last-child{border-bottom:none}
+  .quest .ico{width:42px;height:42px;border-radius:12px;background:var(--navy-3);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+  .quest .q-info{flex:1}.quest .q-info b{font-size:14px;display:block}
+  .quest .q-info small{color:var(--muted);font-size:12px}
+  .quest .rew{color:var(--neon);font-weight:800;font-size:14px;white-space:nowrap}
+  .progress{height:6px;background:var(--navy-3);border-radius:99px;margin-top:8px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:.3s}
+
+  /* Empire footer nav */
+  .empire{position:fixed;bottom:0;left:0;right:0;background:rgba(10,15,30,.92);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:50}
+  .empire-inner{max-width:1080px;margin:0 auto;display:flex;justify-content:space-around;gap:8px}
+  .e-link{flex:1;max-width:150px;background:transparent;border:none;color:var(--muted);padding:8px 6px;
+    border-radius:12px;cursor:pointer;font-size:11px;font-weight:600;transition:.2s;text-align:center}
+  .e-link .e-ico{display:block;font-size:18px;margin-bottom:3px}
+  .e-link:hover{color:var(--text)}
+  .e-link.here{background:var(--navy-3);color:var(--neon)}
+  .e-link.here .e-ico{color:var(--neon)}
+
+  .cta{text-align:center;margin-top:22px;color:var(--muted);font-size:13px}
+  .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:var(--navy-3);
+    border:1px solid var(--teal);color:var(--text);padding:10px 18px;border-radius:999px;font-size:13px;
+    font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">Z</div>
+      <div>
+        <h1>ZIPS UNZIPS™</h1>
+        <small>Command Deck</small>
+      </div>
+    </div>
+    <div class="wallet"><span>BAL</span> <span id="coins">4,250</span> 🪙</div>
+  </header>
+
+  <nav>
+    <button class="tab active" data-deck="dash">📊 Dashboard</button>
+    <button class="tab" data-deck="earn">💰 Earn</button>
+    <button class="tab" data-deck="skins">🎨 Avatar Skins</button>
+    <button class="tab" data-deck="set">⚙️ Settings</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="deck active" id="dash">
+    <div class="grid">
+      <div class="card yellow"><div class="lbl">Active Memory</div><div class="val">12,408</div><div class="sub">▲ +312 this week</div></div>
+      <div class="card teal"><div class="lbl">Skins Owned</div><div class="val">8</div><div class="sub">2 legendary equipped</div></div>
+      <div class="card violet"><div class="lbl">Zips Coins</div><div class="val">4,250</div><div class="sub">Spendable in shop</div></div>
+      <div class="card rose"><div class="lbl">Brain Health</div><div class="val">98%</div><div class="sub">Audit log clean</div></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="dot"></span>Recent Activity</h3>
+      <div class="row"><div class="info"><b>🔄 Restored 1 forgotten memory</b><small>From audit vault · 21:02</small></div><span style="color:var(--teal);font-size:13px">done</span></div>
+      <div class="row"><div class="info"><b>🎨 Equipped "Cosmic" avatar</b><small>Legendary skin · 20:47</small></div><span style="color:var(--neon);font-size:13px">-1,200 🪙</span></div>
+      <div class="row"><div class="info"><b>✏️ Edited 3 memories</b><small>All traced to audit log · 20:15</small></div><span style="color:var(--muted);font-size:13px">logged</span></div>
+      <div class="row"><div class="info"><b>🛒 Bought "Neon" skin</b><small>Rare · 19:58</small></div><span style="color:var(--neon);font-size:13px">-450 🪙</span></div>
+    </div>
+
+    <!-- Mini faucet teaser on dashboard -->
+    <div class="panel">
+      <h3><span class="dot" style="background:var(--teal)"></span>Quick Claim</h3>
+      <div class="row"><div class="info"><b>💰 Daily bonus</b><small>Free coins — resets every 24h</small></div><button class="btn equip" id="dailyDash" style="width:auto;padding:8px 16px">Claim</button></div>
+    </div>
+  </section>
+
+  <!-- EARN -->
+  <section class="deck" id="earn">
+    <div class="panel">
+      <h3><span class="dot" style="background:var(--teal)"></span>Daily Streak</h3>
+      <div class="streak-bar" id="streakBar">
+        <div class="streak-day today" data-day="0"><small>MON</small><b>🎁</b></div>
+        <div class="streak-day" data-day="1"><small>TUE</small><b>+50</b></div>
+        <div class="streak-day" data-day="2"><small>WED</small><b>+75</b></div>
+        <div class="streak-day" data-day="3"><small>THU</small><b>+100</b></div>
+        <div class="streak-day" data-day="4"><small>FRI</small><b>+150</b></div>
+        <div class="streak-day" data-day="5"><small>SAT</small><b>+200</b></div>
+        <div class="streak-day" data-day="6"><small>SUN</small><b>+300</b></div>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin-top:10px">Claim every day without skipping to keep the multiplier alive. 🔥</p>
+    </div>
+
+    <div class="panel">
+      <h3><span class="dot" style="background:var(--violet)"></span>Quests &amp; Chests</h3>
+      <div class="quest"><div class="ico">🧠</div><div class="q-info"><b>Edit 5 memories</b><small>2 / 5 done</small>
+        <div class="progress"><i style="width:40%"></i></div></div><span class="rew">+250 🪙</span></div>
+      <div class="quest"><div class="ico">🛸</div><div class="q-info"><b>Restore a forgotten memory</b><small>1 / 1 done</small>
+        <div class="progress"><i style="width:100%"></i></div></div><span class="rew" style="color:var(--teal)">claimed</span></div>
+      <div class="quest"><div class="ico">🎨</div><div class="q-info"><b>Equip a legendary skin</b><small>0 / 1</small>
+        <div class="progress"><i style="width:0%"></i></div></div><span class="rew">+500 🪙</span></div>
+      <div class="quest"><div class="ico">⚡</div><div class="q-info"><b>Weekly chest</b><small>Unlocks at 5 quests complete</small>
+        <div class="progress"><i style="width:40%"></i></div></div><span class="rew">🎁 2,000</span></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="dot" style="background:var(--rose)"></span>Bonus Faucet</h3>
+      <div class="row"><div class="info"><b>Watch 1 ad / claim</b><small>Tap to top up, no streak impact</small></div><button class="btn buy" id="faucetBtn" style="width:auto;padding:8px 16px">+25 🪙</button></div>
+      <div class="row"><div class="info"><b>Refer a friend</b><small>They join, you both get a chest</small></div><span style="color:var(--neon);font-weight:700">+500 🪙</span></div>
+    </div>
+  </section>
+
+  <!-- SKINS SHOP -->
+  <section class="deck" id="skins">
+    <div class="panel">
+      <h3><span class="dot"></span>Avatar Skins — Equip &amp; Collect</h3>
+      <div class="skins">
+        <div class="skin"><span class="rarity common">COMMON</span><div class="avatar" style="background:#374151">👾</div><div class="nm">Grey</div><div class="pr">Owned</div><button class="btn equip">Equip</button></div>
+        <div class="skin"><span class="rarity common">COMMON</span><div class="avatar" style="background:#1e3a8a">👽</div><div class="nm">Blue</div><div class="pr">Owned</div><button class="btn equipped owned">Equipped</button></div>
+        <div class="skin"><span class="rarity rare">RARE</span><div class="avatar" style="background:#8b5cf6">🛸</div><div class="nm">Violet</div><div class="pr">Owned</div><button class="btn equip">Equip</button></div>
+        <div class="skin"><span class="rarity rare">RARE</span><div class="avatar" style="background:#0ea5e9">🌌</div><div class="nm">Nebula</div><div class="pr">450 🪙</div><button class="btn buy" data-cost="450">Buy</button></div>
+        <div class="skin"><span class="rarity epic">EPIC</span><div class="avatar" style="background:#2dd4bf">🦠</div><div class="nm">Alien</div><div class="pr">Owned</div><button class="btn equip">Equip</button></div>
+        <div class="skin"><span class="rarity epic">EPIC</span><div class="avatar" style="background:#f43f5e">💫</div><div class="nm">Pulse</div><div class="pr">900 🪙</div><button class="btn buy" data-cost="900">Buy</button></div>
+        <div class="skin"><span class="rarity legend">LEGEND</span><div class="avatar" style="background:#f59e0b">🌞</div><div class="nm">Cosmic</div><div class="pr">Owned</div><button class="btn equip">Equip</button></div>
+        <div class="skin"><span class="rarity legend">LEGEND</span><div class="avatar" style="background:#c084fc">👁️</div><div class="nm">Astral</div><div class="pr">2,000 🪙</div><button class="btn buy" data-cost="2000">Buy</button></div>
+      </div>
+      <div class="cta">Equip once, wear everywhere. Legendary skins double your Brain Health bonus. 🧠✨</div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="deck" id="set">
+    <div class="panel">
+      <h3><span class="dot"></span>Brain &amp; Memory</h3>
+      <div class="row"><div class="info"><b>Audit logging</b><small>Trace every create, edit, forget, restore</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><div class="info"><b>Auto-recovery vault</b><small>Keep snapshots to restore forgotten memories</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><div class="info"><b>Auto-suggest edits</b><small>AI flags memories to refine</small></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="dot"></span>Appearance</h3>
+      <div class="row"><div class="info"><b>Theme</b><small>Pick your deck style</small></div>
+        <select class="select"><option>Navy Neon (default)</option><option>Midnight Teal</option><option>Pure Void</option></select></div>
+      <div class="row"><div class="info"><b>Compact mode</b><small>Tighter cards &amp; spacing</small></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="dot"></span>Account &amp; Privacy</h3>
+      <div class="row"><div class="info"><b>Email notifications</b><small>Weekly brain summary</small></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="row"><div class="info"><b>Export my memories</b><small>Download everything as JSON</small></div><button class="btn equip" style="width:auto;padding:8px 16px">Export</button></div>
+      <div class="row"><div class="info"><b>Danger zone</b><small>Permanently clear audit log</small></div><button class="btn buy" style="width:auto;padding:8px 16px">Clear</button></div>
+    </div>
+  </section>
+</div>
+
+<!-- Empire footer nav -->
+<nav class="empire">
+  <div class="empire-inner">
+    <button class="e-link"><span class="e-ico">🧭</span>Browse</button>
+    <button class="e-link"><span class="e-ico">📼</span>Alien Tube</button>
+    <button class="e-link here"><span class="e-ico">⚡</span>Command Deck</button>
+    <button class="e-link"><span class="e-ico">🗂️</span>White Pages</button>
+    <button class="e-link"><span class="e-ico">🚀</span>Launch</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.deck').forEach(d=>d.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(t.dataset.deck).classList.add('active');
+    });
+  });
+
+  // Empire footer: mark active + toast
+  document.querySelectorAll('.e-link').forEach(l=>{
+    l.addEventListener('click',()=>{
+      document.querySelectorAll('.e-link').forEach(x=>x.classList.remove('here'));
+      l.classList.add('here');
+      toast('🛸 Warping to ' + l.textContent.trim() + '…');
+    });
+  });
+
+  // Toast helper
+  let toastTimer;
+  function toast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg;t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.remove('show'),1800);
+  }
+
+  // Coin ledger
+  let coins=4250;
+  const coinEl=document.getElementById('coins');
+  function addCoins(n){
+    coins+=n;
+    coinEl.textContent=coins.toLocaleString();
+  }
+
+  // Buy skins (spend coins)
+  document.querySelectorAll('.btn.buy').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const cost=parseInt(b.dataset.cost,10);
+      if(coins<cost){toast('Not enough 🪙 — hit the Earn tab!');return;}
+      addCoins(-cost);
+      b.textContent='Owned';b.classList.remove('buy');b.classList.add('owned');
+      toast('🛒 Bought for '+cost+' 🪙');
+    });
+  });
+
+  // Daily bonus (Dashboard + streak day 0)
+  let dailyClaimed=false;
+  function claimDaily(){
+    if(dailyClaimed){toast('Already claimed today — back tomorrow!');return;}
+    dailyClaimed=true;
+    addCoins(100);
+    const day=document.querySelector('.streak-day.today');
+    if(day){day.classList.add('claimed');day.innerHTML='<small>MON</small><b>✓</b>';}
+    const dd=document.getElementById('dailyDash');
+    if(dd){dd.textContent='Claimed ✓';dd.classList.remove('equip');dd.classList.add('owned');}
+    toast('💰 +100 🪙 daily bonus!');
+  }
+  const ddBtn=document.getElementById('dailyDash');
+  if(ddBtn)ddBtn.addEventListener('click',claimDaily);
+  const today=document.querySelector('.streak-day.today');
+  if(today)today.addEventListener('click',claimDaily);
+
+  // Bonus faucet (+25 each tap, no cap in demo)
+  document.getElementById('faucetBtn').addEventListener('click',()=>{
+    addCoins(25);
+    toast('⚡ +25 🪙 faucet bonus!');
+  });
+</script>
+</body>
+</html>

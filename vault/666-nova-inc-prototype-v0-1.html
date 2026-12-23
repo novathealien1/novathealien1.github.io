@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Inc — Prototype v0.1</title>
+<style>
+  :root{
+    --nova:#00e676; --nova-dark:#00a152; --gold:#ffd54f;
+    --bg:#0b0e14; --panel:#161b26; --text:#e8eaf0; --muted:#8a93a5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Segoe UI', system-ui, sans-serif; min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .app{max-width:430px; width:100%;}
+  .card{background:var(--panel); border:1px solid #222a3a; border-radius:18px; padding:20px; margin-bottom:16px;}
+  h1{font-size:22px; letter-spacing:2px;}
+  h1 span{color:var(--nova);}
+  .tagline{color:var(--muted); font-size:13px; margin-top:4px;}
+  .bar{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .bar .bonus{background:linear-gradient(90deg,#00e676,#00a152); color:#05210f; font-weight:700; padding:8px 12px; border-radius:10px; cursor:pointer; font-size:13px; border:none;}
+  .bar .bonus:disabled{opacity:.5; cursor:default;}
+  /* points counter */
+  .points{text-align:right; font-size:13px; color:var(--muted);}
+  .points b{color:var(--gold); font-size:16px;}
+  /* THE STAGE (background drops) */
+  .stage{position:relative; height:340px; border-radius:14px; overflow:hidden; margin-bottom:14px; display:flex; align-items:flex-end; justify-content:center;}
+  .stage.boardroom{background:linear-gradient(180deg,#1a2b4a 0%,#243b63 60%,#0e1626 100%);}
+  .stage.beach{background:linear-gradient(180deg,#7fd7ff 0%,#bfeaff 55%,#f5d68a 100%);}
+  .stage.neon{background:radial-gradient(circle at 50% 120%,#6a1b9a 0%,#12062a 70%);}
+  .bg-label{position:absolute; top:12px; left:12px; font-size:12px; letter-spacing:1px; color:rgba(255,255,255,.85); background:rgba(0,0,0,.35); padding:5px 9px; border-radius:8px;}
+  /* NOVA the alien (the fixed look) */
+  .nova{position:relative; width:150px; height:190px; margin-bottom:10px;}
+  .nova .body{position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:88px; height:95px; border-radius:48% 48% 40% 40%; background:var(--nova); box-shadow:inset 0 -14px 0 rgba(0,0,0,.18);}
+  .nova .head{position:absolute; top:0; left:50%; transform:translateX(-50%); width:104px; height:100px; border-radius:50%; background:var(--nova); box-shadow:inset -12px 0 0 rgba(0,0,0,.14);}
+  .nova .eye{position:absolute; top:34px; width:26px; height:30px; background:#fff; border-radius:50%;}
+  .nova .eye.l{left:24px;} .nova .eye.r{right:24px;}
+  .nova .pupil{position:absolute; top:6px; left:50%; transform:translateX(-50%); width:12px; height:16px; background:#05210f; border-radius:50%;}
+  .nova .antenna{position:absolute; top:-14px; left:50%; transform:translateX(-50%); width:6px; height:22px; background:var(--nova-dark); border-radius:4px;}
+  .nova .antenna::after{content:""; position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:14px; height:14px; background:var(--gold); border-radius:50%;}
+  .nova .mouth{position:absolute; top:62px; left:50%; transform:translateX(-50%); width:22px; height:7px; border-bottom:3px solid #05210f; border-radius:0 0 12px 12px;}
+  /* OUTFITS (the store) */
+  .nova.outfit-office .body{background:#263238;}
+  .nova.outfit-office .head{background:var(--nova);}
+  .nova.outfit-office .body::after{content:"\2022\2022"; position:absolute; top:8px; left:0; right:0; text-align:center; font-size:16px; color:#e0e0e0; letter-spacing:8px; line-height:1.4;}
+  .nova.outfit-beach .head{background:var(--nova);}
+  .nova.outfit-beach .body{background:var(--nova); box-shadow:inset 0 -14px 0 rgba(0,0,0,.18), 0 0 0 5px #ff6f9c, 0 0 0 7px #ffd54f;}
+  .nova.outfit-beach .antenna{display:none;}
+  .nova.outfit-neon .body{background:#b39ddb;}
+  .nova.outfit-neon .head{background:#7e57c2;}
+  .nova.outfit-neon .eye{box-shadow:0 0 12px #ce93d8;}
+  /* selector */
+  .row{display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+  .drop{flex:1; min-width:120px; background:#1d2432; border:1px solid #2a3345; color:var(--text); padding:10px 8px; border-radius:10px; text-align:center; cursor:pointer; font-size:12.5px;}
+  .drop:hover{border-color:var(--nova);}
+  .drop.paid{border-color:var(--gold); color:var(--gold);}
+  .drop.active{border-color:var(--nova); background:#0f3320; color:#a7ffc9;}
+  .drop small{display:block; color:var(--muted); font-size:11px; margin-top:3px;}
+  .lock{border-color:#444 !important; color:#6b7280 !important; cursor:not-allowed;}
+  .caption{color:var(--muted); font-size:12px; margin:12px 0 8px; letter-spacing:1px; text-transform:uppercase;}
+  .speech{background:#0b0e14; border-left:3px solid var(--nova); padding:12px 14px; border-radius:10px; font-style:italic; color:#c5ffdd; margin-top:14px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="card">
+    <div class="bar">
+      <div>
+        <h1>NOVA <span>INC</span></h1>
+        <div class="tagline">powered by electricity, guarded by Nova</div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+        <div class="points">⚡ <b id="points">0</b> points</div>
+        <button class="bonus" id="bonusBtn">🎁 Claim bonus</button>
+      </div>
+    </div>
+
+    <!-- THE STAGE -->
+    <div class="stage boardroom" id="stage">
+      <span class="bg-label" id="stageLabel">BOARDROOM</span>
+      <div class="nova" id="nova">
+        <div class="antenna"></div>
+        <div class="head">
+          <div class="eye l"><div class="pupil"></div></div>
+          <div class="eye r"><div class="pupil"></div></div>
+          <div class="mouth"></div>
+        </div>
+        <div class="body"></div>
+      </div>
+    </div>
+
+    <div class="caption">Select outfit</div>
+    <div class="row">
+      <div class="drop active" data-outfit="office" data-cost="0">
+        🏢 Office
+        <small>Default · free</small>
+      </div>
+      <div class="drop paid" data-outfit="beach" data-cost="500">
+        🏖️ Beach
+        <small>500 pts</small>
+      </div>
+      <div class="drop paid" data-outfit="neon" data-cost="1000">
+        🌃 Neon
+        <small>1,000 pts</small>
+      </div>
+    </div>
+
+    <div class="speech" id="speech">Nova: "Guarding the grid. What's the plan, Legend?"</div>
+  </div>
+</div>
+
+<script>
+  // ---------- Nova Inc v0.1 — game logic ----------
+  const pointsEl  = document.getElementById('points');
+  const stageEl   = document.getElementById('stage');
+  const stageLbl  = document.getElementById('stageLabel');
+  const novaEl    = document.getElementById('nova');
+  const speechEl  = document.getElementById('speech');
+  const bonusBtn  = document.getElementById('bonusBtn');
+  const drops     = document.querySelectorAll('.drop');
+
+  // State
+  let points = 0;
+  const owned  = new Set(['office']);          // unlocked outfits
+  const active = 'office';                     // currently worn
+
+  const STAGE = { office:'boardroom', beach:'beach', neon:'neon' };
+  const LABEL = { office:'BOARDROOM', beach:'BEACH', neon:'NEON' };
+  const LINES = {
+    office: 'Nova: "Back in the boardroom. Coffee? No — electricity."',
+    beach:  'Nova: "Out of office. Not guarding, just vibing. 🏖️"',
+    neon:   'Nova: "The neon keeps me sharp. Let\'s move, Legend."'
+  };
+
+  function render(){
+    pointsEl.textContent = points.toLocaleString();
+    drops.forEach(d => {
+      const outfit = d.dataset.outfit;
+      const unlocked = owned.has(outfit);
+      // active class
+      d.classList.toggle('active', outfit === active);
+      // lock state for paid not-yet-owned
+      if(!unlocked){
+        d.classList.add('lock');
+        d.querySelector('small').textContent = '🔒 ' + (+d.dataset.cost).toLocaleString() + ' pts';
+      } else if(!d.classList.contains('paid')){
+        d.querySelector('small').textContent = 'Default · free';
+      } else {
+        d.querySelector('small').textContent = 'Owned ✓';
+      }
+    });
+    // apply stage + outfit to the alien
+    stageEl.className = 'stage ' + STAGE[active];
+    stageLbl.textContent = LABEL[active];
+    novaEl.className = 'nova outfit-' + active;
+    speechEl.textContent = LINES[active];
+  }
+
+  // Outfit selection (tap to buy if not owned)
+  drops.forEach(d => {
+    d.addEventListener('click', () => {
+      const outfit = d.dataset.outfit;
+      const cost = +d.dataset.cost;
+      if(owned.has(outfit)){ apply(outfit); return; }
+      if(points >= cost){
+        points -= cost;
+        owned.add(outfit);
+        apply(outfit);
+      } else {
+        speechEl.textContent = 'Nova: "Not enough juice yet, Legend. Earn more ⚡."';
+        d.classList.add('lock');
+        setTimeout(()=> d.classList.remove('lock'), 500);
+      }
+    });
+  });
+
+  function apply(outfit){ active = outfit; render(); }
+
+  // Bonus claim (one-time)
+  let bonusClaimed = false;
+  bonusBtn.addEventListener('click', () => {
+    if(bonusClaimed) return;
+    bonusClaimed = true;
+    points += 1000;
+    bonusBtn.disabled = true;
+    bonusBtn.textContent = 'Bonus claimed ✓';
+    speechEl.textContent = 'Nova: "⚡ +1,000 bonus. Now that\'s a raise, Legend."';
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

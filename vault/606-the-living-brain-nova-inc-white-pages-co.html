@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE LIVING BRAIN — Nova Inc. · White Pages Core</title>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"WebApplication",
+  "name":"The Living Brain","publisher":{"@type":"Organization","name":"Nova Inc."},
+  "applicationCategory":"Knowledge Management",
+  "featureList":["Flow Engine","Live Graphs","Open API","File Library","Knowledge Graph"]
+}
+</script>
+<style>
+:root{--bg:#05080d;--surface:#0b1018;--fg:#e6f1ff;--muted:#7d92ad;
+--alt:#22d3ee;--alt2:#34d399;--core:#7c3aed;--line:#16263b;--node:#0f2a3f}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:radial-gradient(circle at 50% -20%,#0b2540 0%,var(--bg) 60%);color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+.wrap{max-width:1150px;margin:0 auto;padding:2.5rem 1.5rem}
+.kicker{letter-spacing:.3em;text-transform:uppercase;font-size:.75rem;color:var(--alt);text-align:center}
+h1{font-size:clamp(2.8rem,8vw,5.5rem);font-weight:900;text-align:center;line-height:1.02;
+background:linear-gradient(135deg,var(--alt),var(--alt2),var(--core));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);margin:1rem auto 2.5rem;max-width:640px}
+h2{font-size:1.25rem;letter-spacing:.08em;text-transform:uppercase;color:var(--alt);margin-bottom:1rem}
+h2 em{color:var(--alt2);font-style:normal}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.6rem;margin-bottom:1.8rem}
+/* ===== FLOW CHART ===== */
+.flow{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;justify-content:center;margin-top:1rem}
+.node{background:var(--node);border:1px solid var(--alt);border-radius:12px;padding:.7rem 1.1rem;text-align:center;min-width:120px;font-size:.85rem}
+.node b{display:block;color:var(--fg)}
+.node small{color:var(--muted)}
+.node.core{border-color:var(--core);box-shadow:0 0 18px rgba(124,58,237,.5)}
+.arrow{color:var(--alt2);font-weight:900;font-size:1.2rem}
+/* ===== GRAPH ===== */
+.bars{display:flex;align-items:flex-end;gap:1rem;height:160px;margin-top:1.5rem}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.4rem}
+.bar>div{width:100%;background:linear-gradient(180deg,var(--alt2),var(--alt));border-radius:6px 6px 0 0;animation:grow 1.2s ease}
+@keyframes grow{from{height:0}}
+.bar small{color:var(--muted);font-size:.7rem}
+/* ===== API ===== */
+.endpoint{display:flex;gap:.8rem;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.method{font-family:ui-monospace,monospace;font-size:.7rem;font-weight:800;padding:.25rem .6rem;border-radius:6px;letter-spacing:.05em}
+.get{background:#0f3a2f;color:var(--alt2)}.post{background:#0f2a4a;color:var(--alt)}
+code{font-family:ui-monospace,monospace;color:var(--alt2);background:#081018;padding:.2rem .5rem;border-radius:6px;font-size:.85rem}
+/* ===== LIBRARY / FILES ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-top:1rem}
+.file{background:rgba(10,20,32,.6);border:1px solid var(--line);border-radius:12px;padding:1rem;text-align:center;transition:transform .2s}
+.file:hover{transform:translateY(-3px);border-color:var(--alt)}
+.file .ico{font-size:1.6rem}
+.file b{display:block;margin-top:.4rem;font-size:.85rem}
+.file small{color:var(--muted);font-size:.7rem}
+.status{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--alt2);margin-top:.4rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--alt2);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Nova Inc. · White Pages Core</div>
+  <h1>THE LIVING BRAIN</h1>
+  <p class="sub">White Pages is no longer a directory — it's the nervous system. Members, creators, videos, and armor all wired into one self-aware knowledge graph that learns, stores, and grows.</p>
+
+  <!-- FLOW ENGINE -->
+  <section class="panel" data-layer="flow">
+    <h2>01 · Flow Engine <em>— how a visitor becomes a creator</em></h2>
+    <div class="flow">
+      <div class="node"><b>Front Door</b><small>sealed entry</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>White Pages</b><small>signup</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>Member</b><small>profile created</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>Alien Tube</b><small>first upload</small></div>
+      <div class="arrow">→</div>
+      <div class="node core"><b>100K Views</b><small>monetize</small></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>Creator</b><small>empire tier up</small></div>
+    </div>
+  </section>
+
+  <!-- LIVE GRAPH -->
+  <section class="panel" data-layer="graph">
+    <h2>02 · Live Graph <em>— empire activity (weekly)</em></h2>
+    <div class="bars">
+      <div class="bar"><div style="height:35%"></div><small>Mon</small></div>
+      <div class="bar"><div style="height:55%"></div><small>Tue</small></div>
+      <div class="bar"><div style="height:48%"></div><small>Wed</small></div>
+      <div class="bar"><div style="height:72%"></div><small>Thu</small></div>
+      <div class="bar"><div style="height:90%"></div><small>Fri</small></div>
+      <div class="bar"><div style="height:64%"></div><small>Sat</small></div>
+      <div class="bar"><div style="height:80%"></div><small>Sun</small></div>
+    </div>
+    <p class="sub" style="margin-top:1rem;text-align:left">Videos uploaded · profiles created · views climbing toward the 100K threshold.</p>
+  </section>
+
+  <!-- API -->
+  <section class="panel" data-layer="api">
+    <h2>03 · Open API <em>— the brain's neural ports</em></h2>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/members</code><small>list all members</small></div>
+    <div class="endpoint"><span class="method post">POST</span><code>/api/v1/creators</code><small>promote member → creator</small></div>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/videos?views=100K</code><small>monetized videos</small></div>
+    <div class="endpoint"><span class="method post">POST</span><code>/api/v1/library/files</code><small>store a file</small></div>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/graph</code><small>pull the knowledge graph</small></div>
+    <div class="endpoint"><span class="method get">GET</span><code>/api/v1/aegis</code><small>armor regen status</small></div>
+  </section>
+
+  <!-- LIBRARY & FILES -->
+  <section class="panel" data-layer="library">
+    <h2>04 · Library & Files <em>— the brain's memory</em></h2>
+    <div class="grid">
+      <div class="file"><div class="ico">📜</div><b>Launch Brick</b><small>one-pager · 4KB</small><div class="status"><span class="dot"></span>synced</div></div>
+      <div class="file"><div class="ico">📇</div><b>White Pages</b><small>directory · 12KB</small><div class="status"><span class="dot"></span>synced</div></div>
+      <div class="file"><div class="ico">🎥</div><b>Alien Tube</b><small>video engine · 9KB</small><div class="status"><span class="dot"></span>synced</div></div>
+      <div class="file"><div class="ico">🛡️</div><b>Project AEGIS</b><small>armor · 7KB</small><div class="status"><span class="dot"></span>synced</div></div>
+      <div class="file"><div class="ico">🧠</div><b>Knowledge Graph</b><small>core · 2KB</small><div class="status"><span class="dot"></span>LIVE</div></div>
+    </div>
+  </section>
+
+  <p style="text-align:center;color:var(--muted);font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;margin-top:2rem">Nova Inc. · The Living Brain · https-ready</p>
+</div>
+</body>
+</html>

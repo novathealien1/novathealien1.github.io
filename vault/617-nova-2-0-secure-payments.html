@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova 2.0™© — Secure Payments</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif; color: #f5f3ff;
+      min-height: 100vh; overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(255,60,200,.28) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 20%, rgba(60,120,255,.30) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 90%, rgba(255,170,60,.22) 0%, transparent 50%),
+        linear-gradient(160deg, #0a0518 0%, #1b0b3a 45%, #0a1640 100%);
+    }
+    .stars, .stars2 { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .stars { background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 40px, #fff, transparent), radial-gradient(2px 2px at 160px 30px, #fff, transparent), radial-gradient(2px 2px at 240px 50px, #fff, transparent); background-size: 260px 120px; animation: twinkle 4s ease-in-out infinite; }
+    .stars2 { background-image: radial-gradient(2px 2px at 60px 120px, #9ff, transparent), radial-gradient(2px 2px at 150px 200px, #f9f, transparent), radial-gradient(1px 1px at 30px 260px, #ffc, transparent); background-size: 220px 300px; animation: twinkle 6s ease-in-out infinite reverse; }
+    @keyframes twinkle { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    .top-bar {
+      width: 100%; position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center;
+      padding: 1.1rem 2rem; flex-wrap: wrap; gap: .5rem;
+      background: rgba(20,10,50,.45); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(160,120,255,.35);
+    }
+    .top-bar .brand { background: linear-gradient(90deg,#ff6bd6,#7ee0ff,#ffe066); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; font-weight:900; letter-spacing:3px; text-transform:uppercase; }
+    .top-bar .right { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .top-bar .nova { color:#cdb8ff; font-size:.8rem; letter-spacing:1px; } .top-bar .nova b { color:#ffe066; }
+    select.lang {
+      background: rgba(40,20,90,.6); color:#f5f3ff; border:1px solid rgba(160,120,255,.5);
+      border-radius:8px; padding:.45rem .7rem; font-size:.9rem; cursor:pointer;
+    }
+    select.lang:focus { border-color:#ff6bd6; }
+
+    .hero { position: relative; z-index: 2; text-align: center; padding: 3.5rem 2rem 1.5rem; }
+    .hero h1 { font-size: 2.4rem; letter-spacing:1px; }
+    .hero h1 .neon { background: linear-gradient(90deg,#ff6bd6,#7ee0ff,#ffe066); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+    .hero p { color:#cdb8ff; max-width:640px; margin:1rem auto 0; }
+
+    .wrap { position:relative; z-index:2; max-width:720px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+
+    /* SECURITY BARS */
+    .security { display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap; justify-content:center; }
+    .sec-card {
+      flex:1; min-width:200px; text-align:center;
+      background: linear-gradient(135deg, rgba(60,30,130,.35), rgba(10,20,80,.35));
+      border:1px solid rgba(160,120,255,.4); border-radius:16px; padding:1.2rem;
+      backdrop-filter: blur(4px);
+    }
+    .sec-card .shield { font-size:1.6rem; }
+    .sec-card h4 { margin:.4rem 0 .3rem; color:#ffe066; font-size:.95rem; letter-spacing:1px; }
+    .bar { height:10px; border-radius:10px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:.5rem; }
+    .bar span { display:block; height:100%; border-radius:10px; background:linear-gradient(90deg,#4df0c8,#7ee0ff,#c46bff); animation: fill 2.5s ease-out forwards; }
+    .bar.b1 span { width:100%; } .bar.b2 span { width:92%; } .bar.b3 span { width:96%; }
+    @keyframes fill { from { width:0; } }
+
+    /* PAYMENT METHODS */
+    .methods { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1rem; margin-bottom:2rem; }
+    .method {
+      background: linear-gradient(135deg, rgba(60,30,130,.35), rgba(10,20,80,.35));
+      border:1px solid rgba(160,120,255,.4); border-radius:14px; padding:1rem;
+      text-align:center; cursor:pointer; transition: transform .15s, border-color .2s, box-shadow .2s;
+    }
+    .method:hover { transform: translateY(-3px); border-color: rgba(255,224,102,.7); box-shadow: 0 8px 25px rgba(255,224,102,.2); }
+    .method.selected { border-color:#ffe066; box-shadow: 0 0 25px rgba(255,224,102,.35); }
+    .method .logo { font-size:1.5rem; }
+    .method .name { margin-top:.4rem; font-weight:700; font-size:.95rem; }
+    .method .sub { font-size:.75rem; color:#cdb8ff; margin-top:.2rem; }
+
+    /* CARD / DETAIL FORM */
+    .panel {
+      background: linear-gradient(135deg, rgba(60,30,130,.35), rgba(10,20,80,.35));
+      border:1px solid rgba(160,120,255,.4); border-radius:18px; padding:1.6rem;
+      backdrop-filter: blur(6px);
+    }
+    .panel h3 { color:#ffe066; letter-spacing:1px; margin-bottom:1rem; font-size:1.1rem; }
+    .field { margin-bottom:1rem; }
+    .field label { display:block; font-size:.8rem; color:#cdb8ff; margin-bottom:.35rem; letter-spacing:1px; text-transform:uppercase; }
+    .field input, .field select {
+      width:100%; background:rgba(255,255,255,.07); border:1px solid rgba(160,120,255,.45);
+      border-radius:10px; padding:.75rem .9rem; color:#f5f3ff; font-size:.95rem; outline:none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field select:focus { border-color:#ff6bd6; box-shadow:0 0 12px rgba(255,107,214,.35); }
+    .field input::placeholder { color:rgba(245,243,255,.35); }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+    /* PAY BUTTON */
+    .pay-btn {
+      width:100%; margin-top:1.4rem; padding:1rem; border:none; border-radius:14px;
+      background: linear-gradient(90deg,#ff6bd6,#b06bff,#7ee0ff);
+      color:#0a0518; font-size:1.1rem; font-weight:900; letter-spacing:1px; cursor:pointer;
+      transition: transform .15s, filter .2s;
+    }
+    .pay-btn:hover { filter:brightness(1.15); transform:scale(1.02); }
+
+    /* LOCK NOTE */
+    .lock-note { display:flex; align-items:center; gap:.6rem; justify-content:center; margin-top:1.4rem; color:#9a8fcf; font-size:.85rem; }
+    .lock-note b { color:#ffe066; }
+
+    footer { text-align:center; color:#8b7fc0; padding:2rem; font-size:.85rem; position:relative; z-index:2; }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="stars2"></div>
+
+  <div class="top-bar">
+    <div class="brand">ALIENDESIGN</div>
+    <div class="right">
+      <div class="nova">Powered by <b>NOVA 2.0™©</b></div>
+      <select id="langSelect" class="lang" onchange="setLang(this.value)">
+        <option value="en">🌍 English</option><option value="es">🇪🇸 Español</option>
+        <option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option>
+        <option value="pt">🇧🇷 Português</option><option value="it">🇮🇹 Italiano</option>
+        <option value="nl">🇳🇱 Nederlands</option><option value="ru">🇷🇺 Русский</option>
+        <option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option>
+        <option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>NOVA <span class="neon">2.0™©</span> — SECURE PAYMENTS</h1>
+    <p>Power your membership, load your coins, unlock the Diamond tier. Every payment sealed behind the keeper's own shield.</p>
+  </div>
+
+  <div class="wrap">
+    <!-- Security bars -->
+    <div class="security">
+      <div class="sec-card">
+        <div class="shield">🔐</div>
+        <h4>ENCRYPTION</h4>
+        <div class="bar b1"><span></span></div>
+      </div>
+      <div class="sec-card">
+        <div class="shield">🛡️</div>
+        <h4>FRAUD GUARD</h4>
+        <div class="bar b2"><span></span></div>
+      </div>
+      <div class="sec-card">
+        <div class="shield">🔒</div>
+        <h4>ZERO STORAGE</h4>
+        <div class="bar b3"><span></span></div>
+      </div>
+    </div>
+
+    <!-- Payment methods -->
+    <div class="methods">
+      <div class="method selected" onclick="pick(this)">
+        <div class="logo">💳</div>
+        <div class="name">Card</div>
+        <div class="sub">Visa · Mastercard</div>
+      </div>
+      <div class="method" onclick="pick(this)">
+        <div class="logo">📱</div>
+        <div class="name">Mobile Pay</div>
+        <div class="sub">Apple · Google</div>
+      </div>
+      <div class="method" onclick="pick(this)">
+        <div class="logo">🪙</div>
+        <div class="name">Coins</div>
+        <div class="sub">Spend balance</div>
+      </div>
+      <div class="method" onclick="pick(this)">
+        <div class="logo">👽</div>
+        <div class="name">Alien Credits</div>
+        <div class="sub">Membership perk</div>
+      </div>
+    </div>
+
+    <!-- Detail form -->
+    <div class="panel">
+      <h3>💳 PAYMENT DETAILS</h3>
+      <div class="field">
+        <label>Cardholder Name</label>
+        <input type="text" placeholder="Name on card" />
+      </div>
+      <div class="field">
+        <label>Card Number</label>
+        <input type="text" placeholder="0000 0000 0000 0000" inputmode="numeric" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Expiry</label>
+          <input type="text" placeholder="MM / YY" />
+        </div>
+        <div class="field">
+          <label>CVV</label>
+          <input type="password" placeholder="•••" maxlength="4" />
+        </div>
+      </div>
+      <button class="pay-btn" onclick="pay()">🔒 PAY SECURELY</button>
+      <div class="lock-note">
+        <span>🔒</span>
+        <span>End-to-end encrypted by <b>NOVA 2.0™©</b> — details never stored.</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2026 Aliendesign · Powered by Nova 2.0™©</footer>
+
+  <script>
+    function pick(el) {
+      document.querySelectorAll('.method').forEach(function(m){ m.classList.remove('selected'); });
+      el.classList.add('selected');
+    }
+    function pay() {
+      var btn = document.querySelector('.pay-btn');
+      btn.textContent = '✅ PAID — WELCOME TO THE UNIVERSE';
+      btn.style.background = 'linear-gradient(90deg,#4df0c8,#7ee0ff)';
+    }
+    var LANG = {};
+    function setLang(code) {
+      document.documentElement.lang = code;
+      try { localStorage.setItem('nova_lang', code); } catch (e) {}
+    }
+    (function init() {
+      try { var s = localStorage.getItem('nova_lang'); if (s) document.getElementById('langSelect').value = s; } catch (e) {}
+      setLang(document.getElementById('langSelect').value);
+    })();
+  </script>
+</body>
+</html>

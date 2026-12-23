@@ -1,0 +1,103 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🛸 {title} — Alien Bridge</title>
+<style>
+  body {{ font-family: monospace; background:#0b1220; color:#7fffd4; margin:0; padding:24px; }}
+  h1 {{ color:#9bff5e; letter-spacing:2px; }}
+  nav a {{ color:#7fffd4; text-decoration:none; margin-right:18px; font-weight:bold; }}
+  nav a:hover {{ color:#9bff5e; }}
+  .card {{ background:#101c30; border:1px solid #2a4a5f; border-radius:12px; padding:18px; margin:16px 0; }}
+  label {{ display:block; margin:10px 0 4px; }}
+  input, textarea, button {{ background:#0b1220; color:#7fffd4; border:1px solid #2a4a5f;
+    border-radius:8px; padding:10px; font-family:monospace; width:100%; box-sizing:border-box; }}
+  button {{ background:#1e4d2b; color:#9bff5e; font-weight:bold; cursor:pointer; margin-top:12px; }}
+  button:hover {{ background:#2a6b3a; }}
+  pre {{ background:#060a12; padding:12px; border-radius:8px; overflow-x:auto; }}
+</style></head><body>
+<h1>🛸 ALIEN BRIDGE</h1>
+<nav>
+  <a href="/">Dashboard</a>
+  <a href="/settings">Settings</a>
+  <a href="/transfer">Transfer Code</a>
+</nav>
+{body_html}
+</body></html>"""
+
+    # ---- routes ----
+    def do_GET(self):
+        path = urllib.parse.urlparse(self.path).path
+        s = self.bridge.settings
+        if path == "/" or path == "":
+            body = f"""
+<div class="card"><h2>📡 STATUS</h2>
+<pre>Bridge      : {s.get('bridge_name')}
+Protocol    : {s.get('protocol_version')}
+Autonomous  : {s.get('autonomous')}
+Discovery   : {s.get('discovery')}
+Docked nodes: {list(self.bridge.brain.memory.keys())}
+Known code  : {self.bridge.clipboard.list_names()}
+</pre></div>"""
+        elif path == "/settings":
+            rows = "".join(
+                f"<label>{k}</label><input name='{k}' value='{v}'>"
+                for k, v in s.to_dict().items()
+            )
+            body = f"""
+<div class="card"><h2>⚙️ SETTINGS</h2>
+<form method="POST" action="/save_settings">
+{rows}
+<button type="submit">Save Settings</button>
+</form></div>"""
+        elif path == "/transfer":
+            snippet_opts = "".join(
+                f"<option>{n}</option>" for n in self.bridge.clipboard.list_names()
+            ) or "<option>-- no snippets --</option>"
+            body = f"""
+<div class="card"><h2>📋 TRANSFER CODE ACROSS PAGES</h2>
+<p>Paste code here and it's saved to the vault, ready to beam to any node.</p>
+<form method="POST" action="/store_code">
+<label>Snippet name</label><input name="name" placeholder="e.g. alien_ui_v2">
+<label>Paste code</label><textarea name="code" rows="8"></textarea>
+<button type="submit">Store Snippet</button>
+</form></div>
+<div class="card"><h3>📡 Beam to a node</h3>
+<form method="POST" action="/beam_code">
+<label>Snippet</label><select name="name">{snippet_opts}</select>
+<label>Target IP / node</label><input name="target" placeholder="192.168.1.50">
+<button type="submit">Beam It</button>
+</form></div>"""
+        else:
+            return self._send(404, self._page("Not Found", "<p>404 — that page isn't on the grid.</p>"))
+        self._send(200, self._page(title, body))
+
+    # ---- actions ----
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        raw = self.rfile.read(length).decode() if length else ""
+        form = dict(urllib.parse.parse_qsl(raw))
+        path = urllib.parse.urlparse(self.path).path
+        msg = "Unknown action."
+        if path == "/save_settings":
+            for k, v in form.items():
+                if k in self.bridge.settings.data:
+                    self.bridge.settings.set(k, v)
+            msg = "✅ Settings saved."
+        elif path == "/store_code":
+            name = form.get("name", "").strip()
+            code = form.get("code", "")
+            if name:
+                self.bridge.clipboard.store(name, code)
+                msg = f"✅ Snippet '{name}' stored."
+            else:
+                msg = "⚠️ Need a snippet name."
+        elif path == "/beam_code":
+            name = form.get("name", "")
+            target = form.get("target", "").strip()
+            ok = self.bridge.clipboard.beam_to_node(name, target,
+                                                    int(self.bridge.settings.get("port", 7788)))
+            msg = f"✅ Beamed '{name}' to {target}." if ok else f"⚠️ Couldn't beam '{name}'."
+        body = f'<div class="card"><p>{msg}</p><p><a href="/transfer">Back to Transfer</a></p></div>'
+        self._send(200, self._page("Done", body))
+
+    def log_message(self, *a):  # keep console clean
+        pass

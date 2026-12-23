@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MASTER VAULT — Everything Banked 💎👽</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',sans-serif; background:#0d0a04; color:#f5ecc9; min-height:100vh; }
+  body::before { content:''; position:fixed; inset:0; z-index:-1;
+    background:radial-gradient(circle at 80% 5%, rgba(0,229,255,.07), transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(125,255,155,.05), transparent 50%),
+                radial-gradient(circle at 15% 90%, rgba(255,215,0,.05), transparent 50%); }
+  header { text-align:center; padding:30px 20px 10px; }
+  header h1 { font-size:2.3rem; letter-spacing:3px;
+    background:linear-gradient(90deg,#ffd700,#7dff9b,#00e5ff,#ff6bcb);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header .sub { color:#d8c98a; margin-top:8px; font-size:.9rem; }
+  .seal { display:inline-flex; align-items:center; gap:8px; margin-top:14px; background:rgba(0,229,255,.06);
+    border:1px solid #00e5ff; color:#7dff9b; border-radius:40px; padding:8px 18px; font-size:.85rem; }
+  .wrap { max-width:920px; margin:0 auto; padding:16px 20px 40px; }
+  .console { background:#000; border:2px solid #134a3a; border-radius:12px; padding:14px;
+    font-family:monospace; font-size:.78rem; color:#7ae0c9; margin:18px 0; min-height:70px; }
+  .console .c { color:#00e5ff; } .console .g { color:#7dff9b; } .console .r { color:#ff7f7f; }
+  .console .y { color:#ffd700; } .console .dim { color:#3f7a68; }
+  /* The Vault */
+  .vault { position:relative; background:linear-gradient(180deg,#1c1507,#120e05); border:3px solid #ffd700;
+    border-radius:18px; padding:30px 22px 22px; box-shadow:0 0 40px rgba(255,215,0,.12), inset 0 0 40px rgba(0,0,0,.5); }
+  .vault .lbl { position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(90deg,#ffd700,#ff6bcb); color:#1a1000; font-weight:800; font-size:.78rem;
+    padding:6px 18px; border-radius:30px; letter-spacing:2px; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  .vault .tally { text-align:center; font-size:.9rem; color:#8a7a45; margin-bottom:18px; }
+  .vault .tally b { color:#ffd700; }
+  /* Brick list */
+  .bricks { display:flex; flex-direction:column; gap:10px; }
+  .brick { display:flex; align-items:center; gap:14px; background:linear-gradient(145deg,#1a1408,#100c04);
+    border:1px solid #3a2f10; border-radius:14px; padding:13px 16px; transition:.2s; cursor:pointer; }
+  .brick:hover { border-color:#7dff9b; transform:translateX(4px); }
+  .brick .ic { font-size:1.6rem; }
+  .brick .info { flex:1; }
+  .brick .nm { font-weight:800; color:#f5ecc9; }
+  .brick .ds { color:#8a7a45; font-size:.72rem; margin-top:2px; }
+  .brick .meta { text-align:right; font-size:.68rem; color:#5f8f77; white-space:nowrap; }
+  .brick .meta .banked { color:#7dff9b; font-weight:800; }
+  .brick .price { text-align:right; color:#ffd700; font-weight:800; font-size:.85rem; white-space:nowrap; }
+  .brick.core { border-color:#ffd700; background:linear-gradient(145deg,#2a2008,#181204); }
+  /* Seal / closing */
+  .close { text-align:center; margin-top:26px; }
+  .close .big { font-size:2rem; color:#7dff9b; font-weight:800; letter-spacing:2px; }
+  .close .sub { color:#8a7a45; font-size:.8rem; margin-top:6px; }
+  .sealbtn { display:inline-block; margin-top:16px; background:linear-gradient(90deg,#ffd700,#ff6bcb);
+    color:#1a1000; font-weight:800; padding:14px 34px; border-radius:40px; font-size:1rem;
+    cursor:pointer; transition:.2s; box-shadow:0 6px 20px rgba(255,215,0,.2); }
+  .sealbtn:hover { filter:brightness(1.12); transform:translateY(-2px); }
+  .sealed { text-align:center; margin-top:18px; font-size:1.6rem; letter-spacing:4px; color:#ffd700;
+    text-shadow:0 0 24px rgba(255,215,0,.5); display:none; }
+  .totals { display:flex; justify-content:center; gap:30px; flex-wrap:wrap; margin:20px 0 6px; }
+  .total { text-align:center; }
+  .total .v { font-size:1.5rem; color:#7dff9b; font-weight:800; }
+  .total .l { color:#8a7a45; font-size:.7rem; letter-spacing:1px; }
+  footer { text-align:center; padding:22px; color:#3f7a68; font-size:.8rem; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>💎 MASTER VAULT</h1>
+  <div class="sub">Everything Banked · The Complete Alien 2.0 Empire</div>
+  <div class="seal">🔒 SEALED · DEC 16 2026 · ALL BRICKS LOCKED</div>
+</header>
+
+<div class="wrap">
+  <div class="console" id="con"></div>
+
+  <div class="totals">
+    <div class="total"><div class="v" id="tBricks">12</div><div class="l">BRICKS</div></div>
+    <div class="total"><div class="v" id="tValue">$2,470</div><div class="l">EMPIRE VALUE/YR</div></div>
+    <div class="total"><div class="v">100%</div><div class="l">BANKED</div></div>
+  </div>
+
+  <div class="vault">
+    <div class="lbl">👽 THE COMPLETE ALIEN 2.0 EMPIRE</div>
+    <div class="tally">Every brick · <b>banked and on the record</b></div>
+    <div class="bricks" id="bricks"></div>
+
+    <div class="close">
+      <div class="big">🔐 MASTER VAULT FINAL SAVE</div>
+      <div class="sub">Everything Banked — sealed in the vault, Dec 16 2026, 10:30</div>
+      <div class="sealbtn" onclick="seal()">💎 SEAL THE VAULT</div>
+      <div class="sealed" id="sealed">🔒⚡ SEALED — EVERYTHING BANKED ⚡🔒</div>
+    </div>
+  </div>
+</div>
+
+<footer>ALIEN 2.0 · MASTER VAULT · EVERYTHING BANKED · DEC 16 2026 · 🛸👽💎</footer>
+
+<script>
+  var bricks = [
+    {ic:'📓', nm:'Daily Diary — Dec 16', ds:'The day the empire got built', core:true},
+    {ic:'🏗️', nm:'Alien Sandbox v2', ds:'The live test ground for everything', core:true},
+    {ic:'🗑️', nm:'Alien Recycle Bin', ds:'Trash & restore system', core:true},
+    {ic:'📌', nm:'Alien Post-It Wall', ds:'Sticky notes pinned in the bin', core:true},
+    {ic:'🧠', nm:'Alien Memory Board', ds:'Remember everything, never lose a note', core:true},
+    {ic:'📋', nm:'Alien Clipboard', ds:'The post-it carrier', core:true},
+    {ic:'🛍️', nm:'Alien Clipboard Shop', ds:'Colorful design store', core:true},
+    {ic:'📄', nm:'Alien Clipboard Pages', ds:'Save whole docs forever', core:true},
+    {ic:'☁️', nm:'Alien Clipboard Cloud', ds:'$15/mo cloud recycle bin', core:false, price:'$15/mo'},
+    {ic:'☁️', nm:'Alien Cloud Network', ds:'Free 18 GB · $25/mo or $100/yr', core:false, price:'$100/yr'},
+    {ic:'🛍️', nm:'Alien Shop — Funny Packs', ds:'10 funny bodies $1–$10 · regular 3 for $10', core:false, price:'$1–$10'},
+    {ic:'💎', nm:'Master Vault v8 + Bundle', ds:'The core — everything rides here', core:true}
+  ];
+  var log = ['<span class="c">[VAULT]</span> master vault online <span class="g">✓</span>',
+             '<span class="c">[VAULT]</span> '+bricks.length+' bricks detected · <span class="g">ALL READY TO BANK</span>',
+             '<span class="dim">[10:30]</span> <span class="y">🔐 FINAL SAVE — EVERYTHING BANKED</span>'];
+
+  function stamp(){ return new Date().toTimeString().slice(0,8); }
+  function paint(){ document.getElementById('con').innerHTML = log.join('<br>'); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function render(){
+    var el = document.getElementById('bricks');
+    el.innerHTML = bricks.map(function(b){
+      return '<div class="brick'+(b.core?' core':'')+'">'+
+        '<span class="ic">'+b.ic+'</span>'+
+        '<div class="info"><div class="nm">'+esc(b.nm)+'</div><div class="ds">'+esc(b.ds)+'</div></div>'+
+        (b.price
+          ? '<div class="price">'+b.price+'</div>'
+          : '<div class="meta">CORE · <span class="banked">✓ BANKED</span></div>')+
+      '</div>';
+    }).join('');
+  }
+  function seal(){
+    document.getElementById('sealed').style.display='block';
+    log.push('<span class="dim">['+stamp()+']</span> <span class="g">💎 VAULT SEALED</span> — '+bricks.length+' bricks · everything banked · <span class="y">Dec 16 2026</span>');
+    paint();
+  }
+  render(); paint();
+</script>
+</body>
+</html>

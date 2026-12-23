@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIEN 2.0 — UNLOCK THE EMPIRE</title>
+<style>
+  :root{
+    --navy:#0A0E1A;
+    --navy2:#101626;
+    --neon:#F5FF3D;
+    --white:#F2F4FF;
+    --muted:#8A93B8;
+    --green:#2BFF88;
+    --red:#FF4D6D;
+    --card:#131B30;
+    --border:rgba(245,255,61,.18);
+    --glow:0 0 24px rgba(245,255,61,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--navy);
+    color:var(--white);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:28px 20px 64px;}
+
+  /* LOCK SCREEN */
+  .lock{text-align:center;padding:40px 0 24px;}
+  .lock-badge{
+    display:inline-block;padding:8px 18px;
+    border:1px solid var(--border);border-radius:999px;
+    color:var(--neon);font-size:12px;letter-spacing:2px;
+    text-transform:uppercase;background:rgba(245,255,61,.06);
+    margin-bottom:18px;box-shadow:var(--glow);
+  }
+  .lock h1{
+    font-size:clamp(28px,6vw,44px);font-weight:800;line-height:1.1;
+    background:linear-gradient(90deg,var(--white),var(--neon));
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .lock p{color:var(--muted);margin-top:12px;font-size:16px;max-width:480px;margin-left:auto;margin-right:auto;}
+
+  /* COUNTDOWN URGENCY */
+  .urgency{
+    margin:22px auto 0;max-width:400px;
+    border:1px solid var(--border);border-radius:12px;
+    background:var(--card);padding:12px 16px;
+    display:flex;align-items:center;justify-content:center;gap:12px;
+  }
+  .urgency .label{font-size:13px;color:var(--muted);}
+  .urgency .label strong{color:var(--white);display:block;font-size:14px;}
+  .urgency .timer{
+    font-size:22px;font-weight:800;color:var(--red);
+    font-variant-numeric:tabular-nums;letter-spacing:1px;
+  }
+
+  /* PLANS */
+  .plans{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px;}
+  .plan{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:24px;position:relative;transition:all .15s ease;
+  }
+  .plan:hover{transform:translateY(-2px);border-color:var(--neon);box-shadow:var(--glow);}
+  .plan.featured{border:2px solid var(--neon);box-shadow:var(--glow);}
+  .plan .tag{
+    position:absolute;top:-12px;right:16px;background:var(--neon);color:var(--navy);
+    font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+    padding:4px 12px;border-radius:999px;
+  }
+  .plan h2{font-size:18px;letter-spacing:1px;text-transform:uppercase;color:var(--neon);}
+  .plan .price{font-size:38px;font-weight:800;margin:10px 0 2px;}
+  .plan .price span{font-size:14px;color:var(--muted);font-weight:400;}
+  .plan .strike{font-size:13px;color:var(--muted);text-decoration:line-through;margin-left:8px;}
+  .plan .perks{list-style:none;margin-top:14px;}
+  .plan .perks li{padding:6px 0;display:flex;gap:10px;align-items:flex-start;font-size:15px;}
+  .plan .perks li::before{content:"✔";color:var(--green);font-weight:700;}
+  .cta{
+    display:block;width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;
+    font-size:16px;font-weight:800;letter-spacing:1px;cursor:pointer;
+    background:var(--navy2);color:var(--white);border:1px solid var(--border);transition:all .15s ease;
+  }
+  .plan.featured .cta{background:var(--neon);color:var(--navy);}
+  .cta:hover{transform:translateY(-1px);box-shadow:var(--glow);}
+
+  /* SOCIAL PROOF */
+  .proof{
+    margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  }
+  .proof .stat{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:16px;text-align:center;
+  }
+  .proof .num{font-size:26px;font-weight:800;color:var(--neon);}
+  .proof .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+  /* FAQ */
+  .faq{margin-top:28px;}
+  .faq h3{font-size:18px;color:var(--neon);margin-bottom:14px;text-transform:uppercase;letter-spacing:1px;}
+  .faq-item{
+    border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card);
+  }
+  .faq-q{
+    width:100%;background:none;border:none;color:var(--white);text-align:left;
+    padding:15px 16px;font-size:15px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  }
+  .faq-q .arrow{color:var(--neon);transition:transform .2s ease;font-weight:800;}
+  .faq-item.open .arrow{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;}
+  .faq-a p{padding:0 16px 15px;color:var(--muted);font-size:14px;}
+  .faq-item.open .faq-a{max-height:200px;}
+
+  /* TRUST */
+  .trust{margin-top:28px;text-align:center;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;}
+  .trust span{display:flex;gap:6px;align-items:center;}
+  .guarantee{margin-top:22px;text-align:center;border:1px dashed var(--border);border-radius:12px;padding:16px;color:var(--muted);font-size:14px;}
+  .guarantee strong{color:var(--neon);}
+
+  /* CHECKOUT MODAL */
+  .modal{
+    position:fixed;inset:0;background:rgba(4,6,12,.88);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .modal.open{display:flex;}
+  .modal-card{
+    background:var(--navy2);border:1px solid var(--border);border-radius:18px;
+    max-width:420px;width:100%;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.6);
+    position:relative;
+  }
+  .modal-card .close{
+    position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);
+    font-size:22px;cursor:pointer;
+  }
+  .modal-card .close:hover{color:var(--neon);}
+  .modal-card h2{color:var(--neon);font-size:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+  .modal-card .sub{color:var(--muted);font-size:14px;margin-bottom:18px;}
+  .modal-card .total{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:18px;}
+  .modal-card .total .amt{font-size:26px;font-weight:800;color:var(--neon);}
+  .pay-btn{
+    display:block;width:100%;padding:14px;border:none;border-radius:12px;cursor:pointer;
+    font-size:16px;font-weight:800;letter-spacing:1px;background:var(--neon);color:var(--navy);
+    margin-bottom:10px;transition:all .15s ease;
+  }
+  .pay-btn:hover{box-shadow:var(--glow);}
+  .modal-card .secure{text-align:center;color:var(--muted);font-size:12px;margin-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOCK SCREEN -->
+  <div class="lock">
+    <div class="lock-badge">🔒 Members Only</div>
+    <h1>UNLOCK THE EMPIRE</h1>
+    <p>You've reached the gate. The full Alien 2.0 universe lives behind it — video engine, white pages, the whole fleet.</p>
+  </div>
+
+  <!-- URGENCY COUNTDOWN -->
+  <div class="urgency">
+    <div class="label"><strong>⚡ Founding Rate</strong>expires in</div>
+    <div class="timer" id="timer">14:59</div>
+  </div>
+
+  <!-- PLANS -->
+  <div class="plans">
+
+    <div class="plan">
+      <h2>👾 Stowaway</h2>
+      <div class="price">$0 <span>/ free</span></div>
+      <ul class="perks">
+        <li>Browse & watch the public fleet</li>
+        <li>One profile in the White Pages</li>
+        <li>Standard tags & search</li>
+      </ul>
+      <button class="cta">ENTER FREE</button>
+    </div>
+
+    <div class="plan featured">
+      <div class="tag">🔥 Most Picked</div>
+      <h2>🚀 Insider</h2>
+      <div class="price">$9.99 <span>/ month</span><span class="strike">$19.99</span></div>
+      <ul class="perks">
+        <li>Full Alien Tube access — post & go viral</li>
+        <li><strong>100K = money</strong> monetization unlocked</li>
+        <li>Advanced tags, no caps, priority listing</li>
+        <li>Insider badge on your profile</li>
+      </ul>
+      <button class="cta" onclick="openCheckout('Insider', '$9.99/mo')">GO INSIDER →</button>
+    </div>
+
+    <div class="plan">
+      <h2>👑 Founder</h2>
+      <div class="price">$29.99 <span>/ month</span></div>
+      <ul class="perks">
+        <li>Everything in Insider</li>
+        <li>Founder badge & profile highlight</li>
+        <li>Early access to new bricks</li>
+        <li>Direct line to the builder</li>
+      </ul>
+      <button class="cta" onclick="openCheckout('Founder', '$29.99/mo')">GO FOUNDER →</button>
+    </div>
+
+  </div>
+
+  <!-- SOCIAL PROOF -->
+  <div class="proof">
+    <div class="stat"><div class="num">12K+</div><div class="lbl">Aliens Onboard</div></div>
+    <div class="stat"><div class="num">480K</div><div class="lbl">Views This Week</div></div>
+    <div class="stat"><div class="num">4.9★</div><div class="lbl">Founder Rating</div></div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq">
+    <h3>Before you ask 👇</h3>
+    <div class="faq-item">
+      <button class="faq-q">What does the 100K = money thing mean?<span class="arrow">+</span></button>
+      <div class="faq-a"><p>Once any video crosses 100,000 views, the monetization engine switches on and you start earning from that content. Insider unlocks it.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">Can I cancel anytime?<span class="arrow">+</span></button>
+      <div class="faq-a"><p>Absolutely. Cancel in one tap, no phone calls, no runaround. You keep Insider access until the end of your billing period.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">What if I'm not satisfied?<span class="arrow">+</span></button>
+      <div class="faq-a"><p>You're covered by the 30-day money-back guarantee. If it doesn't deliver, every cent comes back. No questions.</p></div>
+    </div>
+  </div>
+
+  <!-- TRUST -->
+  <div class="trust">
+    <span>🔒 Secure checkout</span>
+    <span>↩️ Cancel anytime</span>
+    <span>💳 All major cards</span>
+  </div>
+  <div class="guarantee"><strong>Money-Back Guarantee:</strong> I

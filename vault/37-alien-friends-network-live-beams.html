@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alien Friends Network — Live Beams</title>
+<style>
+  :root {
+    --teal: #2dd4bf;
+    --green: #4ade80;
+    --gold: #fbbf24;
+    --danger: #f87171;
+    --bg: #07100f;
+    --panel: rgba(20, 45, 42, 0.55);
+    --panel-border: rgba(45, 212, 191, 0.25);
+    --text: #e2f5f0;
+    --muted: #8bb8b0;
+    --glow: 0 0 20px rgba(45, 212, 191, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at top, #0d211d 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 30px 20px;
+  }
+
+  .ship { width: 100%; max-width: 560px; }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand .icon { font-size: 42px; }
+  .brand h1 {
+    font-size: 20px; letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--teal), var(--green));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-top: 8px;
+  }
+  .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .back { display: inline-block; margin-bottom: 16px; cursor: pointer; color: var(--muted); font-size: 13px; text-decoration: none; }
+  .back:hover { color: var(--teal); }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--panel-border);
+    border-radius: 20px; padding: 26px; backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+  }
+
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+  .msg.error { background: rgba(248,113,113,0.12); color: var(--danger); display: block; }
+  .msg.success { background: rgba(74,222,128,0.12); color: var(--green); display: block; }
+  .msg.info { background: rgba(45,212,191,0.1); color: var(--teal); display: block; }
+
+  /* VIEWER / STREAMER TABS */
+  .tabs { display: flex; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 4px; margin-bottom: 20px; }
+  .tab {
+    flex: 1; text-align: center; padding: 10px; border-radius: 9px; cursor: pointer;
+    color: var(--muted); font-weight: 600; font-size: 14px; transition: all 0.2s;
+    border: none; background: none;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--teal), var(--green));
+    color: #06100e; box-shadow: 0 0 12px rgba(45,212,191,0.4);
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* LIVE NOW banner */
+  .live-banner {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.35);
+    border-radius: 12px; margin-bottom: 18px; font-size: 13px;
+  }
+  .live-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--danger);
+    animation: blink 1.2s infinite; flex-shrink: 0;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+  .live-banner strong { color: var(--danger); }
+
+  /* STREAM GRID */
+  .stream-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+  .stream-card {
+    background: rgba(0,0,0,0.35); border: 1px solid var(--panel-border);
+    border-radius: 14px; overflow: hidden; cursor: pointer; transition: all 0.2s;
+  }
+  .stream-card:hover { border-color: var(--teal); transform: translateY(-2px); box-shadow: 0 0 14px rgba(45,212,191,0.2); }
+
+  .thumb {
+    position: relative; height: 110px; background: linear-gradient(135deg, #0d211d, #123a31);
+    display: flex; align-items: center; justify-content: center; font-size: 40px;
+  }
+  .thumb .live-chip {
+    position: absolute; top: 8px; left: 8px; display: flex; align-items: center; gap: 5px;
+    font-size: 9px; font-weight: 800; color: #fff; background: var(--danger);
+    padding: 3px 8px; border-radius: 8px; letter-spacing: 0.5px;
+  }
+  .thumb .live-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1.2s infinite; }
+  .thumb .viewer-count {
+    position: absolute; bottom: 8px; right: 8px; font-size: 10px; color: var(--text);
+    background: rgba(0,0,0,0.6); padding: 3px 8px; border-radius: 8px;
+  }
+
+  .stream-meta { padding: 12px; }
+  .stream-title { font-size: 13px; font-weight: 700; }
+  .stream-host { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* ===== WATCH PLAYER (new) ===== */
+  #watch-player-wrap { display: none; margin-bottom: 18px; }
+  #watch-player-wrap.active { display: block; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .player-title { font-size: 13px; font-weight: 700; color: var(--teal); }
+  .player-close { cursor: pointer; color: var(--muted); font-size: 12px; background: none; border: none; }
+  .player-close:hover { color: var(--danger); }
+  video.player {
+    width: 100%; aspect-ratio: 16/9; border-radius: 12px; background: #000;
+    border: 1px solid var(--panel-border); object-fit: cover;
+  }
+
+  /* STREAMER PANEL */
+  .studio {
+    background: rgba(0,0,0,0.35); border: 1px solid var(--panel-border);
+    border-radius: 14px; padding: 20px; margin-bottom: 16px; text-align: center;
+  }
+  .studio-preview {
+    height: 180px; border-radius: 12px; margin-bottom: 16px; position: relative;
+    background: linear-gradient(135deg, #0d211d, #123a31);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    border: 1px dashed var(--panel-border); overflow: hidden;
+  }
+  .studio-preview .cam-icon { font-size: 48px; }
+  .studio-preview .preview-tag { font-size: 12px; color: var(--muted); }
+  /* real camera feed fills the preview box */
+  video#studio-cam {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none; border: none;
+  }
+  .preview-tag.live-overlay {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.7); padding: 4px 12px; border-radius: 8px;
+    color: var(--danger); font-weight: 700; font-size: 11px; letter-spacing: 1px;
+    z-index: 2;
+  }
+  .studio-status {
+    font-size: 12px; color: var(--muted); margin-bottom: 16px; display: flex;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .status-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 14px; }
+  .status-pill.off { background: rgba(139,184,176,0.12); color: var(--muted); }
+  .status-pill.on { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+  .field { margin-bottom: 14px; text-align: left; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input {
+    width: 100%; padding: 11px 13px; background: rgba(0,0,0,0.35);
+    border: 1px solid var(--panel-border); border-radius: 9px; color: var(--text);
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--teal); box-shadow: 0 0 8px rgba(45,212,191,0.2); }
+
+  .btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--teal), var(--green)); color: #06100e;
+    letter-spacing: 0.5px;
+  }
+  .btn:hover { box-shadow: 0 0 18px rgba(45,212,191,0.5); transform: translateY(-1px); }
+  .btn-stop {
+    background: rgba(248,113,113,0.15); color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.35);
+  }
+
+  .secure-note {
+    margin-top: 16px; padding: 10px 14px;
+    background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px; font-size: 12px; color: var(--muted);
+  }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="ship">
+  <div class="brand">
+    <div class="icon">📡</div>
+    <h1>LIVE BEAMS</h1>
+    <p>Stream to the network · Watch the crew go live</p>
+  </div>
+
+  <div class="panel">
+    <a class="back" onclick="history.back()">← Back to HQ</a>
+
+    <div id="beam-msg" class="msg"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-view="watch" onclick="switchView('watch')">Watch</button>
+      <button class="tab" data-view="studio" onclick="switchView('studio')">Studio</button>
+    </div>
+
+    <!-- ===== WATCH VIEW ===== -->
+    <div id="view-watch" class="view active">
+
+      <!-- NEW: full player, mounts when you join a beam -->
+      <div id="watch-player-wrap">
+        <div class="player-head">
+          <span class="player-title" id="player-title">Now watching</span>
+          <button class="player-close" onclick="closePlayer()">✕ Leave</button>
+        </div>
+        <video id="watch-video" class="player" controls autoplay muted playsinline></video>
+      </div>
+
+      <div class="live-banner">
+        <span class="live-dot"></span>
+        <span><strong>3 captains</strong> broadcasting right now across the network</span>
+      </div>
+
+      <div class="stream-grid" id="stream-grid">
+        <div class="stream-card" onclick="joinBeam('Zorblax','Invading the Oort Cloud')">
+          <div class="thumb">👾
+            <span class="live-chip"><span class="dot"></span>LIVE</span>
+            <span class="viewer-count">👁 1.2K</span>
+          </div>
+          <div class="stream-meta">
+            <div class="stream-title">Invading the Oort Cloud</div>
+            <div class="stream-host">Zorblax The Conqueror</div>
+          </div>
+        </div>
+
+        <div class="stream-card" onclick="joinBeam('Nova','Zero-G Cooking Show')">
+          <div class="thumb">🛸
+            <span class="live-chip"><span class="dot"></span>LIVE</span>
+            <span class="viewer-count">👁 856</span>
+          </div>
+          <div class="stream-meta">
+            <div class="stream-title">Zero-G Cooking Show</div>
+            <div class="stream-host">Nova Spark</div>
+          </div>
+        </div>
+
+        <div class="stream-card" onclick="joinBeam('Gloop','Slime Theory Chat')">
+          <div class="thumb">🐙
+            <span class="live-chip"><span class="dot"></span>LIVE</span>
+            <span class="viewer-count">👁 402</span>
+          </div>
+          <div class="stream-meta">
+            <div class="stream-title">Slime Theory Chat</div>
+            <div class="stream-host">Gloop Prime</div>
+          </div>
+        </div>
+
+        <div class="stream-card" style="opacity:0.6; cursor:default;">
+          <div class="thumb">🔒</div>
+          <div class="stream-meta">
+            <div class="stream-title">Members-only beam</div>
+            <div class="stream-host">Pro Captains only</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STUDIO VIEW ===== -->
+    <div id="view-studio" class="view">
+      <div class="studio">
+        <div class="studio-preview" id="studio-preview">
+          <div class="cam-icon" id="cam-icon">🎥</div>
+          <div class="preview-tag" id="preview-tag">Camera preview idle</div>
+          <!-- NEW: live camera feed mounts here -->
+          <video id="studio-cam" autoplay muted playsinline></video>
+        </div>
+
+        <div class="studio-status">
+          <span>Broadcast status:</span>
+          <span class="status-pill off" id="studio-status">OFFLINE</span>
+        </div>
+
+        <div class="field">
+          <label>Beam Title</label>
+          <input type="text" id="beam-title" placeholder="Give your beam a name…">
+        </div>
+
+        <button class="btn" id="go-live-btn" onclick="toggleBeam()">🎥 Preview Camera</button>
+      </div>
+    </div>
+
+    <div class="secure-note">⚠️ Camera preview works now. Streaming to the network still needs LIVE mode wired to your provider (Mux / Twitch / WebRTC).</div>
+  </div>
+
+  <div class="footer-note">Alien Friends Network © 2026 · Broadcasting from orbit</div>
+</div>
+
+<script>
+  const SESSION_KEY = 'afn_session';
+  const USERS_KEY = 'afn_users';
+  const MODE_KEY = 'afn_mode';
+
+  function getSession() { try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; } }
+  function getUsers() { try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; } catch { return {}; } }
+  function getMode() {
+    try { return JSON.parse(localStorage.getItem(MODE_KEY)) || { master: false, services: {} }; }
+    catch { return { master: false, services: {} }; }
+  }
+  function isServiceLive(name) {
+    const m = getMode();
+    return m.master === true || (m.services && m.services[name] === true);
+  }
+
+  let streaming = false;
+  let camStream = null;   // active camera MediaStream
+  let camActive = false;  // is the camera preview running
+  let viewerTimer = null; // interval handle for cleanup
+
+  function init() {
+    const session = getSession();
+    if (!session || !getUsers()[session.email]) {
+      document.getElementById('beam-msg').className = 'msg error';
+      document.getElementById('beam-msg').textContent = 'Log in to beam into the network.';
+      return;
+    }
+    viewerTimer = setInterval(() => {
+      if (!streaming) refreshViewerCounts();
+    }, 4000);
+  }
+
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => {
+      t.classList.remove('active');
+      if (t.getAttribute('data-view') === view) t.classList.add('active'); // fixed: data-attr match
+    });
+    clearMsg();
+  }
+
+  function refreshViewerCounts() {
+    if (isServiceLive('stats')) return; // live path pulls real counts
+    document.querySelectorAll('.stream-card .viewer-count').forEach(el => {
+      const n = parseInt(el.textContent.replace(/\D/g, '')) || 100;
+      const drift = Math.floor(Math.random() * 40) - 15;
+      const next = Math.max(50, n + drift);
+      el.textContent = '👁 ' + next.toLocaleString();
+    });
+  }
+
+  // ============ WATCH PLAYER (new) ============
+  function joinBeam(host, title) {
+    const session = getSession();
+    if (!session) { showMsg('error', 'Log in to watch a beam.'); return; }
+
+    const vid = document.getElementById('watch-video');
+    const wrap = document.getElementById('watch-player-wrap');
+    document.getElementById('player-title').textContent = 'Now watching · ' + host + ' — ' + title;
+    wrap.classList.add('active');
+
+    if (isServiceLive('stats')) {
+      // LIVE → point at the real stream URL from your provider
+      // vid.src = 'https://stream.yourprovider.com/' + host + '.m3u8';
+      showMsg('info', 'LIVE stream URL not wired yet — playing demo feed.');
+    }
+    // DEMO → a looping sample so the player actually shows something
+    vid.src = 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4';
+    vid.play().catch(() => {});
+    showMsg('info', 'Joined ' + host + '\'s beam 👁 (demo feed)');
+  }
+
+  function closePlayer() {
+    const vid = document.getElementById('watch-video');
+    vid.pause();
+    vid.removeAttribute('src');
+    vid.load();
+    document.getElementById('watch-player-wrap').classList.remove('active');
+  }
+
+  // ============ CAMERA PREVIEW (new) ============
+  async function startCamera() {
+    if (camActive) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMsg('error', 'Camera not supported in this browser.');
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      camActive = true;
+      const vid = document.getElementById('studio-cam');
+      vid.srcObject = camStream;
+      vid.style.display = 'block';
+      document.getElementById('cam-icon').style.display = 'none';
+      document.getElementById('preview-tag').textContent = 'Camera live — ready to beam';
+      document.getElementById('go-live-btn').textContent = '🚀 Go Live';
+    } catch (err) {
+      showMsg('error', 'Camera blocked or unavailable. Check permissions and try again.');
+    }
+  }
+
+  function stopCamera() {
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    camActive = false;
+    const vid = document.getElementById('studio-cam');
+    vid.srcObject = null;
+    vid.style.display = 'none';
+    document.getElementById('cam-icon').style.display = 'block';
+    document.getElementById('preview-tag').textContent = 'Camera preview idle';
+  }
+
+  function toggleBeam() {
+    if (!streaming) {
+      const title = document.getElementById('beam-title').value.trim();
+
+      // First click → start camera preview; requires a title to go live
+      if (!camActive) {
+        if (!title) { showMsg('error', 'Name your beam before going live.'); return; }
+        startCamera();
+        return;
+      }
+
+      if (!confirm('Go live with "' + title + '"? The whole network can watch.')) return;
+      streaming = true;
+      document.getElementById('studio-status').textContent = 'ON AIR';
+      document.getElementById('studio-status').className = 'status-pill on';
+      document.getElementById('go-live-btn').textContent = '⏹ End Beam';
+      document.getElementById('go-live-btn').className = 'btn btn-stop';
+      document.getElementById('preview-tag').textContent = '● ON AIR — ' + title;
+      document.getElementById('preview-tag').classList.add('live-overlay');
+      showMsg('success', 'You\'re live, captain! 📡 Camera is broadcasting.');
+    } else {
+      // End beam → stop camera too
+      stopCamera();
+      streaming = false;
+      document.getElementById('studio-status').textContent = 'OFFLINE';
+      document.getElementById('studio-status').className = 'status-pill off';
+      document.getElementById('go-live-btn').textContent = '🎥 Preview Camera';
+      document.getElementById('go-live-btn').className = 'btn';
+      document.getElementById('preview-tag').textContent = 'Camera preview idle';
+      document.getElementById('preview-tag').classList.remove('live-overlay');
+      showMsg('success', 'Beam ended. Camera off. Good show, captain.');
+    }
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById('beam-msg');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+  function clearMsg() {
+    const el = document.getElementById('beam-msg');
+    el.textContent = '';
+    el.className = 'msg';
+  }
+
+  // Cleanup: stop the camera + interval if the page is left
+  window.addEventListener('beforeunload', () => {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    if (viewerTimer) clearInterval(viewerTimer);
+  });
+
+  init();
+</script>
+</body>
+</html>

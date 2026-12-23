@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alien Tube — Watch-Time Ledger</title>
+<style>
+  :root {
+    --bg: #08111f;
+    --navy: #0b1a2e;
+    --card: #0f2238;
+    --teal: #2dd4bf;
+    --green: #6ee7b7;
+    --acid: #d9f99d;
+    --text: #e6f1f7;
+    --muted: #7d93a8;
+    --line: #1c3a52;
+    --danger: #fb7185;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    padding: 2rem 1rem;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: .72rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: .3rem .8rem;
+    margin-bottom: 1rem;
+  }
+  h1 { font-size: 2rem; margin-bottom: .4rem; color: var(--acid); }
+  .sub { color: var(--muted); margin-bottom: 2rem; }
+  .ledger {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    background: var(--card);
+  }
+  .ledger-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: var(--navy);
+    padding: .9rem 1.2rem;
+    font-size: .72rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    border-bottom: 1px solid var(--line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--line);
+    font-size: .92rem;
+  }
+  .row:last-child { border-bottom: none; }
+  .row .val { font-weight: 600; color: var(--text); }
+  .row .rule { color: var(--muted); }
+  .section {
+    margin-top: 2rem;
+  }
+  .section h2 {
+    font-size: 1.15rem;
+    color: var(--green);
+    margin-bottom: .8rem;
+    border-left: 3px solid var(--teal);
+    padding-left: .7rem;
+  }
+  ul { list-style: none; }
+  ul li {
+    padding: .6rem .8rem .6rem 1.6rem;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    background: var(--card);
+    font-size: .92rem;
+  }
+  ul li::before {
+    content: "●";
+    position: absolute;
+    left: .7rem;
+    color: var(--teal);
+    font-size: .7rem;
+    top: 1rem;
+  }
+  ul li b { color: var(--acid); }
+  .fraud { border-left: 3px solid var(--danger); }
+  .note {
+    font-size: .8rem;
+    color: var(--muted);
+    margin-top: 1.5rem;
+    border-top: 1px dashed var(--line);
+    padding-top: 1rem;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--green);
+    font-size: .85rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">Alien Tube · Spec Brick</span>
+  <h1>WATCH-TIME LEDGER</h1>
+  <p class="sub">The single source of truth behind <span class="mono">100K = money</span>. Client reports watch-time, deduped client-side so spam can't inflate it.</p>
+
+  <div class="ledger">
+    <div class="ledger-head">
+      <span>Rule</span><span>Logic</span><span>Anti-fraud</span>
+    </div>
+    <div class="row">
+      <span class="val">What counts</span>
+      <span class="rule">Active tab / app in foreground</span>
+      <span class="rule">Ignore background &amp; muted</span>
+    </div>
+    <div class="row">
+      <span class="val">Min session</span>
+      <span class="rule">5s continuous before a view counts</span>
+      <span class="rule">Kills instant-tap bots</span>
+    </div>
+    <div class="row">
+      <span class="val">Speed cap</span>
+      <span class="rule">Watch-time only at ≤ 1.5x</span>
+      <span class="rule">Blocks fast-forward cheese</span>
+    </div>
+    <div class="row">
+      <span class="val">Multi-tab</span>
+      <span class="rule">Same device + account counts once</span>
+      <span class="rule">No stacking windows</span>
+    </div>
+    <div class="row">
+      <span class="val">Replays</span>
+      <span class="rule">Same video capped at 1.0x per play</span>
+      <span class="rule">Can't loop to farm</span>
+    </div>
+    <div class="row">
+      <span class="val">Session cap</span>
+      <span class="rule">24h rolling cap per account</span>
+      <span class="rule">Kills overnight bots</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>DEDUP — the trust boundary</h2>
+    <ul>
+      <li><b>Client:</b> emits a dedup token per play session (device + account + video + session id).</li>
+      <li><b>Server:</b> does NOT fully trust the client — it cross-checks token validity and uniqueness.</li>
+      <li><b>Ledger:</b> only a valid, unique token writes a watch-time entry to the ledger.</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>FRAUD GUARD</h2>
+    <ul>
+      <li class="fraud">Watch-time spikes at 3am on a fresh account → flag &amp; hold payout.</li>
+      <li class="fraud">Device fingerprint reused across many accounts → flag the cluster.</li>
+      <li class="fraud">Reported watch-time &gt; session cap → reject the excess.</li>
+      <li class="fraud">Speed &gt; 1.5x or background session → discard, don't count.</li>
+      <li class="fraud">Manual review on first payout → verify identity before money moves.</li>
+    </ul>
+  </div>
+
+  <p class="note">Ledger is append-only. Once a watch-time entry is written, it can't be edited or deleted — only flagged. That keeps the 100K meter honest, founder. 🛸</p>
+</div>
+</body>
+</html>

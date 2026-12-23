@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIEN 2.0 — UNLOCK THE EMPIRE</title>
+<style>
+  :root{
+    --navy:#0A0E1A;
+    --navy2:#101626;
+    --neon:#F5FF3D;
+    --white:#F2F4FF;
+    --muted:#8A93B8;
+    --green:#2BFF88;
+    --card:#131B30;
+    --border:rgba(245,255,61,.18);
+    --glow:0 0 24px rgba(245,255,61,.25);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--navy);
+    color:var(--white);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:32px 20px 64px;}
+
+  /* ===== LOCK SCREEN / HEADER ===== */
+  .lock{
+    text-align:center;
+    padding:48px 0 32px;
+  }
+  .lock-badge{
+    display:inline-block;
+    padding:8px 18px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    color:var(--neon);
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    background:rgba(245,255,61,.06);
+    margin-bottom:22px;
+    box-shadow:var(--glow);
+  }
+  .lock h1{
+    font-size:clamp(28px,6vw,44px);
+    font-weight:800;
+    line-height:1.1;
+    background:linear-gradient(90deg,var(--white),var(--neon));
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .lock p{
+    color:var(--muted);
+    margin-top:14px;
+    font-size:17px;
+    max-width:480px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .lock .alien{font-size:40px;margin-bottom:8px;}
+
+  /* ===== PLAN CARDS ===== */
+  .plans{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+    margin-top:28px;
+  }
+  .plan{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:24px;
+    position:relative;
+    transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  .plan:hover{
+    transform:translateY(-2px);
+    border-color:var(--neon);
+    box-shadow:var(--glow);
+  }
+  .plan.featured{
+    border:2px solid var(--neon);
+    box-shadow:var(--glow);
+  }
+  .plan .tag{
+    position:absolute;
+    top:-12px;
+    right:16px;
+    background:var(--neon);
+    color:var(--navy);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:4px 12px;
+    border-radius:999px;
+  }
+  .plan h2{font-size:18px;letter-spacing:1px;text-transform:uppercase;color:var(--neon);}
+  .plan .price{
+    font-size:40px;
+    font-weight:800;
+    margin:12px 0 2px;
+  }
+  .plan .price span{font-size:15px;color:var(--muted);font-weight:400;}
+  .plan .perks{list-style:none;margin-top:16px;}
+  .plan .perks li{
+    padding:7px 0;
+    color:var(--white);
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    font-size:15px;
+  }
+  .plan .perks li::before{content:"✔";color:var(--green);font-weight:700;}
+  .cta{
+    display:block;
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    font-size:16px;
+    font-weight:800;
+    letter-spacing:1px;
+    cursor:pointer;
+    background:var(--navy2);
+    color:var(--white);
+    border:1px solid var(--border);
+    transition:all .15s ease;
+  }
+  .plan.featured .cta{background:var(--neon);color:var(--navy);}
+  .cta:hover{transform:translateY(-1px);box-shadow:var(--glow);}
+
+  /* ===== TRUST / FOOTER ===== */
+  .trust{
+    margin-top:28px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px 20px;
+  }
+  .trust span{display:flex;gap:6px;align-items:center;}
+  .guarantee{
+    margin-top:24px;
+    text-align:center;
+    border:1px dashed var(--border);
+    border-radius:12px;
+    padding:16px;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .guarantee strong{color:var(--neon);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOCK SCREEN -->
+  <div class="lock">
+    <div class="lock-badge">🔒 Members Only</div>
+    <div class="alien">👽</div>
+    <h1>UNLOCK THE EMPIRE</h1>
+    <p>You've reached the gate. The full Alien 2.0 universe lives behind it — video engine, white pages, the whole fleet.</p>
+  </div>
+
+  <!-- PLANS -->
+  <div class="plans">
+
+    <!-- FREE / SNAIL -->
+    <div class="plan">
+      <h2>👾 Stowaway</h2>
+      <div class="price">$0 <span>/ free</span></div>
+      <ul class="perks">
+        <li>Browse & watch the public fleet</li>
+        <li>One profile in the White Pages</li>
+        <li>Standard tags & search</li>
+      </ul>
+      <button class="cta">ENTER FREE</button>
+    </div>
+
+    <!-- THE MAIN EVENT -->
+    <div class="plan featured">
+      <div class="tag">🔥 Most Picked</div>
+      <h2>🚀 Insider</h2>
+      <div class="price">$9.99 <span>/ month</span></div>
+      <ul class="perks">
+        <li>Full Alien Tube access — post & go viral</li>
+        <li><strong>100K = money</strong> monetization unlocked</li>
+        <li>Advanced tags, no caps, priority listing</li>
+        <li>Badge on your profile</li>
+      </ul>
+      <button class="cta">GO INSIDER →</button>
+    </div>
+
+    <!-- THE EMPEROR -->
+    <div class="plan">
+      <h2>👑 Founder</h2>
+      <div class="price">$29.99 <span>/ month</span></div>
+      <ul class="perks">
+        <li>Everything in Insider</li>
+        <li>Founder badge & profile highlight</li>
+        <li>Early access to new bricks</li>
+        <li>Direct line to the builder</li>
+      </ul>
+      <button class="cta">GO FOUNDER →</button>
+    </div>
+
+  </div>
+
+  <!-- TRUST -->
+  <div class="trust">
+    <span>🔒 Secure checkout</span>
+    <span>↩️ Cancel anytime</span>
+    <span>💳 All major cards</span>
+  </div>
+  <div class="guarantee">
+    <strong>Money-Back Guarantee:</strong> If the first 30 days don't deliver, you get every cent back. No questions.
+  </div>
+
+</div>
+</body>
+</html>

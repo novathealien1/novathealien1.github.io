@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ALIEN 2.0 — Codex Empire</title>
+<style>
+/* ============ IRIDESCENT MEMBRANE (SKIN) ============ */
+:root {
+  --void: #04131a; --membrane: #0a2e3a;
+  --energy: #39ffb0; --energy-dim: #1fd58f;
+  --signal: #7dffd4; --glyph: #d9fff1;
+  --edge: rgba(57,255,176,0.22);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  background: radial-gradient(1000px 500px at 80% -10%, rgba(57,255,176,.12), transparent 60%),
+              radial-gradient(800px 500px at -10% 110%, rgba(29,213,143,.08), transparent 60%),
+              var(--void);
+  color: var(--glyph);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  display: grid; place-items: center;
+  padding: 2rem; text-align: center;
+}
+.beacon { max-width: 680px; width: 100%; }
+.tag { color: var(--energy); letter-spacing: .35em; text-transform: uppercase; font-size: .75rem; margin-bottom: 1rem; }
+h1 { font-size: clamp(2.2rem, 7vw, 4rem); color: var(--signal); letter-spacing: .04em; text-shadow: 0 0 35px rgba(57,255,176,.35); }
+.sub { color: var(--glyph); line-height: 1.8; opacity: .92; margin: 1.2rem 0 2rem; }
+.shell {
+  background: linear-gradient(160deg, var(--membrane), #06222c);
+  border: 1px solid var(--edge); border-radius: 20px;
+  padding: 1.6rem; box-shadow: 0 0 0 1px rgba(0,0,0,.4);
+}
+.pulse {
+  display: inline-block; margin-top: .4rem; padding: .95em 2.2em;
+  border: 1px solid var(--edge); border-radius: 40px;
+  background: rgba(57,255,176,.06); color: var(--signal);
+  font-weight: 700; letter-spacing: .05em; cursor: pointer;
+  animation: pulse 3s ease-in-out infinite;
+}
+.pulse:hover { box-shadow: 0 0 24px rgba(57,255,176,.4); }
+@keyframes pulse { 0%,100%{box-shadow:0 0 8px rgba(57,255,176,.2);} 50%{box-shadow:0 0 26px rgba(57,255,176,.45);} }
+.stat { display: flex; gap: 2rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap; }
+.stat div b { color: var(--energy); font-size: 1.8rem; display: block; }
+.stat div span { font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; opacity: .7; }
+</style>
+</head>
+<body>
+  <div class="beacon">
+    <div class="tag">Codex Empire</div>
+    <h1>ALIEN 2.0</h1>
+    <p class="sub">The vessel is live. The stem cell is sealed. The body walks like it was born standing — and everything you touch is built on the frame.</p>
+
+    <div class="shell">
+      <p id="recall" style="opacity:.85; min-height:1.5em;">Echo Recall standing by…</p>
+    </div>
+
+    <button class="pulse" onclick="rememberBrick()">Enter the Empire</button>
+
+    <div class="stat">
+      <div><b id="v">10.10</b><span>Nova</span></div>
+      <div><b>1000</b><span>Bricks</span></div>
+      <div><b id="c">1</b><span>Core Sealed</span></div>
+    </div>
+  </div>
+
+<script>
+/* ============ STEM CELL HARDEN (CORE) ============ */
+const StemCell = {
+  codex: { id: "ALIEN_2.0", signature: ["teal-green","alien-energy","alive-but-composed"], lock: "SEALED", version: 10.10 },
+  canShip(u) { return u.signature === "ALIEN_2.0" && u.passesThroughCore && this.codex.lock === "SEALED"; },
+  ship(u) { if (!this.canShip(u)) { console.warn("[StemCell] blocked"); return false; }
+    this.codex.version += 0.01; document.getElementById("v").textContent = this.codex.version.toFixed(2); return true; }
+};
+
+/* ============ ECHO RECALL (FUNCTION) ============ */
+const EchoRecall = (() => {
+  const KEY = "codex_vault"; let cache = [];
+  const init = () => { try { cache = JSON.parse(localStorage.getItem(KEY)) || []; } catch { cache = []; } return cache; };
+  const remember = (intent, payload) => {
+    const e = { id: Date.now(), intent, payload, at: new Date().toISOString() };
+    cache.push(e); localStorage.setItem(KEY, JSON.stringify(cache)); return e;
+  };
+  const recall = (needle, limit = 3) => {
+    const q = needle.toLowerCase();
+    return cache.filter(e => e.intent.toLowerCase().includes(q) || JSON.stringify(e.payload).toLowerCase().includes(q))
+                .sort((a,b) => new Date(b.at)-new Date(a.at)).slice(0, limit);
+  };
+  return { init, remember, recall };
+})();
+
+EchoRecall.init();
+function rememberBrick() {
+  EchoRecall.remember("vessel", { skin:"iridescent", core:"hardened", version: 10.10 });
+  const r = EchoRecall.recall("vessel");
+  document.getElementById("recall").textContent = r.length
+    ? `Echo Recall: ${r.length} brick(s) locked in the vault. 🛸`
+    : "First brick remembered. The vault is alive.";
+}
+StemCell.ship({ signature:"ALIEN_2.0", passesThroughCore:true });
+</script>
+</body>
+</html>

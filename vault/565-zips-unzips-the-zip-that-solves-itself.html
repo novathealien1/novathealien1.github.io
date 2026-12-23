@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIPS UNZIPS™ — THE ZIP THAT SOLVES ITSELF</title>
+<style>
+  :root{
+    --navy:#0A0E1A;
+    --navy2:#101626;
+    --neon:#F5FF3D;
+    --white:#F2F4FF;
+    --muted:#8A93B8;
+    --green:#2BFF88;
+    --card:#131B30;
+    --border:rgba(245,255,61,.18);
+    --glow:0 0 24px rgba(245,255,61,.25);
+    --glow2:0 0 40px rgba(245,255,61,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--navy);color:var(--white);
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;line-height:1.5;overflow-x:hidden;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:24px 20px 64px;}
+
+  /* ===== NAV ===== */
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:4px 0 28px;}
+  .logo{font-weight:800;font-size:18px;color:var(--neon);letter-spacing:1px;}
+  .logo span{color:var(--muted);}
+  .nav-cta{
+    padding:9px 18px;border:1px solid var(--neon);border-radius:999px;
+    color:var(--neon);font-size:13px;font-weight:700;cursor:pointer;background:rgba(245,255,61,.05);
+    transition:all .15s ease;
+  }
+  .nav-cta:hover{background:var(--neon);color:var(--navy);box-shadow:var(--glow);}
+
+  /* ===== HERO ===== */
+  .hero{text-align:center;padding:30px 0 10px;}
+  .hero .badge{
+    display:inline-block;padding:8px 18px;border:1px solid var(--border);border-radius:999px;
+    color:var(--neon);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+    background:rgba(245,255,61,.06);box-shadow:var(--glow);margin-bottom:20px;
+  }
+  .hero h1{
+    font-size:clamp(32px,8vw,56px);font-weight:900;line-height:1.05;
+    background:linear-gradient(90deg,var(--white),var(--neon));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero .zip-emoji{font-size:56px;margin:16px 0 6px;filter:drop-shadow(0 0 20px rgba(245,255,61,.5));}
+  .hero .tagline{color:var(--muted);font-size:18px;max-width:520px;margin:10px auto 0;}
+
+  /* ===== LIVE COUNTER ===== */
+  .counter{
+    margin:30px auto 0;max-width:440px;border:1px solid var(--neon);border-radius:16px;
+    background:var(--card);padding:20px;box-shadow:var(--glow2);text-align:center;
+  }
+  .counter .lbl{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .counter .num{font-size:44px;font-weight:900;color:var(--neon);font-variant-numeric:tabular-nums;margin:6px 0;}
+  .counter .sub{font-size:12px;color:var(--muted);}
+
+  /* ===== FEATURES ===== */
+  .features{margin-top:44px;}
+  .features h2{font-size:22px;color:var(--neon);text-align:center;margin-bottom:20px;text-transform:uppercase;letter-spacing:1px;}
+  .feat{
+    display:flex;gap:16px;align-items:flex-start;background:var(--card);
+    border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px;
+    transition:all .15s ease;
+  }
+  .feat:hover{border-color:var(--neon);box-shadow:var(--glow);}
+  .feat .ico{font-size:26px;flex-shrink:0;}
+  .feat h3{font-size:16px;color:var(--white);margin-bottom:3px;}
+  .feat p{font-size:14px;color:var(--muted);}
+
+  /* ===== PRICE ===== */
+  .price-block{
+    margin-top:40px;text-align:center;border:1px solid var(--neon);border-radius:18px;
+    background:var(--card);padding:32px 24px;box-shadow:var(--glow2);position:relative;
+  }
+  .price-block .tag{
+    position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--neon);
+    color:var(--navy);font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+    padding:6px 16px;border-radius:999px;white-space:nowrap;
+  }
+  .price-block .product{font-size:16px;color:var(--muted);}
+  .price-block .price{font-size:52px;font-weight:900;color:var(--neon);margin:8px 0 2px;}
+  .price-block .price span{font-size:16px;color:var(--muted);font-weight:400;}
+  .price-block .strike{font-size:16px;color:var(--muted);text-decoration:line-through;margin-left:10px;}
+  .price-block .perks{list-style:none;margin:20px auto 0;max-width:360px;text-align:left;}
+  .price-block .perks li{padding:7px 0;display:flex;gap:10px;font-size:15px;}
+  .price-block .perks li::before{content:"✔";color:var(--green);font-weight:700;}
+  .cta-big{
+    display:block;width:100%;max-width:360px;margin:24px auto 0;padding:16px;border:none;border-radius:12px;
+    background:var(--neon);color:var(--navy);font-size:18px;font-weight:900;letter-spacing:1px;cursor:pointer;
+    transition:all .15s ease;box-shadow:var(--glow);
+  }
+  .cta-big:hover{transform:translateY(-2px);box-shadow:var(--glow2);}
+
+  /* ===== SOCIAL PROOF ===== */
+  .proof{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .proof .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+  .proof .num{font-size:26px;font-weight:800;color:var(--neon);}
+  .proof .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:4px;}
+
+  /* ===== FAQ ===== */
+  .faq{margin-top:40px;}
+  .faq h2{font-size:20px;color:var(--neon);text-align:center;margin-bottom:16px;text-transform:uppercase;letter-spacing:1px;}
+  .faq-item{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card);}
+  .faq-q{
+    width:100%;background:none;border:none;color:var(--white);text-align:left;padding:15px 16px;
+    font-size:15px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  }
+  .faq-q .arrow{color:var(--neon);transition:transform .2s ease;font-weight:800;}
+  .faq-item.open .arrow{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;}
+  .faq-a p{padding:0 16px 15px;color:var(--muted);font-size:14px;}
+  .faq-item.open .faq-a{max-height:200px;}
+
+  /* ===== CHECKOUT MODAL ===== */
+  .modal{
+    position:fixed;inset:0;background:rgba(4,6,12,.88);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .modal.open{display:flex;}
+  .modal-card{
+    background:var(--navy2);border:1px solid var(--neon);border-radius:18px;max-width:420px;width:100%;
+    padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative;
+  }
+  .modal-card .close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;}
+  .modal-card .close:hover{color:var(--neon);}
+  .modal-card h2{color:var(--neon);font-size:20px;text-align:center;text-transform:uppercase;letter-spacing:1px;}
+  .modal-card .prod{text-align:center;color:var(--muted);font-size:14px;margin:6px 0 18px;}
+  .modal-card .total{display:flex;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:18px;}
+  .modal-card .total .amt{font-size:26px;font-weight:800;color:var(--neon);}
+  .pay-btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;cursor:pointer;font-size:16px;font-weight:800;letter-spacing:1px;background:var(--neon);color:var(--navy);transition:all .15s ease;}
+  .pay-btn:hover{box-shadow:var(--glow2);}
+  .modal-card .secure{text-align:center;color:var(--muted);font-size:12px;margin-top:12px;}
+
+  .trust{margin-top:26px;text-align:center;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;}
+  .trust span{display:flex;gap:6px;align-items:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- NAV -->
+  <div class="nav">
+    <div class="logo">ZIPS<span>UNZIPS</span>™</div>
+    <div class="nav-cta" onclick="openCheckout()">GET YOURS →</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge">⚡ The Zip That Solves Itself</div>
+    <div class="zip-emoji">🤐</div>
+    <h1>ZIPS<br>UNZIPS™</h1>
+    <p class="tagline">One zip. Two jobs. The smart closure that locks itself tight — and pops open with a single pull when you need it.</p>
+  </div>
+
+  <!-- LIVE COUNTER -->
+  <div class="counter">
+    <div class="lbl">🔥 Zips Unzipped Right Now</div>
+    <div class="num" id="counter">128,947</div>
+    <div class="sub">Live count · updated in real time</div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="features">
+    <h2>Why It Hits Different</h2>
+    <div class="feat"><div class="ico">🔒</div><div><h3>Locks Itself</h3><p>No fiddling, no double-checking. It snaps shut and stays shut — until you want out.</p></div></div>
+    <div class="feat"><div class="ico">⚡</div><div><h3>One-Pull Release</h3><p>When you need out, one clean pull and it's open. Zero fight, zero frustration.</p></div></div>
+    <div class="feat"><div class="ico">🧵</div><div><h3>Built Different</h3><p>Premium feel, unbreakable build. The last zip you'll ever buy.</p></div></div>
+  </div>
+
+  <!-- PRICE -->
+  <div class="price-block">
+    <div class="tag">🔥 Launch Deal — Limited</div>
+    <div class="product">ZIPS UNZIPS™ Original</div>
+    <div class="price">$14.99 <span>each</span><span class="strike">$24.99</span></div>
+    <ul class="perks">
+      <li>Self-locking + one-pull release tech</li>
+      <li>Lifetime durability guarantee</li>
+      <li>Free shipping on orders over $30</li>
+      <li>30-day money-back guarantee</li>
+    </ul>
+    <button class="cta-big" onclick="openCheckout()">GRAB YOURS →</button>
+  </div>
+
+  <!-- SOCIAL PROOF -->
+  <div class="proof">
+    <div class="stat"><div class="num">128K+</div><div class="lbl">Zips Sold</div></div>
+    <div class="stat"><div class="num">4.9★</div><div class="lbl">Avg Rating</div></div>
+    <div class="stat"><div class="num">30-Day</div><div class="lbl">Money Back</div></div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq">
+    <h2>Before You Ask 👇</h2>
+    <div class="faq-item"><button class="faq-q">How is this different from a normal zip?<span class="arrow">+</span></button><div class="faq-a"><p>Normal zips just open and close. ZIPS UNZIPS™ locks itself so it never slips, then releas
