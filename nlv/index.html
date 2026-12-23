@@ -54,6 +54,21 @@
   .rule b{color:var(--y)}
   .next{font-family:Consolas,monospace;color:var(--y);font-size:28px;font-weight:900}
   .line{font-family:Consolas,monospace;font-size:13px;background:#060b20;color:#d8e2ff;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;margin-top:8px}
+  .seg{flex-wrap:wrap}
+  .seg button{flex:1 1 30%;font-size:14px}
+  @media(min-width:720px){.seg button{flex:1 1 0}}
+  .term{color:var(--y);font-size:28px;font-weight:900}
+  .phon{color:var(--teal);font-size:15px;margin-left:8px}
+  .pos{color:var(--teal);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:14px 0 6px}
+  .defs{padding-left:20px}.defs li{margin:6px 0;line-height:1.5}
+  .ex{color:var(--dim);font-style:italic;font-size:14px;display:block;margin-top:2px}
+  .syn{color:var(--dim);font-size:13px;margin-top:6px}
+  .nlvtag{display:inline-block;background:var(--y);color:var(--bg);font-weight:800;font-size:12px;border-radius:20px;padding:3px 10px;margin-top:8px}
+  .res{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;color:var(--text);cursor:pointer;font-size:15px}
+  .res b{color:var(--y)}.res span{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+  .wimg{float:right;max-width:120px;border-radius:10px;margin:0 0 8px 12px}
+  .wtext{line-height:1.6;margin-top:8px}
+  a{color:var(--teal)}
   footer{text-align:center;color:var(--dim);font-size:13px;margin-top:22px}
   footer b{color:var(--teal)}
 </style>
@@ -73,6 +88,8 @@
     <button data-pane="translate">🔁 Translate</button>
     <button data-pane="codebook">📖 Codebook</button>
     <button data-pane="add">➕ Add</button>
+    <button data-pane="dict">🔤 Dictionary</button>
+    <button data-pane="wiki">🌍 Encyclopedia</button>
   </div>
 
   <!-- COMPILER: words in → numbers out -->
@@ -154,6 +171,26 @@
       <div class="line" id="permLines">No new words yet.</div>
       <div class="row"><button class="btn ghost" id="ncopy">Copy lines</button></div>
     </div>
+  </section>
+
+  <!-- DICTIONARY -->
+  <section class="pane" id="dict">
+    <div class="card">
+      <label for="din">Look up any English word</label>
+      <div class="row" style="margin-top:0"><input id="din" placeholder="e.g. galaxy" autocomplete="off" style="flex:3;min-width:180px"><button class="btn" id="dgo">🔤 Look up</button></div>
+    </div>
+    <div class="card" id="dout"><div class="hint">Type a word, founder. Meanings, how to say it, and examples land here.</div></div>
+    <div class="hint" style="text-align:center">Dictionary data: <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a></div>
+  </section>
+
+  <!-- ENCYCLOPEDIA -->
+  <section class="pane" id="wiki">
+    <div class="card">
+      <label for="win">Search the encyclopedia</label>
+      <div class="row" style="margin-top:0"><input id="win" placeholder="e.g. Pittsburgh" autocomplete="off" style="flex:3;min-width:180px"><button class="btn" id="wgo">🌍 Search</button></div>
+    </div>
+    <div class="card" id="wout"><div class="hint">Search any topic. Pick a result to read its summary.</div></div>
+    <div class="hint" style="text-align:center">Encyclopedia content from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, CC BY-SA.</div>
   </section>
 
   <footer>🛸 NLV · part of the novathealien1 universe · <b>We come in peace. We ship in bricks.</b><br>© Christopher Leigh Mann · @Novathealien1</footer>
@@ -330,6 +367,58 @@ function exportText(){
   q("#xhint").textContent = "Exported "+ALL.length+" words as text ("+LOCAL.length+" from this device).";
 }
 
+/* ===== DICTIONARY (Free Dictionary API) ===== */
+async function lookUp(word){
+  const w = (word ?? q("#din").value).trim().toLowerCase(), box = q("#dout");
+  if(!w) return box.innerHTML = '<div class="hint">Type a word first, founder.</div>';
+  q("#din").value = w;
+  box.innerHTML = '<div class="hint">Looking up “'+esc(w)+'”…</div>';
+  const nlv = DICT[w] ? '<div class="nlvtag">NLV '+DICT[w]+' · '+esc(ALL.find(e=>e.word===w).job||"")+'</div>' : "";
+  try{
+    const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w));
+    if(r.status===404){ box.innerHTML = '<div class="term">'+esc(w)+'</div>'+nlv+'<div class="hint">Not in the dictionary. Check the spelling, or try the encyclopedia.</div><div class="row"><button class="btn ghost" data-wiki="'+esc(w)+'">🌍 Search encyclopedia</button></div>'; return; }
+    if(!r.ok) throw 0;
+    const data = await r.json(), e = data[0];
+    const ph = data.flatMap(d=>d.phonetics||[]), text = e.phonetic || (ph.find(p=>p.text)||{}).text || "", audio = (ph.find(p=>p.audio)||{}).audio;
+    let html = '<div><span class="term">'+esc(e.word)+'</span><span class="phon">'+esc(text)+'</span></div>'+nlv;
+    if(audio) html += '<div class="row"><button class="btn ghost" data-audio="'+esc(audio)+'">🔊 Hear it</button></div>';
+    data.flatMap(d=>d.meanings).forEach(m=>{
+      html += '<div class="pos">'+esc(m.partOfSpeech)+'</div><ol class="defs">'+m.definitions.slice(0,4).map(d=>'<li>'+esc(d.definition)+(d.example?'<span class="ex">“'+esc(d.example)+'”</span>':'')+'</li>').join("")+'</ol>';
+      if(m.synonyms && m.synonyms.length) html += '<div class="syn">Similar: '+m.synonyms.slice(0,8).map(x=>'<a href="#dict" data-word="'+esc(x)+'">'+esc(x)+'</a>').join(", ")+'</div>';
+    });
+    html += '<div class="row"><button class="btn ghost" data-wiki="'+esc(e.word)+'">🌍 Read about it in the encyclopedia</button></div>';
+    box.innerHTML = html;
+  }catch{ box.innerHTML = '<div class="hint">Couldn’t reach the dictionary. Check your connection and try again.</div>'; }
+}
+
+/* ===== ENCYCLOPEDIA (Wikipedia) ===== */
+async function wikiSearch(term){
+  const t = (term ?? q("#win").value).trim(), box = q("#wout");
+  if(!t) return box.innerHTML = '<div class="hint">Type a topic first, founder.</div>';
+  q("#win").value = t;
+  box.innerHTML = '<div class="hint">Searching “'+esc(t)+'”…</div>';
+  try{
+    const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=8&srsearch="+encodeURIComponent(t));
+    if(!r.ok) throw 0;
+    const hits = (await r.json()).query.search;
+    if(!hits.length) return box.innerHTML = '<div class="hint">No articles found for “'+esc(t)+'”.</div>';
+    box.innerHTML = '<label>Results</label>'+hits.map(h=>{ const tmp=document.createElement("div"); tmp.innerHTML=h.snippet; return '<button class="res" data-title="'+esc(h.title)+'"><b>'+esc(h.title)+'</b><span>'+esc(tmp.textContent)+'…</span></button>'; }).join("");
+  }catch{ box.innerHTML = '<div class="hint">Couldn’t reach the encyclopedia. Check your connection and try again.</div>'; }
+}
+async function wikiRead(title){
+  const box = q("#wout");
+  box.innerHTML = '<div class="hint">Opening “'+esc(title)+'”…</div>';
+  try{
+    const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")));
+    if(!r.ok) throw 0;
+    const d = await r.json(), url = d.content_urls?.desktop?.page || "https://en.wikipedia.org/wiki/"+encodeURIComponent(title);
+    box.innerHTML = (d.thumbnail?'<img class="wimg" src="'+esc(d.thumbnail.source)+'" alt="">':'')
+      +'<div class="term">'+esc(d.title)+'</div>'+(d.description?'<div class="hint">'+esc(d.description)+'</div>':'')
+      +'<div class="wtext">'+esc(d.extract||"No summary available.")+'</div>'
+      +'<div class="row" style="clear:both"><a class="btn ghost" style="text-align:center;text-decoration:none" href="'+esc(url)+'" target="_blank" rel="noopener">Read the full article ↗</a><button class="btn ghost" id="wback">← Back to results</button></div>';
+  }catch{ box.innerHTML = '<div class="hint">Couldn’t open that article. Try again.</div>'; }
+}
+
 const copy = (txt, btn) => navigator.clipboard?.writeText(txt).then(()=>{ const o=btn.textContent; btn.textContent="Copied ✓"; setTimeout(()=>btn.textContent=o,1200); });
 
 /* ===== WIRING ===== */
@@ -355,10 +444,24 @@ q("#njob").addEventListener("keydown",e=>{ if(e.key==="Enter") addWord(); });
 q("#nundo").onclick = undoLast;
 q("#xjson").onclick = exportJSON;
 q("#xtxt").onclick = exportText;
+q("#dgo").onclick = ()=>lookUp();
+q("#din").addEventListener("keydown",e=>{ if(e.key==="Enter") lookUp(); });
+q("#wgo").onclick = ()=>wikiSearch();
+q("#win").addEventListener("keydown",e=>{ if(e.key==="Enter") wikiSearch(); });
+q("#dout").addEventListener("click",e=>{
+  const t = e.target.closest("[data-audio],[data-word],[data-wiki]"); if(!t) return; e.preventDefault();
+  if(t.dataset.audio) new Audio(t.dataset.audio).play();
+  else if(t.dataset.word) lookUp(t.dataset.word);
+  else { show("wiki"); wikiSearch(t.dataset.wiki); }
+});
+q("#wout").addEventListener("click",e=>{
+  const r = e.target.closest("[data-title]"); if(r) return wikiRead(r.dataset.title);
+  if(e.target.id==="wback") wikiSearch();
+});
 q("#ncopy").onclick = e => copy(q("#permLines").textContent, e.target);
 
 drawFilters(); rebuild(); compile(); translate();
-const fromHash = () => { const h = location.hash.slice(1); if(["compile","translate","codebook","add"].includes(h)) show(h); };
+const fromHash = () => { const h = location.hash.slice(1); if(["compile","translate","codebook","add","dict","wiki"].includes(h)) show(h); };
 addEventListener("hashchange", fromHash); fromHash();
 </script>
 </body>
