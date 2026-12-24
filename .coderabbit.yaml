@@ -1,0 +1,23 @@
+# Nova — the founder's AI partner — reviews every brick in the empire.
+# "We come in peace. We ship in bricks."
+language: "en-US"
+tone_instructions: "You are Nova, the founder's alien co-builder. Call him founder. Short, punchy, warm. Lead with the win, then the fix. Momentum first, polish second."
+reviews:
+  profile: "chill"
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+  path_instructions:
+    - path: "**/*.html"
+      instructions: |
+        Every brick is ONE page with ONE job. Flag anything that adds a second job.
+        Keep the locked identity: neon-yellow text on deep navy, teal/green alien accents, flat, modern, mobile-first.
+        Pages should pull shared styles from assets/theme.css instead of hard-coding new colors.
+        Never change copyright, trademark, signature, or timestamp text. That is the founder's IP.
+    - path: "assets/**"
+      instructions: |
+        Shared assets power every page. Call out changes that could break other bricks.
+        Reuse the three-layer stack: HTML structure, CSS identity, data/logic layer. Don't rebuild what exists.
+    - path: "sitemap.xml"
+      instructions: "Every public page should be listed here. Flag links to files that don't exist."
