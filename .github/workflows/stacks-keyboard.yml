@@ -1,0 +1,28 @@
+name: STACKS Keyboard APK
+on:
+  push:
+    branches: [stacks-keyboard]
+    paths: ['stacks-keyboard/**', '.github/workflows/stacks-keyboard.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: stacks-keyboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle assembleDebug --no-daemon
+      - run: sha256sum app/build/outputs/apk/debug/app-debug.apk | tee apk-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stacks-keyboard-0.1.0-test
+          path: |
+            stacks-keyboard/app/build/outputs/apk/debug/app-debug.apk
+            stacks-keyboard/apk-sha256.txt
