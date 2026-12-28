@@ -10,8 +10,8 @@ android {
         applicationId = "com.nlv.stacks"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0-test"
+        versionCode = 2
+        versionName = "0.1.1-test"
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {
@@ -19,4 +19,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+}
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

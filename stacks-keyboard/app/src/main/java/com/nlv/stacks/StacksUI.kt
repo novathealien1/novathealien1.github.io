@@ -23,7 +23,7 @@ class StacksUI : Activity() {
         fun label(t: String, size: Float) = TextView(this).apply { text = t; textSize = size; setTextColor(neon); gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, 0, 0, pad / 2) }
         root.addView(label("👽 STACKS Keyboard", 28f))
         root.addView(label("We come in peace. We ship in bricks.", 14f))
-        root.addView(label("Test build 0.1.0 · works offline · no internet permission", 12f))
+        root.addView(label("Test build 0.1.1 · works offline · no internet permission", 12f))
         root.addView(Button(this).apply { text = "1. Turn on STACKS Keyboard"; setOnClickListener { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } })
         root.addView(Button(this).apply { text = "2. Switch to STACKS Keyboard"; setOnClickListener { (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker() } })
         root.addView(EditText(this).apply { hint = "3. Tap here and try typing"; setTextColor(neon); setHintTextColor(0xFF2DE2C4.toInt()) })

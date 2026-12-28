@@ -18,11 +18,25 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle assembleDebug --no-daemon
-      - run: sha256sum app/build/outputs/apk/debug/app-debug.apk | tee apk-sha256.txt
+      - name: Unit tests (shift, delete, symbols, enter, incognito)
+        run: gradle testDebugUnitTest --no-daemon
+      - name: Build test APK
+        run: gradle assembleDebug --no-daemon
+      - name: APK identity, permissions and certificate
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          { sha256sum $APK; $BT/aapt dump badging $APK | grep -E "package:|sdkVersion|targetSdk|uses-permission"; $BT/apksigner verify --print-certs $APK; } | tee apk-info.txt
+          sha256sum $APK > apk-sha256.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stacks-keyboard-test-report
+          path: stacks-keyboard/app/build/reports/tests/
       - uses: actions/upload-artifact@v4
         with:
-          name: stacks-keyboard-0.1.0-test
+          name: stacks-keyboard-0.1.1-test
           path: |
             stacks-keyboard/app/build/outputs/apk/debug/app-debug.apk
             stacks-keyboard/apk-sha256.txt
+            stacks-keyboard/apk-info.txt
