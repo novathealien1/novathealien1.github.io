@@ -1,0 +1,220 @@
+{
+  "version": "0.1.0",
+  "recorded_utc": "2026-12-29",
+  "status": "UNSEALED",
+  "note": "Engineering registry, not legal advice. Every record must be verified by counsel before reliance.",
+  "jurisdictions": {
+    "US": {
+      "name": "Federal"
+    },
+    "AL": {
+      "name": "AL"
+    },
+    "AK": {
+      "name": "AK"
+    },
+    "AZ": {
+      "name": "AZ"
+    },
+    "AR": {
+      "name": "AR"
+    },
+    "CA": {
+      "name": "CA"
+    },
+    "CO": {
+      "name": "CO"
+    },
+    "CT": {
+      "name": "CT"
+    },
+    "DE": {
+      "name": "DE"
+    },
+    "FL": {
+      "name": "FL"
+    },
+    "GA": {
+      "name": "GA"
+    },
+    "HI": {
+      "name": "HI"
+    },
+    "ID": {
+      "name": "ID"
+    },
+    "IL": {
+      "name": "IL"
+    },
+    "IN": {
+      "name": "IN"
+    },
+    "IA": {
+      "name": "IA"
+    },
+    "KS": {
+      "name": "KS"
+    },
+    "KY": {
+      "name": "KY"
+    },
+    "LA": {
+      "name": "LA"
+    },
+    "ME": {
+      "name": "ME"
+    },
+    "MD": {
+      "name": "MD"
+    },
+    "MA": {
+      "name": "MA"
+    },
+    "MI": {
+      "name": "MI"
+    },
+    "MN": {
+      "name": "MN"
+    },
+    "MS": {
+      "name": "MS"
+    },
+    "MO": {
+      "name": "MO"
+    },
+    "MT": {
+      "name": "MT"
+    },
+    "NE": {
+      "name": "NE"
+    },
+    "NV": {
+      "name": "NV"
+    },
+    "NH": {
+      "name": "NH"
+    },
+    "NJ": {
+      "name": "NJ"
+    },
+    "NM": {
+      "name": "NM"
+    },
+    "NY": {
+      "name": "NY"
+    },
+    "NC": {
+      "name": "NC"
+    },
+    "ND": {
+      "name": "ND"
+    },
+    "OH": {
+      "name": "OH"
+    },
+    "OK": {
+      "name": "OK"
+    },
+    "OR": {
+      "name": "OR"
+    },
+    "PA": {
+      "name": "PA"
+    },
+    "RI": {
+      "name": "RI"
+    },
+    "SC": {
+      "name": "SC"
+    },
+    "SD": {
+      "name": "SD"
+    },
+    "TN": {
+      "name": "TN"
+    },
+    "TX": {
+      "name": "TX"
+    },
+    "UT": {
+      "name": "UT"
+    },
+    "VT": {
+      "name": "VT"
+    },
+    "VA": {
+      "name": "VA"
+    },
+    "WA": {
+      "name": "WA"
+    },
+    "WV": {
+      "name": "WV"
+    },
+    "WI": {
+      "name": "WI"
+    },
+    "WY": {
+      "name": "WY"
+    }
+  },
+  "records": [
+    {
+      "id": "US-COPPA",
+      "jurisdiction": "US",
+      "title": "Children's Online Privacy Protection Rule (16 CFR Part 312), under 15 U.S.C. 6501\u20136506",
+      "status": "ENACTED",
+      "verified": true,
+      "effective": "2025-06-23",
+      "compliance_date": "2026-04-22",
+      "amendments": [
+        {
+          "citation": "90 FR 16918",
+          "published": "2025-04-22"
+        }
+      ],
+      "source": "https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm",
+      "applies_when": {
+        "user_age_under": 13,
+        "collects_personal_info": true
+      },
+      "requires": [
+        "verifiable_parental_consent",
+        "parental_notice"
+      ]
+    },
+    {
+      "id": "PA-BPINA",
+      "jurisdiction": "PA",
+      "title": "Breach of Personal Information Notification Act, 73 P.S. 2301 et seq., amended by Act 33 of 2024",
+      "status": "ENACTED",
+      "verified": true,
+      "effective": "2024-09-26",
+      "amendments": [
+        {
+          "citation": "2024 Act 33 (SB 824)",
+          "approved": "2024-06-28"
+        }
+      ],
+      "source": "https://www.attorneygeneral.gov/report-a-data-breach/bpina/",
+      "applies_when": {
+        "stores_personal_info": true
+      },
+      "requires": [
+        "breach_notification_plan"
+      ]
+    },
+    {
+      "id": "PA-HB78-2025",
+      "jurisdiction": "PA",
+      "title": "Consumer Data Privacy Act (HB 78, PN 3688), 2025\u201326 session",
+      "status": "PROPOSED",
+      "verified": true,
+      "effective": null,
+      "source": "https://www.palegis.us/legislation/bills/2025/hb0078",
+      "history": "Passed House 2025-10-01; amended in Senate committee 2026-06-24; no final enactment recorded. Treat as not law.",
+      "applies_when": {},
+      "requires": []
+    }
+  ]
+}
