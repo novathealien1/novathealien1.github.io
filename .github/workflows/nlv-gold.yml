@@ -1,0 +1,19 @@
+name: nlv-gold-sandbox
+on:
+  push:
+    branches: [gold-sandbox]
+    paths: ["nlv-gold/**", "nlv-compliance/**", ".github/workflows/nlv-gold.yml"]
+  pull_request:
+    paths: ["nlv-gold/**", "nlv-compliance/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: GOLD unit tests (no network, no secrets)
+        working-directory: nlv-gold
+        run: python3 test_gold.py
