@@ -1,0 +1,17 @@
+name: nlv-mechanical-calibration
+on:
+  push:
+    branches: [mechanical-calibration]
+    paths: ["nlv-mechanics/**", ".github/workflows/nlv-mechanics.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Tests (no network, no secrets)
+        working-directory: nlv-mechanics
+        run: python3 test_newton.py && python3 -m unittest -v test_mechanics test_nlv_math
