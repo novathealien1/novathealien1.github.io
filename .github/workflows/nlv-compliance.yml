@@ -1,0 +1,19 @@
+name: nlv-compliance-sandbox
+on:
+  push:
+    branches: [compliance-sandbox]
+    paths: ["nlv-compliance/**", ".github/workflows/nlv-compliance.yml"]
+  pull_request:
+    paths: ["nlv-compliance/**"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Unit tests (no network, no secrets)
+        working-directory: nlv-compliance
+        run: python3 test_engine.py
